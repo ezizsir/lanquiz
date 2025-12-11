@@ -1,0 +1,71 @@
+# lanquiz
+
+Self-hosted multiple-choice quiz mirror powered by SvelteKit and SQLite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
+
+Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighter and easier to set up on different computers, GNU/Linux and Windows alike.
+
+## Features
+
+- *FIXME:* Add some CSS. For the initial commit, I focused on the logic and deployment.
+- Import quizzes from [Kahoot](https://kahoot.com/) by URL, or by title plus author nickname.
+- A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
+- Answers are color-coded and shape-coded. System setting for dark theme is respected.
+- The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
+- Every user starts with a random emoji and a new editable nickname for each play.
+- The host waits until all users have joined, and asks the first question.
+- Questions must be answered in time, usually below 1 minute.
+- New questions appear live, without manually refreshing the page.
+- Remaining questions are shuffled on each turn.
+- After each finished question, the host can explain the answer and ask the next question.
+- Collected points are shown between questions and after the finish.
+- When all questions have been answered, users can enter their real names if they want.
+- *TODO:* A quiz can have a background and a cover. A question can have an image.
+- *TODO:* Question image can be cropped.
+- Slides with one image and no answers are supported, they end after 10 seconds.
+
+Note: correct answers appear in JSON inside the source code. Changing this is not a goal because my quiz sources are public anyway. The point of playing the quizzes is to learn and have fun through timed competition, not to be evaluated.
+
+Testing has been manual so far, using a laptop and a tethered phone.
+
+I don't think I'll have the spoons to implement mini-game modes, but I'm slightly curious about them because students really enjoy them when playing in Kahoot.
+
+Originally I wanted to implement Lanquiz using cargo-leptos or Dioxus, but setting them up on Windows is much more complicated than I need. I might revisit this in a few months. Or not.
+
+## Development
+
+```sh
+git clone https://codeberg.org/nykula/lanquiz
+cd lanquiz
+cp .env.example .env
+npm i
+npm run db:push -- --force
+npm run dev -- --open
+```
+
+## Production
+
+Needs Node.js v20.6+. On Windows, change `$(hostname -I)` to your server address (e.g. `192.168.1.2`) in the current LAN.
+
+```sh
+echo HOST=0.0.0.0 >>.env
+echo PORT=8000 >>.env
+echo ORIGIN=http://$(hostname -I):8000 >>.env
+npm run build
+node --env-file=.env build
+```
+
+## Translation
+
+Copy `messages/en.json` to `messages/LANGUAGE.json` and translate. Add your language to `project.inlang/settings.json`. Send your translation as a merge request.
+
+## License
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Copyright (C) 2025 Denys Nykula
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
