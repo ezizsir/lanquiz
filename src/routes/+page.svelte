@@ -12,7 +12,7 @@
 	<title>{m.quizList()} - Lanquiz</title>
 </svelte:head>
 
-<form method="POST" action="?/play" use:enhance>
+<form action="?/play" method="POST" use:enhance>
 	<p>
 		<label for="hostPin">{m.gamePin({ pin: '' })}</label>
 		<input id="hostPin" name="hostPin" type="number" />

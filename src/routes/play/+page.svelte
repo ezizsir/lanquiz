@@ -51,16 +51,16 @@
 		<p>
 			<img
 				alt={data.quiz.theme.alt}
-				title={data.quiz.theme.alt}
-				src={`data:image/png;base64,${content.base64}`}
-				width={data.quiz.theme.width || 300}
 				height={data.quiz.theme.height || 200}
+				src={`data:image/png;base64,${content.base64}`}
+				title={data.quiz.theme.alt}
+				width={data.quiz.theme.width || 300}
 			/>
 		</p>
 	{/each}
 {/if}
 
-<form method="POST" action="?/user" use:enhance>
+<form action="?/user" method="POST" use:enhance>
 	<p>{data.user.emoji}</p>
 	{#if data.unasked.length}
 		<p>
@@ -89,10 +89,10 @@
 				<p>
 					<img
 						alt={question.Image.alt}
-						title={question.Image.alt}
-						src={`data:image/png;base64,${content.base64}`}
-						width={question.Image.width}
 						height={question.Image.height}
+						src={`data:image/png;base64,${content.base64}`}
+						title={question.Image.alt}
+						width={question.Image.width}
 					/>
 				</p>
 			{/each}
@@ -106,8 +106,8 @@
 							{#if choice.correct}✅{/if}
 						</h3>
 					{:else}
-						<form method="POST" action="?/pick" use:enhance>
-							<input type="hidden" name="choiceId" value={choice.id} />
+						<form action="?/pick" method="POST" use:enhance>
+							<input name="choiceId" type="hidden" value={choice.id} />
 							<button><h3>{choice.answer}</h3></button>
 						</form>
 					{/if}

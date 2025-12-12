@@ -17,6 +17,7 @@ export default defineConfig(
 	js.configs.recommended,
 	...ts.configs.recommended,
 	...svelte.configs.recommended,
+	{ rules: { 'svelte/sort-attributes': 'error' } },
 	perfectionist.configs['recommended-natural'],
 	prettier,
 	...svelte.configs.prettier,

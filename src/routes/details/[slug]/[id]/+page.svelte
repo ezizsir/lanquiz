@@ -19,10 +19,10 @@
 		<p>
 			<img
 				alt={data.quiz.theme.alt}
-				title={data.quiz.theme.alt}
-				src={`data:image/png;base64,${content.base64}`}
-				width={data.quiz.theme.width || 300}
 				height={data.quiz.theme.height || 200}
+				src={`data:image/png;base64,${content.base64}`}
+				title={data.quiz.theme.alt}
+				width={data.quiz.theme.width || 300}
 			/>
 		</p>
 	{/each}
@@ -33,10 +33,10 @@
 		<p>
 			<img
 				alt={data.quiz.cover.alt}
-				title={data.quiz.cover.alt}
-				src={`data:image/png;base64,${content.base64}`}
-				width={data.quiz.cover.width}
 				height={data.quiz.cover.height}
+				src={`data:image/png;base64,${content.base64}`}
+				title={data.quiz.cover.alt}
+				width={data.quiz.cover.width}
 			/>
 		</p>
 	{/each}
@@ -52,10 +52,10 @@
 					<p>
 						<img
 							alt={question.Image.alt}
-							title={question.Image.alt}
-							src={`data:image/png;base64,${content.base64}`}
-							width={question.Image.width}
 							height={question.Image.height}
+							src={`data:image/png;base64,${content.base64}`}
+							title={question.Image.alt}
+							width={question.Image.width}
 						/>
 					</p>
 				{/each}
@@ -75,7 +75,7 @@
 		</li>
 	{/each}
 </ol>
-<form method="POST" action="?/host" use:enhance>
+<form action="?/host" method="POST" use:enhance>
 	<p><button>{m.hostQuiz()}</button></p>
 </form>
 

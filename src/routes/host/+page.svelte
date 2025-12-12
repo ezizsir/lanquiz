@@ -51,10 +51,10 @@
 		<p>
 			<img
 				alt={data.quiz.theme.alt}
-				title={data.quiz.theme.alt}
-				src={`data:image/png;base64,${content.base64}`}
-				width={data.quiz.theme.width || 300}
 				height={data.quiz.theme.height || 200}
+				src={`data:image/png;base64,${content.base64}`}
+				title={data.quiz.theme.alt}
+				width={data.quiz.theme.width || 300}
 			/>
 		</p>
 	{/each}
@@ -69,10 +69,10 @@
 				<p>
 					<img
 						alt={question.Image.alt}
-						title={question.Image.alt}
-						src={`data:image/png;base64,${content.base64}`}
-						width={question.Image.width}
 						height={question.Image.height}
+						src={`data:image/png;base64,${content.base64}`}
+						title={question.Image.alt}
+						width={question.Image.width}
 					/>
 				</p>
 			{/each}
@@ -90,7 +90,7 @@
 		{#if data.unasked.length == data.quiz.Question.length}
 			<p class="pin">{m.gamePin({ pin: data.host.pin })}</p>
 		{/if}
-		<form method="POST" action="?/ask" use:enhance>
+		<form action="?/ask" method="POST" use:enhance>
 			<button>
 				{#if data.unasked.length == data.quiz.Question.length}
 					{m.startQuiz()}
