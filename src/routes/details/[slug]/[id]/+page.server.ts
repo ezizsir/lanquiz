@@ -25,7 +25,7 @@ export const actions = {
 			.returning();
 		cookies.set('hostPin', pin.toString(), {
 			path: '/',
-			secure: /^https/.test(process.env.ORIGIN)
+			secure: /^https/.test(process.env.ORIGIN || '')
 		});
 		redirect(303, '/host');
 	}

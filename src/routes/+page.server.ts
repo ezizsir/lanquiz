@@ -48,7 +48,7 @@ export const actions = {
 			.insert(PlayTable)
 			.values({ createdAt: now, hostPin, userId })
 			.returning();
-		cookies.set('playId', playId, { path: '/', secure: /^https/.test(process.env.ORIGIN) });
+		cookies.set('playId', playId, { path: '/', secure: /^https/.test(process.env.ORIGIN || '') });
 		redirect(303, '/play');
 	}
 } satisfies Actions;
