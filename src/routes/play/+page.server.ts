@@ -3,6 +3,7 @@ import { db, dbContent, dbSelect } from '$lib/server/db';
 import { PickTable, UserTable } from '$lib/server/db/schema';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
+import { nullable, object, parse, string } from 'valibot';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -30,23 +31,43 @@ export const actions = {
 	pick: async ({ cookies, request }) => {
 		const playId = cookies.get('playId')!.toString();
 		const formData = await request.formData();
-		const choiceId = formData.get('choiceId')?.toString();
-		if (!choiceId) {
-			error(400, m.pleaseChoose());
+		const { choiceId } = parse(object({ choiceId: string() }), {
+			choiceId: formData.get('choiceId')
+		});
+		const { now, Quiz } = await dbSelect();
+		if (!Quiz.find(({ Host }) => Host.some(({ Play }) => Play.some(({ id }) => id == playId)))) {
+			error(404);
 		}
-		const { now } = await dbSelect();
+		if (
+			!Quiz.some(({ Question }) =>
+				Question.some(({ Choice }) => Choice.some(({ id }) => id == choiceId))
+			)
+		) {
+			error(400, m.answerNotFound());
+		}
 		await db.insert(PickTable).values({ choiceId, createdAt: now, playId });
 	},
 
 	user: async ({ cookies, request }) => {
 		const playId = cookies.get('playId')!.toString();
 		const formData = await request.formData();
-		const nick = formData.get('nick')?.toString().trim();
-		const name = formData.get('name')?.toString().trim();
+		const { name, nick } = parse(
+			object({
+				name: nullable(string()),
+				nick: nullable(string())
+			}),
+			{
+				name: formData.get('name'),
+				nick: formData.get('nick')
+			}
+		);
 		const { Quiz, User } = await dbSelect();
 		const quiz = Quiz.find(({ Host }) =>
 			Host.some(({ Play }) => Play.some(({ id }) => id == playId))
-		)!;
+		);
+		if (!quiz) {
+			error(400, m.quizNotFound());
+		}
 		const host = quiz.Host.find(({ Play }) => Play.some(({ id }) => id == playId))!;
 		const user = User.find(({ id }) => id == host.Play.find(({ id }) => id == playId)!.userId)!;
 		if (nick) {

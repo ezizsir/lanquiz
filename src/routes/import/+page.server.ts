@@ -14,24 +14,42 @@ import {
 } from '$lib/server/db/schema';
 import { error, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
+import { isResponseError, isValidationError, up } from 'up-fetch';
+import {
+	array,
+	boolean,
+	type InferInput,
+	nullish,
+	number,
+	object,
+	optional,
+	parse,
+	picklist,
+	string
+} from 'valibot';
 
 import type { Actions } from './$types';
 
-interface Card {
-	cover?: string;
-	coverMetadata?: ImageMetadata;
-	creator_username: string;
-	description: string;
-	slug: string;
-	title: string;
-	uuid: string;
-}
+const ImageMetadata = object({
+	crop: optional(
+		object({
+			origin: object({ x: number(), y: number() }),
+			target: object({ x: number(), y: number() })
+		})
+	),
+	height: number(),
+	width: number()
+});
 
-interface ImageMetadata {
-	crop?: { origin: { x: number; y: number }; target: { x: number; y: number } };
-	height: number;
-	width: number;
-}
+const Card = object({
+	cover: string(),
+	coverMetadata: optional(ImageMetadata),
+	creator_username: string(),
+	description: string(),
+	slug: string(),
+	title: string(),
+	uuid: string()
+});
 
 async function cacheImage({
 	alt,
@@ -41,7 +59,7 @@ async function cacheImage({
 }: {
 	alt: string;
 	createdAt: number;
-	metadata: ImageMetadata;
+	metadata: InferInput<typeof ImageMetadata>;
 	url: string;
 }) {
 	const { crop, height, width } = metadata;
@@ -82,30 +100,34 @@ export const actions = {
 	default: async ({ request }) => {
 		const host = 'https://create.kahoot.it';
 		const cdn = 'https://images-cdn.kahoot.it';
+		const kahoot = up(fetch, () => ({ baseUrl: host }));
 
 		const { now, Quiz } = await dbSelect();
 		const formData = await request.formData();
-		let quizId = formData.get('quizId')?.toString().trim().replace(/\?.*/, '').split('/').at(-1);
+		const parsed = parse(
+			object({
+				author: string(),
+				quizId: string(),
+				search: string()
+			}),
+			{
+				author: formData.get('author'),
+				quizId: formData.get('quizId'),
+				search: formData.get('search')
+			}
+		);
+		let quizId = parsed.quizId.trim().replace(/\?.*/, '').split('/').at(-1);
 		if (!quizId) {
-			const search = formData.get('search')?.toString().trim();
-			const author = formData.get('author')?.toString().trim();
+			let { author, search } = parsed;
+			author = author.trim();
+			search = search.trim();
 			if (!search || search.length < 10) {
 				error(400, m.pleaseSearchOrEnterUrl());
 			}
-			const {
-				entities
-			}: {
-				entities: { card: Card }[];
-			} = await (
-				await fetch(
-					(() => {
-						const url = new URL(host);
-						url.pathname = '/rest/kahoots';
-						url.searchParams.set('query', search);
-						return url;
-					})()
-				)
-			).json();
+			const { entities } = await kahoot('/rest/kahoots', {
+				params: { query: search },
+				schema: object({ entities: array(object({ card: Card })) })
+			});
 			const entity = author
 				? entities.find(({ card: { creator_username } }) =>
 						creator_username.toLowerCase().includes(author.toLowerCase())
@@ -117,35 +139,43 @@ export const actions = {
 			quizId = entity.card.uuid;
 		}
 
+		let restKahootsIdCard;
+		try {
+			restKahootsIdCard = await kahoot(`/rest/kahoots/${encodeURIComponent(quizId)}/card/`, {
+				params: { includeKahoot: 'true' },
+				schema: object({
+					card: Card,
+					kahoot: object({
+						questions: array(
+							object({
+								choices: optional(array(object({ answer: string(), correct: boolean() }))),
+								description: optional(string()),
+								image: optional(string()),
+								imageMetadata: optional(ImageMetadata),
+								layout: picklist(['CLASSIC', 'TOP_IMAGE']),
+								question: optional(string()),
+								time: optional(number()),
+								title: optional(string()),
+								type: picklist(['quiz', 'content'])
+							})
+						),
+						themeId: nullish(string())
+					})
+				})
+			});
+		} catch (e) {
+			if (isResponseError(e) && e.status == 400) {
+				error(400, m.unsupportedUrl());
+			} else if (isValidationError(e)) {
+				error(400, m.quizHasUnsupportedFeatures());
+			} else {
+				throw e;
+			}
+		}
 		const {
 			card: { cover, coverMetadata, creator_username, description, slug, title },
 			kahoot: { questions, themeId }
-		}: {
-			card: Card;
-			kahoot: {
-				questions: {
-					choices?: { answer: string; correct: boolean }[];
-					description?: string;
-					image?: string;
-					imageMetadata?: ImageMetadata;
-					layout: string;
-					question?: string;
-					time?: number;
-					title?: string;
-					type: string;
-				}[];
-				themeId?: string;
-			};
-		} = await (
-			await fetch(
-				(() => {
-					const url = new URL(host);
-					url.pathname = `/rest/kahoots/${encodeURIComponent(quizId)}/card/`;
-					url.searchParams.set('includeKahoot', 'true');
-					return url;
-				})()
-			)
-		).json();
+		} = restKahootsIdCard;
 		if (cover && coverMetadata) {
 			await cacheImage({
 				alt: `${title}. ${description}`,
@@ -199,18 +229,10 @@ export const actions = {
 			description,
 			image,
 			imageMetadata,
-			layout,
 			question,
 			time = 10e3,
-			title,
-			type
+			title
 		} of questions) {
-			if (type != 'quiz' && type != 'content') {
-				error(400, m.unknownQuestionType({ type }));
-			}
-			if (layout != 'CLASSIC' && layout != 'TOP_IMAGE') {
-				error(400, m.unknownQuestionLayout({ layout }));
-			}
 			const alt = [question, title, description].filter(Boolean).join(' - ');
 			if (image && imageMetadata) {
 				await cacheImage({ alt, createdAt: now, metadata: imageMetadata, url: image });
@@ -237,15 +259,9 @@ export const actions = {
 			const {
 				background: { id },
 				name
-			} = await (
-				await fetch(
-					(() => {
-						const url = new URL(host);
-						url.pathname = `/rest/themes/${themeId}`;
-						return url;
-					})()
-				)
-			).json();
+			} = await kahoot(`/rest/themes/${themeId}`, {
+				schema: object({ background: object({ id: string() }), name: string() })
+			});
 			const url = (() => {
 				const url = new URL(cdn);
 				url.pathname = `/${encodeURIComponent(id)}`;

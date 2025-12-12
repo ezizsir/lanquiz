@@ -18,7 +18,10 @@ export const load: PageServerLoad = async ({ params }) => {
 
 export const actions = {
 	host: async ({ cookies, params }) => {
-		const { now } = await dbSelect();
+		const { now, Quiz } = await dbSelect();
+		if (!Quiz.some(({ id }) => id == params.id)) {
+			error(404);
+		}
 		const [{ pin }] = await db
 			.insert(HostTable)
 			.values({ createdAt: now, quizId: params.id })
