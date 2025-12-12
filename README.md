@@ -6,7 +6,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 
 ## Features
 
-- *FIXME:* Add some CSS. For the initial commit, I focused on the logic and deployment.
+- _FIXME:_ Add some CSS. For the initial commit, I focused on the logic and deployment.
 - Import quizzes from [Kahoot](https://kahoot.com/) by URL, or by title plus author nickname.
 - A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
@@ -19,8 +19,8 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - After each finished question, the host can explain the answer and ask the next question.
 - Collected points are shown between questions and after the finish.
 - When all questions have been answered, users can enter their real names if they want.
-- *TODO:* A quiz can have a background and a cover. A question can have an image.
-- *TODO:* Question image can be cropped.
+- _TODO:_ A quiz can have a background and a cover. A question can have an image.
+- _TODO:_ Question image can be cropped.
 - Slides with one image and no answers are supported, they end after 10 seconds.
 
 Note: correct answers appear in JSON inside the source code. Changing this is not a goal because my quiz sources are public anyway. The point of playing the quizzes is to learn and have fun through timed competition, not to be evaluated.
