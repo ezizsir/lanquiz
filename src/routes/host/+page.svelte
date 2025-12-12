@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { m } from '$lib/paraglide/messages';
@@ -89,7 +90,7 @@
 		{#if data.unasked.length == data.quiz.Question.length}
 			<p class="pin">{m.gamePin({ pin: data.host.pin })}</p>
 		{/if}
-		<form method="POST" action="?/ask">
+		<form method="POST" action="?/ask" use:enhance>
 			<button>
 				{#if data.unasked.length == data.quiz.Question.length}
 					{m.startQuiz()}

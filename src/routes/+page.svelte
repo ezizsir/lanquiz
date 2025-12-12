@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '$lib/paraglide/messages';
 
@@ -11,7 +12,7 @@
 	<title>{m.quizList()} - Lanquiz</title>
 </svelte:head>
 
-<form method="POST" action="?/play">
+<form method="POST" action="?/play" use:enhance>
 	<p>
 		<label for="hostPin">{m.gamePin({ pin: '' })}</label>
 		<input id="hostPin" name="hostPin" type="number" />

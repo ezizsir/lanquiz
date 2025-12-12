@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
@@ -74,7 +75,7 @@
 		</li>
 	{/each}
 </ol>
-<form method="POST" action="?/host">
+<form method="POST" action="?/host" use:enhance>
 	<p><button>{m.hostQuiz()}</button></p>
 </form>
 

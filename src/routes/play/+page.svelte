@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { m } from '$lib/paraglide/messages';
@@ -59,7 +60,7 @@
 	{/each}
 {/if}
 
-<form method="POST" action="?/user">
+<form method="POST" action="?/user" use:enhance>
 	<p>{data.user.emoji}</p>
 	{#if data.unasked.length}
 		<p>
@@ -105,7 +106,7 @@
 							{#if choice.correct}✅{/if}
 						</h3>
 					{:else}
-						<form method="POST" action="?/pick">
+						<form method="POST" action="?/pick" use:enhance>
 							<input type="hidden" name="choiceId" value={choice.id} />
 							<button><h3>{choice.answer}</h3></button>
 						</form>
