@@ -22,6 +22,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - _TODO:_ A quiz can have a background and a cover. A question can have an image.
 - _TODO:_ Question image can be cropped.
 - Slides with one image and no answers are supported, they end after 10 seconds.
+- True/false questions are supported.
 
 Note: correct answers appear in JSON inside the source code. Changing this is not a goal because my quiz sources are public anyway. The point of playing the quizzes is to learn and have fun through timed competition, not to be evaluated.
 

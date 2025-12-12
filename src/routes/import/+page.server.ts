@@ -152,7 +152,7 @@ export const actions = {
 								description: optional(string()),
 								image: optional(string()),
 								imageMetadata: optional(ImageMetadata),
-								layout: picklist(['CLASSIC', 'TOP_IMAGE']),
+								layout: picklist(['CLASSIC', 'TOP_IMAGE', 'TRUE_FALSE']),
 								question: optional(string()),
 								time: optional(number()),
 								title: optional(string()),
