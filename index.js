@@ -1,37 +1,60 @@
 import express from "express";
-import { attachRouting, createConfig } from "express-zod-api";
-import ViteExpress from "vite-express";
+import fs from "node:fs/promises";
+import { Fragment, h } from "preact";
+import { renderToString } from "preact-render-to-string";
 
-import { apiServer } from "./src/routes/api/+server.js";
-import { apiAllHostsServer } from "./src/routes/api/all-hosts/+server.js";
-import { apiDetailsSlugIdServer } from "./src/routes/api/details/[slug]/[id]/+server.js";
-import { apiDetailsSlugIdHostServer } from "./src/routes/api/details/[slug]/[id]/host/+server.js";
-import { apiHostPinServer } from "./src/routes/api/host/[pin]/+server.js";
-import { apiHostPinAskServer } from "./src/routes/api/host/[pin]/ask/+server.js";
-import { apiImportServer } from "./src/routes/api/import/+server.js";
-import { apiPlayServer } from "./src/routes/api/play/+server.js";
-import { apiPlayIdServer } from "./src/routes/api/play/[id]/+server.js";
-import { apiPlayIdPickServer } from "./src/routes/api/play/[id]/pick/+server.js";
-import { apiPlayIdUserServer } from "./src/routes/api/play/[id]/user/+server.js";
+import { prerender } from "./dist/index.js";
+import { apiRouter } from "./src/routes/api/router.js";
+
+const port = process.env.PORT || 5173;
+const base = process.env.BASE || "/";
+
+const templateHtml = await fs.readFile("./dist/index.html", "utf-8");
 
 const app = express();
-app.use(express.urlencoded());
+app.use(base, express.static("./dist"));
+app.use(apiRouter());
 
-const config = createConfig({ app, cors: false });
-const routing = /**@type{import("express-zod-api").Routing}*/ ({
-  "/:lang/api": apiServer,
-  "/:lang/api/all-hosts": apiAllHostsServer,
-  "/:lang/api/details/:slug/:id": apiDetailsSlugIdServer,
-  "/:lang/api/details/:slug/:id/host": apiDetailsSlugIdHostServer,
-  "/:lang/api/host/:pin": apiHostPinServer,
-  "/:lang/api/host/:pin/ask": apiHostPinAskServer,
-  "/:lang/api/import": apiImportServer,
-  "/:lang/api/play": apiPlayServer,
-  "/:lang/api/play/:id": apiPlayIdServer,
-  "/:lang/api/play/:id/pick": apiPlayIdPickServer,
-  "/:lang/api/play/:id/user": apiPlayIdUserServer,
+app.use("*all", async (req, res) => {
+  try {
+    const rendered = await prerender({
+      url: req.originalUrl.replace(base, ""),
+    });
+    let template = templateHtml;
+    if (rendered.head.lang) {
+      template = template.replace('"uk"', rendered.head.lang);
+    }
+    const head = rendered.head;
+    res
+      .status(200)
+      .set({ "Content-Type": "text/html" })
+      .send(
+        template
+          .replace(/<title>.+<\/title>/, () =>
+            renderToString(h("title", {}, head.title)),
+          )
+          .replace(
+            `<!--app-head-->`,
+            renderToString(
+              h(
+                Fragment,
+                {},
+                head.elements.values().map(({ props, type }) => h(type, props)),
+              ),
+            ),
+          )
+          .replace(
+            /(<div id="app">).+<!--app-html-->/,
+            (_, div) => div + (rendered.html ?? ""),
+          ),
+      );
+  } catch (error) {
+    const e = /** @type {any} */ (error);
+    console.log(e.stack);
+    res.status(500).end(e.stack);
+  }
 });
-attachRouting(config, routing);
 
-const port = Number(process.env.PORT) || 3000;
-ViteExpress.listen(app, port, () => console.log(`Listening on ${port}...`));
+app.listen(port, () => {
+  console.log(`Server started at http://localhost:${port}`);
+});

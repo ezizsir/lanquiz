@@ -2,8 +2,9 @@ import { h } from "preact";
 import Helmet from "preact-helmet";
 
 import "./index.css";
-import { hydrate, prerender as ssr } from "preact-iso";
+import { ErrorBoundary, hydrate, prerender as ssr } from "preact-iso";
 import { LocationProvider, Router } from "preact-iso";
+import { locationStub } from "preact-iso/prerender";
 
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
@@ -20,14 +21,18 @@ export function App({}) {
       LocationProvider,
       null,
       h(
-        Router,
+        ErrorBoundary,
         null,
-        h(DetailsSlugIdPage, { path: "/:lang/details/:slug/:id" }),
-        h(HostPinPage, { path: "/:lang/host/:pin" }),
-        h(ImportPage, { path: "/:lang/import" }),
-        h(PlayIdPage, { path: "/:lang/play/:id" }),
-        h(HomePage, { path: "/:lang" }),
-        h(Lang, { path: "/" }),
+        h(
+          Router,
+          null,
+          h(DetailsSlugIdPage, { path: "/:lang/details/:slug/:id" }),
+          h(HostPinPage, { path: "/:lang/host/:pin" }),
+          h(ImportPage, { path: "/:lang/import" }),
+          h(PlayIdPage, { path: "/:lang/play/:id" }),
+          h(HomePage, { path: "/:lang" }),
+          h(Lang, { path: "/" }),
+        ),
       ),
     ),
     h(
@@ -48,6 +53,7 @@ export function App({}) {
 
 /** @param {any} data */
 export async function prerender(data) {
+  await locationStub(data.url);
   const { html, links } = await ssr(h(App, null));
   const head = Helmet.rewind();
   return {

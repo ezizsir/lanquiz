@@ -4,9 +4,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 
 import * as schema from "./schema.js";
 
-if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
-
-const client = new Database(process.env.DATABASE_URL.replace("file:", ""));
+const client = new Database("local.db");
 
 export const db = drizzle(client, { schema });
 
@@ -15,7 +13,7 @@ export async function dbContent({ imageIds }) {
   const Content = await db.query.ContentTable.findMany({
     where: inArray(
       schema.ContentTable.imageId,
-      imageIds.filter(Boolean).map(String)
+      imageIds.filter(Boolean).map(String),
     ),
   });
   return { Content };
@@ -46,8 +44,8 @@ export async function dbSelect() {
         ...play,
         score: play.Pick.filter(({ choiceId }) =>
           quiz.Question.some(({ Choice }) =>
-            Choice.some(({ correct, id }) => id == choiceId && correct)
-          )
+            Choice.some(({ correct, id }) => id == choiceId && correct),
+          ),
         ).length,
         user: User.filter(({ id }) => id == play.userId)[0],
       })).sort((a, b) => b.score - a.score),
@@ -55,11 +53,13 @@ export async function dbSelect() {
         ({ Choice, id, time }) =>
           host.Ask.some(
             ({ createdAt, questionId }) =>
-              questionId == id && createdAt >= now - time
+              questionId == id && createdAt >= now - time,
           ) &&
           !host.Play.every(({ Pick }) =>
-            Pick.some(({ choiceId }) => Choice.some(({ id }) => id == choiceId))
-          )
+            Pick.some(({ choiceId }) =>
+              Choice.some(({ id }) => id == choiceId),
+            ),
+          ),
       ),
     })),
   }));
