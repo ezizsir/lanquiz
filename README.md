@@ -1,6 +1,6 @@
 # lanquiz
 
-Self-hosted multiple-choice quiz mirror powered by SvelteKit and SQLite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
+Self-hosted multiple-choice quiz mirror powered by SQLite, Express Zod API, Preact and Vite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
 
 Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighter and easier to set up on different computers, GNU/Linux and Windows alike.
 

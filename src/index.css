@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark light;
+  font-family: system-ui, sans-serif;
+}
+.choices > :nth-child(1) h3 {
+  color: red;
+}
+.choices > :nth-child(1) h3::before {
+  content: "◀ ";
+}
+.choices > :nth-child(2) h3 {
+  color: blue;
+}
+.choices > :nth-child(2) h3::before {
+  content: "◆ ";
+}
+.choices > :nth-child(3) h3 {
+  color: orange;
+}
+.choices > :nth-child(3) h3::before {
+  content: "● ";
+}
+.choices > :nth-child(4) h3 {
+  color: green;
+}
+.choices > :nth-child(4) h3::before {
+  content: "■ ";
+}
