@@ -1,6 +1,7 @@
 import express from "express";
-import { attachRouting, createConfig } from "express-zod-api";
+import { attachRouting, createConfig, Documentation } from "express-zod-api";
 
+import pkg from "../../../package.json" with { type: "json" };
 import { apiServer } from "./+server.js";
 import { apiAllHostsServer } from "./all-hosts/+server.js";
 import { apiDetailsSlugIdServer } from "./details/[slug]/[id]/+server.js";
@@ -32,6 +33,17 @@ export function apiRouter() {
     "/:lang/api/play/:id/user": apiPlayIdUserServer,
   });
   attachRouting(config, routing);
+
+  const documentation = JSON.parse(
+    new Documentation({
+      config,
+      routing,
+      serverUrl: process.env.ORIGIN || "",
+      title: pkg.name,
+      version: pkg.version,
+    }).getSpecAsJson(),
+  );
+  app.get("/openapi.json", (_, res) => res.json(documentation));
 
   return app;
 }

@@ -9,7 +9,7 @@ import {
 } from "../../../../lib/server/db/$types.js";
 import { ContentTable } from "../../../../lib/server/db/schema.js";
 
-export const apiPlayIdGetInput = object({ id: string() });
+export const apiPlayIdGetInput = object({ id: string(), lang: string() });
 
 export const apiPlayIdGetOutput = object({
   Content: array(createSelectSchema(ContentTable)),

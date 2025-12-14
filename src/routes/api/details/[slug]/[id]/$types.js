@@ -7,6 +7,7 @@ import { ContentTable } from "../../../../../lib/server/db/schema.js";
 export const apiDetailsSlugIdGetInput = object({
   id: string(),
   lang: string(),
+  slug: string(),
 });
 
 export const apiDetailsSlugIdGetOutput = object({
