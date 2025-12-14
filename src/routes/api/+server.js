@@ -9,6 +9,6 @@ export const apiServer = {
       return { Quiz };
     },
     input: apiGetInput,
-    output: apiGetOutput,
-  }),
+    output: apiGetOutput
+  })
 };

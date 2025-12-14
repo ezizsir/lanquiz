@@ -15,13 +15,13 @@ export const apiPlayIdUserServer = {
       const t = getLang(lang);
       const { Quiz, User } = await dbSelect();
       const quiz = Quiz.find(({ Host }) =>
-        Host.some(({ Play }) => Play.some(({ id }) => id == input.id)),
+        Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
       );
       if (!quiz) {
         throw createHttpError(400, t("Quiz not found"));
       }
       const host = quiz.Host.find(({ Play }) =>
-        Play.some(({ id }) => id == input.id),
+        Play.some(({ id }) => id == input.id)
       );
       if (!host) {
         throw createHttpError(500);
@@ -49,6 +49,6 @@ export const apiPlayIdUserServer = {
       return { location: `/${encodeURIComponent(lang)}/play/${play.id}` };
     },
     input: ez.form(apiPlayIdUserPostInput.shape),
-    output: apiPlayIdUserPostOutput,
-  }),
+    output: apiPlayIdUserPostOutput
+  })
 };

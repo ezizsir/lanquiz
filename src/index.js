@@ -31,9 +31,9 @@ export function App({}) {
           h(ImportPage, { path: "/:lang/import" }),
           h(PlayIdPage, { path: "/:lang/play/:id" }),
           h(HomePage, { path: "/:lang" }),
-          h(Lang, { path: "/" }),
-        ),
-      ),
+          h(Lang, { path: "/" })
+        )
+      )
     ),
     h(
       "p",
@@ -43,11 +43,11 @@ export function App({}) {
         {
           href: "https://codeberg.org/nykula/lanquiz",
           rel: "noopener noreferrer",
-          target: "_blank",
+          target: "_blank"
         },
-        "Lanquiz",
-      ),
-    ),
+        "Lanquiz"
+      )
+    )
   );
 }
 
@@ -65,16 +65,16 @@ export async function prerender(data) {
         {
           props: {
             content: "This is a prerendered Preact app",
-            name: "description",
+            name: "description"
           },
-          type: "meta",
-        },
+          type: "meta"
+        }
       ]),
       lang: "uk",
-      title: head.title.toString(),
+      title: head.title.toString()
     },
     html,
-    links,
+    links
   };
 }
 
@@ -89,6 +89,6 @@ if (typeof window !== "undefined") {
 function Lang() {
   return h("ol", {}, [
     h("li", {}, h("a", { href: "/en" }, "English")),
-    h("li", {}, h("a", { href: "/uk" }, "Українська")),
+    h("li", {}, h("a", { href: "/uk" }, "Українська"))
   ]);
 }

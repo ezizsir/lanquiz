@@ -8,11 +8,11 @@ export const UserTable = sqliteTable("User", {
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name"),
-  nick: text("nick"),
+  nick: text("nick")
 });
 
 export const UserRelations = relations(UserTable, ({ many }) => ({
-  Play: many(PlayTable),
+  Play: many(PlayTable)
 }));
 
 export const ImageTable = sqliteTable("Image", {
@@ -22,7 +22,7 @@ export const ImageTable = sqliteTable("Image", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  width: integer("width").notNull(),
+  width: integer("width").notNull()
 });
 
 export const ImageRelations = relations(ImageTable, ({ many, one }) => ({
@@ -30,7 +30,7 @@ export const ImageRelations = relations(ImageTable, ({ many, one }) => ({
   cover: many(QuizTable, { relationName: "cover" }),
   Crop: one(CropTable),
   Question: many(QuestionTable),
-  theme: many(QuizTable, { relationName: "theme" }),
+  theme: many(QuizTable, { relationName: "theme" })
 }));
 
 export const CropTable = sqliteTable("Crop", {
@@ -38,26 +38,26 @@ export const CropTable = sqliteTable("Crop", {
   originX: integer("originX").notNull(),
   originY: integer("originY").notNull(),
   targetX: integer("targetX").notNull(),
-  targetY: integer("targetY").notNull(),
+  targetY: integer("targetY").notNull()
 });
 
 export const CropRelations = relations(CropTable, ({ one }) => ({
   Image: one(ImageTable, {
     fields: [CropTable.imageId],
-    references: [ImageTable.id],
-  }),
+    references: [ImageTable.id]
+  })
 }));
 
 export const ContentTable = sqliteTable("Content", {
   base64: text("base64").notNull(),
-  imageId: text("imageId").primaryKey(),
+  imageId: text("imageId").primaryKey()
 });
 
 export const ContentRelations = relations(ContentTable, ({ one }) => ({
   Image: one(ImageTable, {
     fields: [ContentTable.imageId],
-    references: [ImageTable.id],
-  }),
+    references: [ImageTable.id]
+  })
 }));
 
 export const QuizTable = sqliteTable("Quiz", {
@@ -68,14 +68,14 @@ export const QuizTable = sqliteTable("Quiz", {
   id: text("id").primaryKey(),
   slug: text("slug").notNull(),
   themeId: text("themeId"),
-  title: text("title").notNull(),
+  title: text("title").notNull()
 });
 
 export const QuizRelations = relations(QuizTable, ({ many, one }) => ({
   cover: one(ImageTable, {
     fields: [QuizTable.coverId],
     references: [ImageTable.id],
-    relationName: "cover",
+    relationName: "cover"
   }),
   Host: many(HostTable),
   Play: many(PlayTable),
@@ -83,8 +83,8 @@ export const QuizRelations = relations(QuizTable, ({ many, one }) => ({
   theme: one(ImageTable, {
     fields: [QuizTable.themeId],
     references: [ImageTable.id],
-    relationName: "theme",
-  }),
+    relationName: "theme"
+  })
 }));
 
 export const QuestionTable = sqliteTable("Question", {
@@ -95,7 +95,7 @@ export const QuestionTable = sqliteTable("Question", {
   priority: integer("priority").notNull(),
   question: text("question").notNull(),
   quizId: text("quizId").notNull(),
-  time: integer("time").notNull(), // milliseconds
+  time: integer("time").notNull() // milliseconds
 });
 
 export const QuestionRelations = relations(QuestionTable, ({ many, one }) => ({
@@ -103,12 +103,12 @@ export const QuestionRelations = relations(QuestionTable, ({ many, one }) => ({
   Choice: many(ChoiceTable),
   Image: one(ImageTable, {
     fields: [QuestionTable.imageId],
-    references: [ImageTable.id],
+    references: [ImageTable.id]
   }),
   Quiz: one(QuizTable, {
     fields: [QuestionTable.quizId],
-    references: [QuizTable.id],
-  }),
+    references: [QuizTable.id]
+  })
 }));
 
 export const ChoiceTable = sqliteTable("Choice", {
@@ -118,15 +118,15 @@ export const ChoiceTable = sqliteTable("Choice", {
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   priority: integer("priority").notNull(),
-  questionId: text("questionId").notNull(),
+  questionId: text("questionId").notNull()
 });
 
 export const ChoiceRelations = relations(ChoiceTable, ({ many, one }) => ({
   Pick: many(PickTable),
   Question: one(QuestionTable, {
     fields: [ChoiceTable.questionId],
-    references: [QuestionTable.id],
-  }),
+    references: [QuestionTable.id]
+  })
 }));
 
 export const HostTable = sqliteTable("Host", {
@@ -134,7 +134,7 @@ export const HostTable = sqliteTable("Host", {
   pin: integer("pin")
     .primaryKey()
     .$defaultFn(() => Math.floor(Math.random() * 1e7)),
-  quizId: text("quizId").notNull(),
+  quizId: text("quizId").notNull()
 });
 
 export const HostRelations = relations(HostTable, ({ many, one }) => ({
@@ -142,8 +142,8 @@ export const HostRelations = relations(HostTable, ({ many, one }) => ({
   Play: many(PlayTable),
   Quiz: one(QuizTable, {
     fields: [HostTable.quizId],
-    references: [QuizTable.id],
-  }),
+    references: [QuizTable.id]
+  })
 }));
 
 export const PlayTable = sqliteTable("Play", {
@@ -152,51 +152,51 @@ export const PlayTable = sqliteTable("Play", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  userId: text("userId").notNull(),
+  userId: text("userId").notNull()
 });
 
 export const PlayRelations = relations(PlayTable, ({ many, one }) => ({
   Host: one(HostTable, {
     fields: [PlayTable.hostPin],
-    references: [HostTable.pin],
+    references: [HostTable.pin]
   }),
   Pick: many(PickTable),
   User: one(UserTable, {
     fields: [PlayTable.userId],
-    references: [UserTable.id],
-  }),
+    references: [UserTable.id]
+  })
 }));
 
 export const AskTable = sqliteTable("Ask", {
   createdAt: integer("createdAt").notNull(),
   hostPin: integer("hostPin").notNull(),
-  questionId: text("questionId").notNull(),
+  questionId: text("questionId").notNull()
 });
 
 export const AskRelations = relations(AskTable, ({ one }) => ({
   Host: one(HostTable, {
     fields: [AskTable.hostPin],
-    references: [HostTable.pin],
+    references: [HostTable.pin]
   }),
   Question: one(QuestionTable, {
     fields: [AskTable.questionId],
-    references: [QuestionTable.id],
-  }),
+    references: [QuestionTable.id]
+  })
 }));
 
 export const PickTable = sqliteTable("Pick", {
   choiceId: text("choiceId").notNull(),
   createdAt: integer("createdAt").notNull(),
-  playId: text("playId").notNull(),
+  playId: text("playId").notNull()
 });
 
 export const PickRelations = relations(PickTable, ({ one }) => ({
   Choice: one(ChoiceTable, {
     fields: [PickTable.choiceId],
-    references: [ChoiceTable.id],
+    references: [ChoiceTable.id]
   }),
   Play: one(PlayTable, {
     fields: [PickTable.playId],
-    references: [PlayTable.id],
-  }),
+    references: [PlayTable.id]
+  })
 }));

@@ -13,7 +13,7 @@ export const apiHostPinAskServer = {
       const inputPin = Number(input.pin);
       const { now, Quiz } = await dbSelect();
       const quiz = Quiz.find(({ Host }) =>
-        Host.find(({ pin }) => pin == inputPin),
+        Host.find(({ pin }) => pin == inputPin)
       );
       if (!quiz) {
         throw createHttpError(400, "Quiz not found by PIN");
@@ -23,7 +23,7 @@ export const apiHostPinAskServer = {
         throw createHttpError(500);
       }
       const unasked = quiz.Question.filter(
-        ({ id }) => !host.Ask.some(({ questionId }) => questionId == id),
+        ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
       );
       const question = shuffle(unasked).pop();
       if (!question) {
@@ -33,10 +33,10 @@ export const apiHostPinAskServer = {
         .insert(AskTable)
         .values({ createdAt: now, hostPin: host.pin, questionId: question.id });
       return {
-        location: `/${encodeURIComponent(input.lang)}/host/${encodeURIComponent(host.pin)}`,
+        location: `/${encodeURIComponent(input.lang)}/host/${encodeURIComponent(host.pin)}`
       };
     },
     input: ez.form(apiHostPinAskPostInput.shape),
-    output: apiHostPinAskPostOutput,
-  }),
+    output: apiHostPinAskPostOutput
+  })
 };

@@ -5,7 +5,7 @@ import {
   dbSelectHost,
   dbSelectQuestion,
   dbSelectQuiz,
-  dbSelectUser,
+  dbSelectUser
 } from "../../../../lib/server/db/$types.js";
 import { ContentTable } from "../../../../lib/server/db/schema.js";
 
@@ -16,5 +16,5 @@ export const apiPlayIdGetOutput = object({
   host: dbSelectHost,
   quiz: dbSelectQuiz,
   unasked: array(dbSelectQuestion),
-  user: dbSelectUser,
+  user: dbSelectUser
 });

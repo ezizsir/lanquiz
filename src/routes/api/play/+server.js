@@ -15,7 +15,7 @@ export const apiPlayServer = {
       const t = getLang(lang);
       const { now, Quiz } = await dbSelect();
       const quiz = Quiz.find(({ Host }) =>
-        Host.some(({ pin }) => pin == Number(hostPin)),
+        Host.some(({ pin }) => pin == Number(hostPin))
       );
       if (!quiz) {
         throw createHttpError(400, t("Quiz not found by PIN"));
@@ -45,8 +45,8 @@ export const apiPlayServer = {
             "🐍",
             "🐢",
             "🐻",
-            "🐨",
-          ]).shift(),
+            "🐨"
+          ]).shift()
         })
         .returning();
       const [{ id: playId }] = await db
@@ -55,10 +55,10 @@ export const apiPlayServer = {
         .returning();
       return {
         cookies: { playId },
-        location: `/${encodeURIComponent(lang)}/play/${encodeURIComponent(playId)}`,
+        location: `/${encodeURIComponent(lang)}/play/${encodeURIComponent(playId)}`
       };
     },
     input: ez.form(apiPlayPostInput.shape),
-    output: apiPlayPostOutput,
-  }),
+    output: apiPlayPostOutput
+  })
 };

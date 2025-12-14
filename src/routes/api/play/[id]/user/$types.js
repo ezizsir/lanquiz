@@ -4,7 +4,7 @@ export const apiPlayIdUserPostInput = object({
   id: string(),
   lang: string(),
   name: string().optional(),
-  nick: string().optional(),
+  nick: string().optional()
 });
 
 export const apiPlayIdUserPostOutput = object({ location: string() });

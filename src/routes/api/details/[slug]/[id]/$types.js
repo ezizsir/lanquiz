@@ -7,11 +7,11 @@ import { ContentTable } from "../../../../../lib/server/db/schema.js";
 export const apiDetailsSlugIdGetInput = object({
   id: string(),
   lang: string(),
-  slug: string(),
+  slug: string()
 });
 
 export const apiDetailsSlugIdGetOutput = object({
   Content: array(createSelectSchema(ContentTable)),
   params: apiDetailsSlugIdGetInput,
-  quiz: dbSelectQuiz,
+  quiz: dbSelectQuiz
 });

@@ -20,10 +20,10 @@ export const apiDetailsSlugIdHostServer = {
         .returning();
       return {
         cookies: { hostPin: pin.toString() },
-        location: `/${encodeURIComponent(input.lang)}/host/${pin}`,
+        location: `/${encodeURIComponent(input.lang)}/host/${pin}`
       };
     },
     input: ez.form(apiDetailsSlugIdGetInput.shape),
-    output: apiDetailsSlugIdHostPostOutput,
-  }),
+    output: apiDetailsSlugIdHostPostOutput
+  })
 };

@@ -11,7 +11,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use(apiRouter());
       },
-      name: "configure-server",
-    }))(),
-  ],
+      name: "configure-server"
+    }))()
+  ]
 });

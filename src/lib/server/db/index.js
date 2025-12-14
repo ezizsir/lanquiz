@@ -13,8 +13,8 @@ export async function dbContent({ imageIds }) {
   const Content = await db.query.ContentTable.findMany({
     where: inArray(
       schema.ContentTable.imageId,
-      imageIds.filter(Boolean).map(String),
-    ),
+      imageIds.filter(Boolean).map(String)
+    )
   });
   return { Content };
 }
@@ -29,12 +29,12 @@ export async function dbSelect() {
         Host: {
           with: {
             Ask: true,
-            Play: { with: { Pick: true } },
-          },
+            Play: { with: { Pick: true } }
+          }
         },
         Question: { with: { Choice: true, Image: true } },
-        theme: true,
-      },
+        theme: true
+      }
     })
   ).map((quiz) => ({
     ...quiz,
@@ -44,24 +44,22 @@ export async function dbSelect() {
         ...play,
         score: play.Pick.filter(({ choiceId }) =>
           quiz.Question.some(({ Choice }) =>
-            Choice.some(({ correct, id }) => id == choiceId && correct),
-          ),
+            Choice.some(({ correct, id }) => id == choiceId && correct)
+          )
         ).length,
-        user: User.filter(({ id }) => id == play.userId)[0],
+        user: User.filter(({ id }) => id == play.userId)[0]
       })).sort((a, b) => b.score - a.score),
       unanswered: quiz.Question.filter(
         ({ Choice, id, time }) =>
           host.Ask.some(
             ({ createdAt, questionId }) =>
-              questionId == id && createdAt >= now - time,
+              questionId == id && createdAt >= now - time
           ) &&
           !host.Play.every(({ Pick }) =>
-            Pick.some(({ choiceId }) =>
-              Choice.some(({ id }) => id == choiceId),
-            ),
-          ),
-      ),
-    })),
+            Pick.some(({ choiceId }) => Choice.some(({ id }) => id == choiceId))
+          )
+      )
+    }))
   }));
   return { now, Quiz, User };
 }

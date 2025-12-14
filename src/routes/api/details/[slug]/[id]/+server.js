@@ -4,7 +4,7 @@ import { dbContent, dbSelect } from "../../../../../lib/server/db/index.js";
 import { Endpoint } from "../../../../../lib/server/endpoint.js";
 import {
   apiDetailsSlugIdGetInput,
-  apiDetailsSlugIdGetOutput,
+  apiDetailsSlugIdGetOutput
 } from "./$types.js";
 
 export const apiDetailsSlugIdServer = {
@@ -19,12 +19,12 @@ export const apiDetailsSlugIdServer = {
         imageIds: [
           quiz.cover?.id,
           quiz.theme?.id,
-          ...quiz.Question.map(({ Image }) => Image?.id),
-        ],
+          ...quiz.Question.map(({ Image }) => Image?.id)
+        ]
       });
       return { Content, params: input, quiz };
     },
     input: apiDetailsSlugIdGetInput,
-    output: apiDetailsSlugIdGetOutput,
-  }),
+    output: apiDetailsSlugIdGetOutput
+  })
 };

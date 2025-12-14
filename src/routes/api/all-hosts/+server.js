@@ -2,7 +2,7 @@ import { dbSelect } from "../../../lib/server/db/index.js";
 import { Endpoint } from "../../../lib/server/endpoint.js";
 import {
   apiAllHostsServerGetInput,
-  apiAllHostsServerGetOutput,
+  apiAllHostsServerGetOutput
 } from "./$types.js";
 
 export const apiAllHostsServer = {
@@ -12,6 +12,6 @@ export const apiAllHostsServer = {
       return { Host: Quiz.flatMap(({ Host }) => Host) };
     },
     input: apiAllHostsServerGetInput,
-    output: apiAllHostsServerGetOutput,
-  }),
+    output: apiAllHostsServerGetOutput
+  })
 };

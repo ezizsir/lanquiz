@@ -1,7 +1,7 @@
 import {
   EndpointsFactory,
   ensureHttpError,
-  ResultHandler,
+  ResultHandler
 } from "express-zod-api";
 import { any, record, string } from "zod";
 
@@ -22,7 +22,7 @@ export const Endpoint = new EndpointsFactory(
         response.cookie(name, value, {
           httpOnly: false,
           path: "/",
-          secure: /^https/.test(process.env.ORIGIN || ""),
+          secure: /^https/.test(process.env.ORIGIN || "")
         });
       }
       const location = string().optional().parse(output.location);
@@ -32,6 +32,6 @@ export const Endpoint = new EndpointsFactory(
       response.status(200).json(output);
     },
     negative: any(),
-    positive: (schema) => ({ schema }),
-  }),
+    positive: (schema) => ({ schema })
+  })
 );

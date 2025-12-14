@@ -15,22 +15,22 @@ export function HomePage() {
         null,
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
-          title: `${t("Quiz list")} - Lanquiz`,
+          title: `${t("Quiz list")} - Lanquiz`
         }),
 
         h(
           "form",
           {
             action: `/${encodeURIComponent(params.lang)}/api/play`,
-            method: "POST",
+            method: "POST"
           },
           h(
             "p",
             null,
             h("label", { for: "hostPin" }, t("Game PIN: {pin}", { pin: "" })),
-            h("input", { id: "hostPin", name: "hostPin", type: "number" }),
+            h("input", { id: "hostPin", name: "hostPin", type: "number" })
           ),
-          h("p", null, h("button", null, t("Play quiz"))),
+          h("p", null, h("button", null, t("Play quiz")))
         ),
 
         h("p", null, t("or")),
@@ -40,8 +40,8 @@ export function HomePage() {
           h(
             "a",
             { href: `/${encodeURIComponent(params.lang)}/import` },
-            t("Import quiz"),
-          ),
+            t("Import quiz")
+          )
         ),
         h(
           "ol",
@@ -53,14 +53,14 @@ export function HomePage() {
               h(
                 "a",
                 {
-                  href: `/${encodeURIComponent(params.lang)}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
+                  href: `/${encodeURIComponent(params.lang)}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
                 },
-                quiz.title,
+                quiz.title
               ),
-              ` ${quiz.creatorUsername}`,
-            ),
-          ),
-        ),
+              ` ${quiz.creatorUsername}`
+            )
+          )
+        )
       )
     : h("div", null, "...");
 }

@@ -10,7 +10,7 @@ import {
   number,
   object,
   optional,
-  string,
+  string
 } from "zod";
 
 import { getLang } from "../../../lib/lang.js";
@@ -25,7 +25,7 @@ import {
   PickTable,
   PlayTable,
   QuestionTable,
-  QuizTable,
+  QuizTable
 } from "../../../lib/server/db/schema.js";
 import { Endpoint } from "../../../lib/server/endpoint.js";
 import { apiImportInput, apiImportOutput } from "./$types.js";
@@ -34,11 +34,11 @@ const ImageMetadata = object({
   crop: optional(
     object({
       origin: object({ x: number(), y: number() }),
-      target: object({ x: number(), y: number() }),
-    }),
+      target: object({ x: number(), y: number() })
+    })
   ),
   height: number(),
-  width: number(),
+  width: number()
 });
 
 const Card = object({
@@ -48,7 +48,7 @@ const Card = object({
   description: string(),
   slug: string(),
   title: string(),
-  uuid: string(),
+  uuid: string()
 });
 
 /** @param {{ alt: string, createdAt: number, metadata: import("zod").infer<typeof ImageMetadata>, url: string }} props */
@@ -59,10 +59,10 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
     .values({ alt, createdAt, height, id: url, width })
     .onConflictDoUpdate({
       set: { alt, createdAt, height, width },
-      target: ImageTable.id,
+      target: ImageTable.id
     });
   const base64 = Buffer.from(
-    await (await (await fetch(url)).blob()).arrayBuffer(),
+    await (await (await fetch(url)).blob()).arrayBuffer()
   ).toString("base64");
   await db
     .insert(ContentTable)
@@ -76,16 +76,16 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
         originX: crop.origin.x,
         originY: crop.origin.y,
         targetX: crop.target.x,
-        targetY: crop.target.y,
+        targetY: crop.target.y
       })
       .onConflictDoUpdate({
         set: {
           originX: crop.origin.x,
           originY: crop.origin.y,
           targetX: crop.target.x,
-          targetY: crop.target.y,
+          targetY: crop.target.y
         },
-        target: CropTable.imageId,
+        target: CropTable.imageId
       });
   }
 }
@@ -109,11 +109,11 @@ export const apiImportServer = {
         }
         const { entities } = await kahoot("/rest/kahoots", {
           params: { query: search },
-          schema: object({ entities: array(object({ card: Card })) }),
+          schema: object({ entities: array(object({ card: Card })) })
         });
         const entity = author
           ? entities.find(({ card: { creator_username } }) =>
-              creator_username.toLowerCase().includes(author.toLowerCase()),
+              creator_username.toLowerCase().includes(author.toLowerCase())
             )
           : entities.at(0);
         if (!entity) {
@@ -134,7 +134,7 @@ export const apiImportServer = {
                 questions: array(
                   object({
                     choices: optional(
-                      array(object({ answer: string(), correct: boolean() })),
+                      array(object({ answer: string(), correct: boolean() }))
                     ),
                     description: optional(string()),
                     image: optional(string()),
@@ -143,13 +143,13 @@ export const apiImportServer = {
                     question: optional(string()),
                     time: optional(number()),
                     title: optional(string()),
-                    type: Enum(["quiz", "content"]),
-                  }),
+                    type: Enum(["quiz", "content"])
+                  })
                 ),
-                themeId: nullish(string()),
-              }),
-            }),
-          },
+                themeId: nullish(string())
+              })
+            })
+          }
         );
       } catch (e) {
         if (isResponseError(e) && e.status == 400) {
@@ -167,16 +167,16 @@ export const apiImportServer = {
           creator_username,
           description,
           slug,
-          title,
+          title
         },
-        kahoot: { questions, themeId },
+        kahoot: { questions, themeId }
       } = restKahootsIdCard;
       if (cover && coverMetadata) {
         await cacheImage({
           alt: `${title}. ${description}`,
           createdAt: now,
           metadata: coverMetadata,
-          url: cover,
+          url: cover
         });
       }
       await db
@@ -188,7 +188,7 @@ export const apiImportServer = {
           description,
           id: quizId,
           slug,
-          title,
+          title
         })
         .onConflictDoUpdate({
           set: {
@@ -197,13 +197,13 @@ export const apiImportServer = {
             creatorUsername: creator_username,
             description,
             slug,
-            title,
+            title
           },
-          target: QuizTable.id,
+          target: QuizTable.id
         });
 
       for (const { Host, id, Question } of Quiz.filter(
-        ({ id }) => id == quizId,
+        ({ id }) => id == quizId
       )) {
         for (const { pin } of Host) {
           await db.delete(AskTable).where(eq(AskTable.hostPin, pin));
@@ -230,7 +230,7 @@ export const apiImportServer = {
         imageMetadata,
         question,
         time = 10e3,
-        title,
+        title
       } of questions) {
         const alt = [question, title, description].filter(Boolean).join(" - ");
         if (image && imageMetadata) {
@@ -238,7 +238,7 @@ export const apiImportServer = {
             alt,
             createdAt: now,
             metadata: imageMetadata,
-            url: image,
+            url: image
           });
         }
         const [{ id: questionId }] = await db
@@ -248,7 +248,7 @@ export const apiImportServer = {
             priority: questionPriority++,
             question: alt,
             quizId: quizId,
-            time,
+            time
           })
           .returning();
         let choicePriority = 0;
@@ -257,7 +257,7 @@ export const apiImportServer = {
             answer,
             correct: Number(correct),
             priority: choicePriority++,
-            questionId,
+            questionId
           });
         }
       }
@@ -265,12 +265,12 @@ export const apiImportServer = {
       if (themeId) {
         const {
           background: { id },
-          name,
+          name
         } = await kahoot(`/rest/themes/${themeId}`, {
           schema: object({
             background: object({ id: string() }),
-            name: string(),
-          }),
+            name: string()
+          })
         });
         const url = (() => {
           const url = new URL(cdn);
@@ -283,7 +283,7 @@ export const apiImportServer = {
           alt: name,
           createdAt: now,
           metadata: { height: 0, width: 0 }, // FIXME
-          url,
+          url
         });
         await db
           .update(QuizTable)
@@ -292,10 +292,10 @@ export const apiImportServer = {
       }
 
       return {
-        location: `/${encodeURIComponent(input.lang)}/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`,
+        location: `/${encodeURIComponent(input.lang)}/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`
       };
     },
     input: ez.form(apiImportInput.shape),
-    output: apiImportOutput,
-  }),
+    output: apiImportOutput
+  })
 };

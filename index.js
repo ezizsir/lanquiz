@@ -18,15 +18,12 @@ app.use("*all", async (req, res) => {
     const host = process.env.ORIGIN || `http://localhost:${port}`;
     let data;
     const apiRouteWithSamePath = await fetch(
-      host + req.originalUrl.replace(/^\/(en|uk)/, (lang) => lang + "/api"),
+      host + req.originalUrl.replace(/^\/(en|uk)/, (lang) => lang + "/api")
     );
     if (apiRouteWithSamePath.status == 200) {
       data = await apiRouteWithSamePath.json();
     }
-    const rendered = await prerender({
-      url: req.originalUrl,
-      ...data,
-    });
+    const rendered = await prerender({ url: req.originalUrl, ...data });
     let template = templateHtml;
     if (rendered.head.lang) {
       template = template.replace('"uk"', rendered.head.lang);
@@ -38,7 +35,7 @@ app.use("*all", async (req, res) => {
       .send(
         template
           .replace(/<title>.+<\/title>/, () =>
-            renderToString(h("title", {}, head.title)),
+            renderToString(h("title", {}, head.title))
           )
           .replace(
             `<!--app-head-->`,
@@ -46,9 +43,9 @@ app.use("*all", async (req, res) => {
               h(
                 Fragment,
                 {},
-                head.elements.values().map(({ props, type }) => h(type, props)),
-              ),
-            ),
+                head.elements.values().map(({ props, type }) => h(type, props))
+              )
+            )
           )
           .replace(
             /(<div id="app">).+<!--app-html-->/,
@@ -57,8 +54,8 @@ app.use("*all", async (req, res) => {
               rendered.html +
               '<script type="application/json" id="preact-prerender-data">' +
               JSON.stringify(rendered.data).replace(/\//g, "\\/") +
-              "</script>",
-          ),
+              "</script>"
+          )
       );
   } catch (error) {
     const e = /** @type {any} */ (error);

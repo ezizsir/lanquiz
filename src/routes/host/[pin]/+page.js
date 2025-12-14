@@ -8,12 +8,8 @@ import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-pa
 import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
 
 export function HostPinPage() {
-  const {
-    data,
-    params,
-    refresh: refresh,
-  } = useApiRouteWithSamePath({
-    schema: apiHostPinGetOutput,
+  const { data, params, refresh } = useApiRouteWithSamePath({
+    schema: apiHostPinGetOutput
   });
   const t = getLang(params.lang);
 
@@ -52,7 +48,7 @@ export function HostPinPage() {
           title:
             data.unasked.length || data.host.unanswered.length
               ? data.quiz.title
-              : t("Quiz finished"),
+              : t("Quiz finished")
         }),
 
         !data.unasked.length && !data.host.unanswered.length
@@ -65,10 +61,10 @@ export function HostPinPage() {
                 h(
                   "a",
                   { href: `/${encodeURIComponent(params.lang)}` },
-                  t("Quiz list"),
-                ),
+                  t("Quiz list")
+                )
               ),
-              h("h1", null, t("Quiz finished")),
+              h("h1", null, t("Quiz finished"))
             )
           : undefined,
 
@@ -85,9 +81,9 @@ export function HostPinPage() {
                       height: theme.height || 200,
                       src: `data:image/png;base64,${content.base64}`,
                       title: theme.alt,
-                      width: theme.width || 300,
-                    }),
-                  ),
+                      width: theme.width || 300
+                    })
+                  )
               )
             : undefined;
         })(),
@@ -101,13 +97,13 @@ export function HostPinPage() {
                 h(
                   "p",
                   null,
-                  t("{value} s", { value: Math.floor(question.time / 1000) }),
+                  t("{value} s", { value: Math.floor(question.time / 1000) })
                 ),
                 (() => {
                   const image = question.Image;
                   return image
                     ? data.Content.filter(
-                        ({ imageId }) => imageId == image.id,
+                        ({ imageId }) => imageId == image.id
                       ).map((content) =>
                         h(
                           "p",
@@ -117,9 +113,9 @@ export function HostPinPage() {
                             height: image.height,
                             src: `data:image/png;base64,${content.base64}`,
                             title: image.alt,
-                            width: image.width,
-                          }),
-                        ),
+                            width: image.width
+                          })
+                        )
                       )
                     : undefined;
                 })(),
@@ -128,10 +124,10 @@ export function HostPinPage() {
                   { class: "choices" },
                   question.Choice.sort((a, b) => a.priority - b.priority).map(
                     (choice) =>
-                      h("li", { key: choice.id }, h("h3", null, choice.answer)),
-                  ),
-                ),
-              ),
+                      h("li", { key: choice.id }, h("h3", null, choice.answer))
+                  )
+                )
+              )
             )
           : h(
               "div",
@@ -144,23 +140,23 @@ export function HostPinPage() {
                       ? h(
                           "p",
                           { class: "pin" },
-                          t("Game PIN: {pin}", { pin: data.host.pin }),
+                          t("Game PIN: {pin}", { pin: data.host.pin })
                         )
                       : undefined,
                     h(
                       "form",
                       {
                         action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
-                        method: "POST",
+                        method: "POST"
                       },
                       h(
                         "button",
                         null,
                         data.unasked.length == data.quiz.Question.length
                           ? t("Start quiz")
-                          : t("Next question"),
-                      ),
-                    ),
+                          : t("Next question")
+                      )
+                    )
                   )
                 : undefined,
               h(
@@ -175,11 +171,11 @@ export function HostPinPage() {
                     play.user.nick,
                     " ",
                     h("b", null, play.user.name),
-                    play.score ? `: ${play.score}` : undefined,
-                  ),
-                ),
-              ),
-            ),
+                    play.score ? `: ${play.score}` : undefined
+                  )
+                )
+              )
+            )
       )
     : h("div", null, "...");
 }

@@ -1,6 +1,6 @@
 import { includeIgnoreFile } from "@eslint/compat";
 import js from "@eslint/js";
-import prettier from "eslint-config-prettier";
+import prettier from "eslint-config-prettier/flat";
 import perfectionist from "eslint-plugin-perfectionist";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -17,7 +17,7 @@ export default defineConfig(
   prettier,
   {
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
-    },
-  },
+      globals: { ...globals.browser, ...globals.node }
+    }
+  }
 );

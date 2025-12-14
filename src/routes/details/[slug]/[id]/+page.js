@@ -8,7 +8,7 @@ import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/$typ
 
 export function DetailsSlugIdPage() {
   const { data, params } = useApiRouteWithSamePath({
-    schema: apiDetailsSlugIdGetOutput,
+    schema: apiDetailsSlugIdGetOutput
   });
   const t = getLang(params.lang);
 
@@ -18,7 +18,7 @@ export function DetailsSlugIdPage() {
         null,
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
-          title: data.quiz.title,
+          title: data.quiz.title
         }),
         h(
           "p",
@@ -26,8 +26,8 @@ export function DetailsSlugIdPage() {
           h(
             "a",
             { href: `/${encodeURIComponent(params.lang)}` },
-            t("Quiz list"),
-          ),
+            t("Quiz list")
+          )
         ),
         h("h1", null, data.quiz.title),
         h("p", null, data.quiz.description),
@@ -36,7 +36,7 @@ export function DetailsSlugIdPage() {
           null,
           data.quiz.creatorUsername,
           " ",
-          new Date(data.quiz.createdAt).toLocaleDateString(),
+          new Date(data.quiz.createdAt).toLocaleDateString()
         ),
 
         (() => {
@@ -52,9 +52,9 @@ export function DetailsSlugIdPage() {
                       height: theme.height || 200,
                       src: `data:image/png;base64,${content.base64}`,
                       title: theme.alt,
-                      width: theme.width || 300,
-                    }),
-                  ),
+                      width: theme.width || 300
+                    })
+                  )
               )
             : undefined;
         })(),
@@ -72,9 +72,9 @@ export function DetailsSlugIdPage() {
                       height: cover.height,
                       src: `data:image/png;base64,${content.base64}`,
                       title: cover.alt,
-                      width: cover.width,
-                    }),
-                  ),
+                      width: cover.width
+                    })
+                  )
               )
             : undefined;
         })(),
@@ -91,13 +91,13 @@ export function DetailsSlugIdPage() {
                 h(
                   "p",
                   null,
-                  t("{value} s", { value: Math.floor(question.time / 1000) }),
+                  t("{value} s", { value: Math.floor(question.time / 1000) })
                 ),
                 (() => {
                   const image = question.Image;
                   return image
                     ? data.Content.filter(
-                        ({ imageId }) => imageId == image.id,
+                        ({ imageId }) => imageId == image.id
                       ).map((content) =>
                         h(
                           "p",
@@ -107,9 +107,9 @@ export function DetailsSlugIdPage() {
                             height: image.height,
                             src: `data:image/png;base64,${content.base64}`,
                             title: image.alt,
-                            width: image.width,
-                          }),
-                        ),
+                            width: image.width
+                          })
+                        )
                       )
                     : undefined;
                 })(),
@@ -127,22 +127,22 @@ export function DetailsSlugIdPage() {
                           choice.answer,
                           choice.correct
                             ? h("span", { class: "correct" }, " ✅")
-                            : undefined,
-                        ),
-                      ),
-                  ),
-                ),
-              ),
-          ),
+                            : undefined
+                        )
+                      )
+                  )
+                )
+              )
+          )
         ),
         h(
           "form",
           {
             action: `/${encodeURIComponent(params.lang)}/api/details/${params.slug}/${params.id}/host`,
-            method: "POST",
+            method: "POST"
           },
-          h("p", null, h("button", null, t("Host quiz"))),
-        ),
+          h("p", null, h("button", null, t("Host quiz")))
+        )
       )
     : h("h1", null, "...");
 }

@@ -9,7 +9,7 @@ export const apiPlayIdServer = {
     handler: async ({ input }) => {
       const { Quiz, User } = await dbSelect();
       const quiz = Quiz.find(({ Host }) =>
-        Host.some(({ Play }) => Play.some(({ id }) => id == input.id)),
+        Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
       );
       if (!quiz) {
         throw createHttpError(404);
@@ -17,17 +17,17 @@ export const apiPlayIdServer = {
       const { Content } = await dbContent({
         imageIds: [
           quiz.theme?.id,
-          ...quiz.Question.map(({ Image }) => Image?.id),
-        ],
+          ...quiz.Question.map(({ Image }) => Image?.id)
+        ]
       });
       const host = quiz.Host.find(({ Play }) =>
-        Play.some(({ id }) => id == input.id),
+        Play.some(({ id }) => id == input.id)
       );
       if (!host) {
         throw createHttpError(500);
       }
       const unasked = quiz.Question.filter(
-        ({ id }) => !host.Ask.some(({ questionId }) => questionId == id),
+        ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
       );
       const play = host.Play.find(({ id }) => id == input.id);
       if (!play) {
@@ -40,6 +40,6 @@ export const apiPlayIdServer = {
       return { Content, host, quiz, unasked, user };
     },
     input: apiPlayIdGetInput,
-    output: apiPlayIdGetOutput,
-  }),
+    output: apiPlayIdGetOutput
+  })
 };

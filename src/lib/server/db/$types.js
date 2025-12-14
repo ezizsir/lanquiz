@@ -6,7 +6,7 @@ import * as schema from "./schema.js";
 export const dbSelectQuestion = object({
   ...createSelectSchema(schema.QuestionTable).shape,
   Choice: array(createSelectSchema(schema.ChoiceTable)),
-  Image: createSelectSchema(schema.ImageTable).nullish(),
+  Image: createSelectSchema(schema.ImageTable).nullish()
 });
 
 export const dbSelectHost = object({
@@ -17,10 +17,10 @@ export const dbSelectHost = object({
       ...createSelectSchema(schema.PlayTable).shape,
       Pick: array(createSelectSchema(schema.PickTable)),
       score: number(),
-      user: createSelectSchema(schema.UserTable),
-    }),
+      user: createSelectSchema(schema.UserTable)
+    })
   ),
-  unanswered: array(dbSelectQuestion),
+  unanswered: array(dbSelectQuestion)
 });
 
 export const dbSelectQuiz = object({
@@ -28,7 +28,7 @@ export const dbSelectQuiz = object({
   cover: createSelectSchema(schema.ImageTable).nullish(),
   Host: array(dbSelectHost),
   Question: array(dbSelectQuestion),
-  theme: createSelectSchema(schema.ImageTable).nullish(),
+  theme: createSelectSchema(schema.ImageTable).nullish()
 });
 
 export const dbSelectUser = createSelectSchema(schema.UserTable);

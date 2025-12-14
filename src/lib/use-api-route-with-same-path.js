@@ -10,7 +10,7 @@ export function useApiRouteWithSamePath({ schema }) {
   const { params, path } = useRoute();
 
   const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof schema> | undefined} */ (undefined),
+    /** @type {import("zod").infer<typeof schema> | undefined} */ (undefined)
   );
 
   const [refreshedAt, setRefreshedAt] = useState(0);
@@ -35,7 +35,7 @@ export function useApiRouteWithSamePath({ schema }) {
     if (refreshedAt) {
       up(fetch)(
         path.replace(/^\/(en|uk)/, (lang) => lang + "/api"),
-        { schema: /** @type {any} */ (schema) },
+        { schema: /** @type {any} */ (schema) }
       ).then(setData);
     }
     return () => {};

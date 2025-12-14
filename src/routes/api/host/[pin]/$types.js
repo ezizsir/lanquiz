@@ -4,7 +4,7 @@ import { array, object, string } from "zod";
 import {
   dbSelectHost,
   dbSelectQuestion,
-  dbSelectQuiz,
+  dbSelectQuiz
 } from "../../../../lib/server/db/$types.js";
 import { ContentTable } from "../../../../lib/server/db/schema.js";
 
@@ -14,5 +14,5 @@ export const apiHostPinGetOutput = object({
   Content: array(createSelectSchema(ContentTable)),
   host: dbSelectHost,
   quiz: dbSelectQuiz,
-  unasked: array(dbSelectQuestion),
+  unasked: array(dbSelectQuestion)
 });

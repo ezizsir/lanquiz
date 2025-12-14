@@ -14,13 +14,13 @@ export const apiPlayIdPickServer = {
       const t = getLang(lang);
       const { now, Quiz } = await dbSelect();
       const quiz = Quiz.find(({ Host }) =>
-        Host.some(({ Play }) => Play.some(({ id }) => id == input.id)),
+        Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
       );
       if (!quiz) {
         throw createHttpError(400, t("Quiz not found"));
       }
       const host = quiz.Host.find(({ Play }) =>
-        Play.some(({ id }) => id == input.id),
+        Play.some(({ id }) => id == input.id)
       );
       if (!host) {
         throw createHttpError(500);
@@ -31,7 +31,7 @@ export const apiPlayIdPickServer = {
       }
       if (
         !quiz.Question.some(({ Choice }) =>
-          Choice.some(({ id }) => id == choiceId),
+          Choice.some(({ id }) => id == choiceId)
         )
       ) {
         throw createHttpError(400, t("Answer not found"));
@@ -42,6 +42,6 @@ export const apiPlayIdPickServer = {
       return { location: `/${encodeURIComponent(lang)}/play/${play.id}` };
     },
     input: ez.form(apiPlayIdPickPostInput.shape),
-    output: apiPlayIdPickPostOutput,
-  }),
+    output: apiPlayIdPickPostOutput
+  })
 };

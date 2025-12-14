@@ -7,5 +7,5 @@ export default defineConfig({
   dialect: "sqlite",
   schema: "./src/lib/server/db/schema.ts",
   strict: true,
-  verbose: true,
+  verbose: true
 });

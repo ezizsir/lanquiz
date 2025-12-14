@@ -8,11 +8,9 @@ import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-pa
 import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
 
 export function PlayIdPage() {
-  const {
-    data,
-    params,
-    refresh: refresh,
-  } = useApiRouteWithSamePath({ schema: apiPlayIdGetOutput });
+  const { data, params, refresh } = useApiRouteWithSamePath({
+    schema: apiPlayIdGetOutput
+  });
   const t = getLang(params.lang);
 
   useEffect(() => {
@@ -49,7 +47,7 @@ export function PlayIdPage() {
           title:
             data.unasked.length || data.host.unanswered.length
               ? data.quiz.title
-              : t("Quiz finished"),
+              : t("Quiz finished")
         }),
 
         !data.unasked.length && !data.host.unanswered.length
@@ -62,10 +60,10 @@ export function PlayIdPage() {
                 h(
                   "a",
                   { href: `/${encodeURIComponent(params.lang)}` },
-                  t("Quiz list"),
-                ),
+                  t("Quiz list")
+                )
               ),
-              h("h1", null, t("Quiz finished")),
+              h("h1", null, t("Quiz finished"))
             )
           : undefined,
 
@@ -82,9 +80,9 @@ export function PlayIdPage() {
                       height: theme.height || 200,
                       src: `data:image/png;base64,${content.base64}`,
                       title: theme.alt,
-                      width: theme.width || 300,
-                    }),
-                  ),
+                      width: theme.width || 300
+                    })
+                  )
               )
             : undefined;
         })(),
@@ -93,7 +91,7 @@ export function PlayIdPage() {
           "form",
           {
             action: `/${encodeURIComponent(params.lang)}/api/play/${encodeURIComponent(params.id)}/user`,
-            method: "POST",
+            method: "POST"
           },
           h("p", null, data.user.emoji),
           data.unasked.length
@@ -104,7 +102,7 @@ export function PlayIdPage() {
                 " ",
                 h("input", { id: "nick", name: "nick", value: data.user.nick }),
                 " ",
-                h("button", null, t("Save")),
+                h("button", null, t("Save"))
               )
             : h(
                 "div",
@@ -119,13 +117,13 @@ export function PlayIdPage() {
                       h("input", {
                         id: "name",
                         name: "name",
-                        value: data.user.name,
+                        value: data.user.name
                       }),
-                      ` (${t("If result is good")})`,
+                      ` (${t("If result is good")})`
                     )
                   : undefined,
-                h("p", null, h("button", null, t("Save"))),
-              ),
+                h("p", null, h("button", null, t("Save")))
+              )
         ),
 
         data.host.unanswered.length
@@ -137,13 +135,13 @@ export function PlayIdPage() {
                 h(
                   "p",
                   null,
-                  t("{value} s", { value: Math.floor(question.time / 1000) }),
+                  t("{value} s", { value: Math.floor(question.time / 1000) })
                 ),
                 (() => {
                   const image = question.Image;
                   return image
                     ? data.Content.filter(
-                        ({ imageId }) => imageId == image.id,
+                        ({ imageId }) => imageId == image.id
                       ).map((content) =>
                         h(
                           "p",
@@ -153,9 +151,9 @@ export function PlayIdPage() {
                             height: image.height,
                             src: `data:image/png;base64,${content.base64}`,
                             title: image.alt,
-                            width: image.width,
-                          }),
-                        ),
+                            width: image.width
+                          })
+                        )
                       )
                     : undefined;
                 })(),
@@ -168,33 +166,33 @@ export function PlayIdPage() {
                         "li",
                         { key: choice.id },
                         data.host.Play.find(
-                          ({ userId }) => userId == data.user.id,
+                          ({ userId }) => userId == data.user.id
                         )?.Pick.some(({ choiceId }) =>
-                          question.Choice.some(({ id }) => id == choiceId),
+                          question.Choice.some(({ id }) => id == choiceId)
                         )
                           ? h(
                               "h3",
                               null,
                               choice.answer,
-                              choice.correct ? "✅" : undefined,
+                              choice.correct ? "✅" : undefined
                             )
                           : h(
                               "form",
                               {
                                 action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
-                                method: "POST",
+                                method: "POST"
                               },
                               h("input", {
                                 name: "choiceId",
                                 type: "hidden",
-                                value: choice.id,
+                                value: choice.id
                               }),
-                              h("button", null, h("h3", null, choice.answer)),
-                            ),
-                      ),
-                  ),
-                ),
-              ),
+                              h("button", null, h("h3", null, choice.answer))
+                            )
+                      )
+                  )
+                )
+              )
             )
           : h(
               "ol",
@@ -210,10 +208,10 @@ export function PlayIdPage() {
                     : play.user.nick,
                   " ",
                   h("i", null, play.user.name),
-                  play.score ? `: ${play.score}` : undefined,
-                ),
-              ),
-            ),
+                  play.score ? `: ${play.score}` : undefined
+                )
+              )
+            )
       )
     : h("div", null, "...");
 }

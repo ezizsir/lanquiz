@@ -30,7 +30,7 @@ export function apiRouter() {
     "/:lang/api/play": apiPlayServer,
     "/:lang/api/play/:id": apiPlayIdServer,
     "/:lang/api/play/:id/pick": apiPlayIdPickServer,
-    "/:lang/api/play/:id/user": apiPlayIdUserServer,
+    "/:lang/api/play/:id/user": apiPlayIdUserServer
   });
   attachRouting(config, routing);
 
@@ -40,8 +40,8 @@ export function apiRouter() {
       routing,
       serverUrl: process.env.ORIGIN || "",
       title: pkg.name,
-      version: pkg.version,
-    }).getSpecAsJson(),
+      version: pkg.version
+    }).getSpecAsJson()
   );
   app.get("/openapi.json", (_, res) => res.json(documentation));
 
