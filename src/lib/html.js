@@ -1,0 +1,22 @@
+import { HTMLElement } from "./html-element.js";
+
+export const a = HTMLElement("a");
+export const b = HTMLElement("b");
+export const button = HTMLElement("button");
+export const div = HTMLElement("div");
+export const form = HTMLElement("form");
+export const h1 = HTMLElement("h1");
+export const h2 = HTMLElement("h2");
+export const h3 = HTMLElement("h3");
+export const h4 = HTMLElement("h4");
+export const h5 = HTMLElement("h5");
+export const h6 = HTMLElement("h6");
+export const i = HTMLElement("i");
+export const img = HTMLElement("img");
+export const input = HTMLElement("input");
+export const label = HTMLElement("label");
+export const li = HTMLElement("li");
+export const ol = HTMLElement("ol");
+export const p = HTMLElement("p");
+export const span = HTMLElement("span");
+export const ul = HTMLElement("ul");

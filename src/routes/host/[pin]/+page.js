@@ -3,6 +3,19 @@ import { h } from "preact";
 import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
+import {
+  a,
+  b,
+  button,
+  div,
+  form,
+  h1,
+  h3,
+  img,
+  li,
+  ol,
+  p
+} from "../../../lib/html.js";
 import { getLang } from "../../../lib/lang.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
 import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
@@ -40,8 +53,7 @@ export function HostPinPage() {
   }, []);
 
   return data
-    ? h(
-        "div",
+    ? div(
         null,
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
@@ -52,19 +64,16 @@ export function HostPinPage() {
         }),
 
         !data.unasked.length && !data.host.unanswered.length
-          ? h(
-              "div",
+          ? div(
               null,
-              h(
-                "p",
+              p(
                 null,
-                h(
-                  "a",
+                a(
                   { href: `/${encodeURIComponent(params.lang)}` },
                   t("Quiz list")
                 )
               ),
-              h("h1", null, t("Quiz finished"))
+              h1(null, t("Quiz finished"))
             )
           : undefined,
 
@@ -73,10 +82,9 @@ export function HostPinPage() {
           return theme
             ? data.Content.filter(({ imageId }) => imageId == theme.id).map(
                 (content) =>
-                  h(
-                    "p",
+                  p(
                     { key: content.imageId },
-                    h("img", {
+                    img({
                       alt: theme.alt,
                       height: theme.height || 200,
                       src: `data:image/png;base64,${content.base64}`,
@@ -90,12 +98,10 @@ export function HostPinPage() {
 
         data.host.unanswered.length
           ? data.host.unanswered.slice(0, 1).map((question) =>
-              h(
-                "div",
+              div(
                 { key: question.id },
-                h("h1", null, question.question),
-                h(
-                  "p",
+                h1(null, question.question),
+                p(
                   null,
                   t("{value} s", { value: Math.floor(question.time / 1000) })
                 ),
@@ -105,10 +111,9 @@ export function HostPinPage() {
                     ? data.Content.filter(
                         ({ imageId }) => imageId == image.id
                       ).map((content) =>
-                        h(
-                          "p",
+                        p(
                           { key: content.imageId },
-                          h("img", {
+                          img({
                             alt: image.alt,
                             height: image.height,
                             src: `data:image/png;base64,${content.base64}`,
@@ -119,38 +124,31 @@ export function HostPinPage() {
                       )
                     : undefined;
                 })(),
-                h(
-                  "ol",
+                ol(
                   { class: "choices" },
                   question.Choice.sort((a, b) => a.priority - b.priority).map(
-                    (choice) =>
-                      h("li", { key: choice.id }, h("h3", null, choice.answer))
+                    (choice) => li({ key: choice.id }, h3(null, choice.answer))
                   )
                 )
               )
             )
-          : h(
-              "div",
+          : div(
               null,
               data.unasked.length
-                ? h(
-                    "div",
+                ? div(
                     null,
                     data.unasked.length == data.quiz.Question.length
-                      ? h(
-                          "p",
+                      ? p(
                           { class: "pin" },
                           t("Game PIN: {pin}", { pin: data.host.pin })
                         )
                       : undefined,
-                    h(
-                      "form",
+                    form(
                       {
                         action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
                         method: "POST"
                       },
-                      h(
-                        "button",
+                      button(
                         null,
                         data.unasked.length == data.quiz.Question.length
                           ? t("Start quiz")
@@ -159,23 +157,21 @@ export function HostPinPage() {
                     )
                   )
                 : undefined,
-              h(
-                "ol",
+              ol(
                 null,
                 data.host.Play.map((play) =>
-                  h(
-                    "li",
+                  li(
                     { key: play.id },
                     play.user.emoji,
                     " ",
                     play.user.nick,
                     " ",
-                    h("b", null, play.user.name),
+                    b(null, play.user.name),
                     play.score ? `: ${play.score}` : undefined
                   )
                 )
               )
             )
       )
-    : h("div", null, "...");
+    : div(null, "...");
 }

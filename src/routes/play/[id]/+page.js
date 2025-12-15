@@ -3,6 +3,22 @@ import { h } from "preact";
 import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
+import {
+  a,
+  b,
+  button,
+  div,
+  form,
+  h1,
+  h3,
+  i,
+  img,
+  input,
+  label,
+  li,
+  ol,
+  p
+} from "../../../lib/html.js";
 import { getLang } from "../../../lib/lang.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
 import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
@@ -40,8 +56,7 @@ export function PlayIdPage() {
   }, []);
 
   return data
-    ? h(
-        "div",
+    ? div(
         null,
         h(Helmet, {
           title:
@@ -51,19 +66,16 @@ export function PlayIdPage() {
         }),
 
         !data.unasked.length && !data.host.unanswered.length
-          ? h(
-              "div",
+          ? div(
               null,
-              h(
-                "p",
+              p(
                 null,
-                h(
-                  "a",
+                a(
                   { href: `/${encodeURIComponent(params.lang)}` },
                   t("Quiz list")
                 )
               ),
-              h("h1", null, t("Quiz finished"))
+              h1(null, t("Quiz finished"))
             )
           : undefined,
 
@@ -72,10 +84,9 @@ export function PlayIdPage() {
           return theme
             ? data.Content.filter(({ imageId }) => imageId == theme.id).map(
                 (content) =>
-                  h(
-                    "p",
+                  p(
                     { key: content.imageId },
-                    h("img", {
+                    img({
                       alt: theme.alt,
                       height: theme.height || 200,
                       src: `data:image/png;base64,${content.base64}`,
@@ -87,34 +98,30 @@ export function PlayIdPage() {
             : undefined;
         })(),
 
-        h(
-          "form",
+        form(
           {
             action: `/${encodeURIComponent(params.lang)}/api/play/${encodeURIComponent(params.id)}/user`,
             method: "POST"
           },
-          h("p", null, data.user.emoji),
+          p(null, data.user.emoji),
           data.unasked.length
-            ? h(
-                "p",
+            ? p(
                 null,
-                h("label", { for: "nick" }, `${t("Nick")}`),
+                label({ for: "nick" }, `${t("Nick")}`),
                 " ",
-                h("input", { id: "nick", name: "nick", value: data.user.nick }),
+                input({ id: "nick", name: "nick", value: data.user.nick }),
                 " ",
-                h("button", null, t("Save"))
+                button(null, t("Save"))
               )
-            : h(
-                "div",
+            : div(
                 null,
-                h("p", null, data.user.nick),
+                p(null, data.user.nick),
                 !data.host.unanswered.length
-                  ? h(
-                      "p",
+                  ? p(
                       null,
-                      h("label", { for: "name" }, t("Real name")),
+                      label({ for: "name" }, t("Real name")),
                       " ",
-                      h("input", {
+                      input({
                         id: "name",
                         name: "name",
                         value: data.user.name
@@ -122,18 +129,16 @@ export function PlayIdPage() {
                       ` (${t("If result is good")})`
                     )
                   : undefined,
-                h("p", null, h("button", null, t("Save")))
+                p(null, button(null, t("Save")))
               )
         ),
 
         data.host.unanswered.length
           ? data.host.unanswered.slice(0, 1).map((question) =>
-              h(
-                "div",
+              div(
                 { key: question.id },
-                h("h1", null, question.question),
-                h(
-                  "p",
+                h1(null, question.question),
+                p(
                   null,
                   t("{value} s", { value: Math.floor(question.time / 1000) })
                 ),
@@ -143,10 +148,9 @@ export function PlayIdPage() {
                     ? data.Content.filter(
                         ({ imageId }) => imageId == image.id
                       ).map((content) =>
-                        h(
-                          "p",
+                        p(
                           { key: content.imageId },
-                          h("img", {
+                          img({
                             alt: image.alt,
                             height: image.height,
                             src: `data:image/png;base64,${content.base64}`,
@@ -157,61 +161,55 @@ export function PlayIdPage() {
                       )
                     : undefined;
                 })(),
-                h(
-                  "ol",
+                ol(
                   { class: "choices" },
                   question.Choice.sort((a, b) => a.priority - b.priority).map(
                     (choice) =>
-                      h(
-                        "li",
+                      li(
                         { key: choice.id },
                         data.host.Play.find(
                           ({ userId }) => userId == data.user.id
                         )?.Pick.some(({ choiceId }) =>
                           question.Choice.some(({ id }) => id == choiceId)
                         )
-                          ? h(
-                              "h3",
+                          ? h3(
                               null,
                               choice.answer,
                               choice.correct ? "✅" : undefined
                             )
-                          : h(
-                              "form",
+                          : form(
                               {
                                 action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
                                 method: "POST"
                               },
-                              h("input", {
+                              input({
                                 name: "choiceId",
                                 type: "hidden",
                                 value: choice.id
                               }),
-                              h("button", null, h("h3", null, choice.answer))
+                              button(null, h3(null, choice.answer))
                             )
                       )
                   )
                 )
               )
             )
-          : h(
-              "ol",
+          : ol(
               null,
               data.host.Play.map((play) =>
-                h(
-                  "li",
+                li(
                   { key: play.id },
                   play.user.emoji,
                   " ",
                   play.user.nick == data.user.nick
-                    ? h("b", null, play.user.nick)
+                    ? b(null, play.user.nick)
                     : play.user.nick,
                   " ",
-                  h("i", null, play.user.name),
+                  i(null, play.user.name),
                   play.score ? `: ${play.score}` : undefined
                 )
               )
             )
       )
-    : h("div", null, "...");
+    : div(null, "...");
 }

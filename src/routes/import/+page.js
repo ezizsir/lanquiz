@@ -2,54 +2,46 @@ import { h } from "preact";
 import Helmet from "preact-helmet";
 import { useRoute } from "preact-iso";
 
+import { a, button, div, form, h1, input, label, p } from "../../lib/html.js";
 import { getLang } from "../../lib/lang.js";
 
 export function ImportPage() {
   const { params } = useRoute();
   const t = getLang(params.lang);
-  return h(
-    "div",
+  return div(
     null,
     h(Helmet, { title: t("Import quiz") }),
-    h(
-      "p",
-      null,
-      h("a", { href: `/${encodeURIComponent(params.lang)}` }, t("Quiz list"))
-    ),
-    h("h1", null, t("Import")),
-    h(
-      "form",
+    p(null, a({ href: `/${encodeURIComponent(params.lang)}` }, t("Quiz list"))),
+    h1(null, t("Import")),
+    form(
       {
         action: `/${encodeURIComponent(params.lang)}/api/import`,
         method: "POST"
       },
-      h(
-        "p",
+      p(
         null,
-        h("label", { for: "quizId" }, t("URL")),
+        label({ for: "quizId" }, t("URL")),
         " ",
-        h("input", { id: "quizId", name: "quizId", type: "url" })
+        input({ id: "quizId", name: "quizId", type: "url" })
       ),
-      h("p", null, t("or")),
-      h(
-        "p",
+      p(null, t("or")),
+      p(
         null,
-        h("label", { for: "search" }, t("Search")),
+        label({ for: "search" }, t("Search")),
         " ",
-        h("input", {
+        input({
           id: "search",
           name: "search",
           placeholder: "unity beginner lesson 11"
         }),
-        h(
-          "p",
+        p(
           null,
-          h("label", { for: "author" }, t("Author")),
+          label({ for: "author" }, t("Author")),
           " ",
-          h("input", { id: "author", name: "author", placeholder: "nykula" })
+          input({ id: "author", name: "author", placeholder: "nykula" })
         )
       ),
-      h("button", null, t("Import quiz"))
+      button(null, t("Import quiz"))
     )
   );
 }

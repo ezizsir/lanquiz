@@ -6,6 +6,7 @@ import { ErrorBoundary, hydrate, prerender as ssr } from "preact-iso";
 import { LocationProvider, Router } from "preact-iso";
 import { locationStub } from "preact-iso/prerender";
 
+import { a, div, li, ol, p } from "./lib/html.js";
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
 import { HostPinPage } from "./routes/host/[pin]/+page.js";
@@ -14,8 +15,7 @@ import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
 // eslint-disable-next-line no-empty-pattern
 export function App({}) {
-  return h(
-    "div",
+  return div(
     null,
     h(
       LocationProvider,
@@ -35,11 +35,9 @@ export function App({}) {
         )
       )
     ),
-    h(
-      "p",
+    p(
       null,
-      h(
-        "a",
+      a(
         {
           href: "https://codeberg.org/nykula/lanquiz",
           rel: "noopener noreferrer",
@@ -87,8 +85,8 @@ if (typeof window !== "undefined") {
 }
 
 function Lang() {
-  return h("ol", {}, [
-    h("li", {}, h("a", { href: "/en" }, "English")),
-    h("li", {}, h("a", { href: "/uk" }, "Українська"))
+  return ol({}, [
+    li({}, a({ href: "/en" }, "English")),
+    li({}, a({ href: "/uk" }, "Українська"))
   ]);
 }
