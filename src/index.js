@@ -5,33 +5,44 @@ import "./index.css";
 import { ErrorBoundary, hydrate, prerender as ssr } from "preact-iso";
 import { LocationProvider, Router } from "preact-iso";
 import { locationStub } from "preact-iso/prerender";
+import { useEffect, useState } from "preact/hooks";
 
 import { a, div, li, ol, p } from "./lib/html.js";
+import { Prerender } from "./lib/server/prerender.js";
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
 import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
-// eslint-disable-next-line no-empty-pattern
-export function App({}) {
+/** @param {any} prerenderData */
+export function App({ prerenderData }) {
+  const [data, setData] = useState(prerenderData);
+  useEffect(() => {
+    setData(undefined);
+  }, []);
+
   return div(
     null,
     h(
-      LocationProvider,
-      null,
+      Prerender.Provider,
+      { value: data },
       h(
-        ErrorBoundary,
+        LocationProvider,
         null,
         h(
-          Router,
+          ErrorBoundary,
           null,
-          h(DetailsSlugIdPage, { path: "/:lang/details/:slug/:id" }),
-          h(HostPinPage, { path: "/:lang/host/:pin" }),
-          h(ImportPage, { path: "/:lang/import" }),
-          h(PlayIdPage, { path: "/:lang/play/:id" }),
-          h(HomePage, { path: "/:lang" }),
-          h(Lang, { path: "/" })
+          h(
+            Router,
+            null,
+            h(DetailsSlugIdPage, { path: "/:lang/details/:slug/:id" }),
+            h(HostPinPage, { path: "/:lang/host/:pin" }),
+            h(ImportPage, { path: "/:lang/import" }),
+            h(PlayIdPage, { path: "/:lang/play/:id" }),
+            h(HomePage, { path: "/:lang" }),
+            h(Lang, { path: "/" })
+          )
         )
       )
     ),
@@ -52,7 +63,15 @@ export function App({}) {
 /** @param {{ url: string }} data */
 export async function prerender(data) {
   await locationStub(data.url);
-  const { html, links } = await ssr(h(App, null));
+  const { html, links } = await ssr(h(App, {}), {
+    props: {
+      prerenderData: Object.keys(data).every(
+        (key) => key == "ssr" || key == "url" || key == "route"
+      )
+        ? /* Nothing added by API fetching, probably no matching route. */ undefined
+        : data
+    }
+  });
   const head = Helmet.rewind();
   return {
     // In production ../index.js, data also contains return value of api route with same path.
@@ -81,7 +100,13 @@ if (typeof window !== "undefined") {
   if (!app) {
     throw new Error("#app not found");
   }
-  hydrate(h(App, null), app);
+  let data;
+  const prerender = document.querySelector("#preact-prerender-data");
+  if (prerender) {
+    data = JSON.parse(prerender.textContent);
+    prerender.remove();
+  }
+  hydrate(h(App, { prerenderData: data }), app);
 }
 
 function Lang() {

@@ -1,6 +1,8 @@
 import { useRoute } from "preact-iso";
-import { useEffect, useState } from "preact/hooks";
+import { useContext, useEffect, useState } from "preact/hooks";
 import { up } from "up-fetch";
+
+import { Prerender } from "./server/prerender.js";
 
 /**
  * @template T
@@ -10,26 +12,12 @@ export function useApiRouteWithSamePath({ schema }) {
   const { params, path } = useRoute();
 
   const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof schema> | undefined} */ (undefined)
+    /** @type {import("zod").infer<typeof schema> | undefined} */ (
+      useContext(Prerender)
+    )
   );
 
-  const [refreshedAt, setRefreshedAt] = useState(0);
-
-  useEffect(() => {
-    const prerender = document.querySelector("#preact-prerender-data");
-    if (prerender) {
-      const data = JSON.parse(prerender.textContent);
-      if (data && data.url == path) {
-        setData(data);
-      } else {
-        setRefreshedAt(Date.now());
-      }
-      prerender.remove();
-    } else {
-      setRefreshedAt(Date.now());
-    }
-    return () => {};
-  }, []);
+  const [refreshedAt, setRefreshedAt] = useState(data ? 0 : Date.now());
 
   useEffect(() => {
     if (refreshedAt) {
