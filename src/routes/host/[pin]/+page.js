@@ -1,34 +1,21 @@
 import "./+page.css";
 import { h } from "preact";
 import Helmet from "preact-helmet";
-import { useRoute } from "preact-iso";
-import { useEffect, useState } from "preact/hooks";
-import { up } from "up-fetch";
+import { useEffect } from "preact/hooks";
 
 import { getLang } from "../../../lib/lang.js";
+import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
 import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
 
 export function HostPinPage() {
-  const { params } = useRoute();
+  const {
+    data,
+    params,
+    refresh: refresh,
+  } = useApiRouteWithSamePath({
+    schema: apiHostPinGetOutput,
+  });
   const t = getLang(params.lang);
-  const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof apiHostPinGetOutput> | undefined} */ (
-      undefined
-    ),
-  );
-  const [refreshedAt, triggerRefresh] = useState(Date.now());
-  useEffect(() => {
-    const self = up(fetch);
-    (async () => {
-      setData(
-        await self(
-          `/${encodeURIComponent(params.lang)}/api/host/${params.pin}`,
-          { schema: apiHostPinGetOutput },
-        ),
-      );
-    })();
-    return () => {};
-  }, [refreshedAt]);
 
   useEffect(() => {
     let length = 0;
@@ -48,7 +35,7 @@ export function HostPinPage() {
           const newLength = text.length;
           if (newLength != length) {
             length = newLength;
-            triggerRefresh(Date.now());
+            refresh();
           }
         }
       }

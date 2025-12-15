@@ -1,31 +1,13 @@
 import { h } from "preact";
 import Helmet from "preact-helmet";
-import { useRoute } from "preact-iso";
-import { useEffect, useState } from "preact/hooks";
-import { up } from "up-fetch";
 
 import { getLang } from "../lib/lang.js";
+import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js";
 import { apiGetOutput } from "./api/$types.js";
 
 export function HomePage() {
-  const { params } = useRoute();
+  const { data, params } = useApiRouteWithSamePath({ schema: apiGetOutput });
   const t = getLang(params.lang);
-  const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof apiGetOutput> | undefined} */ (
-      undefined
-    ),
-  );
-  useEffect(() => {
-    const self = up(fetch);
-    (async () => {
-      setData(
-        await self(`/${encodeURIComponent(params.lang)}/api`, {
-          schema: apiGetOutput,
-        }),
-      );
-    })();
-    return () => {};
-  }, []);
 
   return data
     ? h(

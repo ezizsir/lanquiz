@@ -1,34 +1,16 @@
 import "./+page.css";
 import { h } from "preact";
 import Helmet from "preact-helmet";
-import { useRoute } from "preact-iso";
-import { useEffect, useState } from "preact/hooks";
-import { up } from "up-fetch";
 
 import { getLang } from "../../../../lib/lang.js";
+import { useApiRouteWithSamePath } from "../../../../lib/use-api-route-with-same-path.js";
 import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/$types.js";
 
 export function DetailsSlugIdPage() {
-  const { params } = useRoute();
+  const { data, params } = useApiRouteWithSamePath({
+    schema: apiDetailsSlugIdGetOutput,
+  });
   const t = getLang(params.lang);
-  const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof apiDetailsSlugIdGetOutput> | undefined} */ (
-      undefined
-    ),
-  );
-
-  useEffect(() => {
-    (async () => {
-      const self = up(fetch);
-      setData(
-        await self(
-          `/${encodeURIComponent(params.lang)}/api/details/${params.slug}/${params.id}`,
-          { schema: apiDetailsSlugIdGetOutput },
-        ),
-      );
-    })();
-    return () => {};
-  }, []);
 
   return data
     ? h(

@@ -51,13 +51,15 @@ export function App({}) {
   );
 }
 
-/** @param {any} data */
+/** @param {{ url: string }} data */
 export async function prerender(data) {
   await locationStub(data.url);
   const { html, links } = await ssr(h(App, null));
   const head = Helmet.rewind();
   return {
-    data: { url: data.url },
+    // In production ../index.js, data also contains return value of api route with same path.
+    data,
+
     head: {
       elements: new Set([
         {

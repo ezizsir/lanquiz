@@ -7,18 +7,25 @@ import { prerender } from "./dist/index.js";
 import { apiRouter } from "./src/routes/api/router.js";
 
 const port = process.env.PORT || 5173;
-const base = process.env.BASE || "/";
-
 const templateHtml = await fs.readFile("./dist/index.html", "utf-8");
 
 const app = express();
-app.use(base, express.static("./dist"));
 app.use(apiRouter());
+app.use("/", express.static("./dist", { redirect: false }));
 
 app.use("*all", async (req, res) => {
   try {
+    const host = process.env.ORIGIN || `http://localhost:${port}`;
+    let data;
+    const apiRouteWithSamePath = await fetch(
+      host + req.originalUrl.replace(/^\/(en|uk)/, (lang) => lang + "/api"),
+    );
+    if (apiRouteWithSamePath.status == 200) {
+      data = await apiRouteWithSamePath.json();
+    }
     const rendered = await prerender({
-      url: req.originalUrl.replace(base, ""),
+      url: req.originalUrl,
+      ...data,
     });
     let template = templateHtml;
     if (rendered.head.lang) {
@@ -45,7 +52,12 @@ app.use("*all", async (req, res) => {
           )
           .replace(
             /(<div id="app">).+<!--app-html-->/,
-            (_, div) => div + (rendered.html ?? ""),
+            (_, div) =>
+              div +
+              rendered.html +
+              '<script type="application/json" id="preact-prerender-data">' +
+              JSON.stringify(rendered.data).replace(/\//g, "\\/") +
+              "</script>",
           ),
       );
   } catch (error) {

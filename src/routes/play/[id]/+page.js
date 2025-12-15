@@ -1,36 +1,19 @@
 import "./+page.css";
 import { h } from "preact";
 import Helmet from "preact-helmet";
-import { useRoute } from "preact-iso";
-import { useEffect, useState } from "preact/hooks";
-import { up } from "up-fetch";
+import { useEffect } from "preact/hooks";
 
 import { getLang } from "../../../lib/lang.js";
+import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
 import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
 
 export function PlayIdPage() {
-  const { params } = useRoute();
+  const {
+    data,
+    params,
+    refresh: refresh,
+  } = useApiRouteWithSamePath({ schema: apiPlayIdGetOutput });
   const t = getLang(params.lang);
-  const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof apiPlayIdGetOutput> | undefined} */ (
-      undefined
-    ),
-  );
-  const [refreshedAt, triggerRefresh] = useState(Date.now());
-  useEffect(() => {
-    const self = up(fetch);
-    (async () => {
-      setData(
-        await self(
-          `/${encodeURIComponent(params.lang)}/api/play/${encodeURIComponent(params.id)}`,
-          {
-            schema: apiPlayIdGetOutput,
-          },
-        ),
-      );
-    })();
-    return () => {};
-  }, [refreshedAt]);
 
   useEffect(() => {
     let length = 0;
@@ -50,7 +33,7 @@ export function PlayIdPage() {
           const newLength = text.length;
           if (newLength != length) {
             length = newLength;
-            triggerRefresh(Date.now());
+            refresh();
           }
         }
       }
