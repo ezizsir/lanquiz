@@ -78,7 +78,6 @@ export const QuizRelations = relations(QuizTable, ({ many, one }) => ({
     relationName: "cover"
   }),
   Host: many(HostTable),
-  Play: many(PlayTable),
   Question: many(QuestionTable),
   theme: one(ImageTable, {
     fields: [QuizTable.themeId],
