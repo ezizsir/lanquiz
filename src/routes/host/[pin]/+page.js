@@ -11,12 +11,14 @@ import { questionChoice, questionHeader } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
+import { useEnhance } from "../../../lib/use-enhance.js";
 import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
 
 export function HostPinPage() {
   const { data, params, refresh } = useApiRouteWithSamePath({
     schema: apiHostPinGetOutput
   });
+  const ask = useEnhance({ refresh });
   const t = getLang(params.lang);
 
   useEffect(() => {
@@ -121,17 +123,26 @@ export function HostPinPage() {
                       { class: "card-body" },
                       data.unasked.length == data.quiz.Question.length
                         ? h1(
-                            { class: "text-5xl" },
+                            { class: "mb-4 text-5xl" },
                             t("Game PIN: {pin}", { pin: data.host.pin })
                           )
                         : undefined,
                       form(
                         {
                           action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
-                          method: "POST"
+                          method: "POST",
+                          onsubmit: ask.handleSubmit
                         },
                         button(
-                          { class: "btn btn-primary mt-4" },
+                          {
+                            class: classNames(
+                              "btn btn-primary",
+                              ask.busy && "btn-disabled"
+                            ),
+                            onsubmit: () => {
+                              if (ask.busy) return false;
+                            }
+                          },
                           data.unasked.length == data.quiz.Question.length
                             ? t("Start quiz")
                             : t("Next question")

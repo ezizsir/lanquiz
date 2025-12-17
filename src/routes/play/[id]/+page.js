@@ -23,12 +23,15 @@ import { questionChoice, questionHeader } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
+import { useEnhance } from "../../../lib/use-enhance.js";
 import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
 
 export function PlayIdPage() {
   const { data, params, refresh } = useApiRouteWithSamePath({
     schema: apiPlayIdGetOutput
   });
+  const pick = useEnhance({ refresh });
+  const user = useEnhance({ refresh });
   const t = getLang(params.lang);
 
   useEffect(() => {
@@ -94,7 +97,8 @@ export function PlayIdPage() {
           {
             action: `/${encodeURIComponent(params.lang)}/api/play/${encodeURIComponent(params.id)}/user`,
             class: "bg-base-100 card mt-4 mx-4 shadow-sm",
-            method: "POST"
+            method: "POST",
+            onsubmit: user.handleSubmit
           },
           div(
             { class: "card-body" },
@@ -113,7 +117,21 @@ export function PlayIdPage() {
                       value: data.user.nick
                     })
                   ),
-                  p(null, button({ class: "btn btn-primary mt-3" }, t("Save")))
+                  p(
+                    null,
+                    button(
+                      {
+                        class: classNames(
+                          "btn btn-primary mt-3",
+                          user.busy && "btn-disabled"
+                        ),
+                        onclick: () => {
+                          if (user.busy) return false;
+                        }
+                      },
+                      t("Save")
+                    )
+                  )
                 )
               : div(
                   null,
@@ -135,7 +153,21 @@ export function PlayIdPage() {
                         ` (${t("If result is good")})`
                       )
                     : undefined,
-                  p(null, button({ class: "btn btn-primary mt-3" }, t("Save")))
+                  p(
+                    null,
+                    button(
+                      {
+                        class: classNames(
+                          "btn btn-primary mt-3",
+                          user.busy && "btn-disabled"
+                        ),
+                        onsubmit: () => {
+                          if (user.busy) return false;
+                        }
+                      },
+                      t("Save")
+                    )
+                  )
                 )
           )
         ),
@@ -177,14 +209,19 @@ export function PlayIdPage() {
                             : form(
                                 {
                                   action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
-                                  method: "POST"
+                                  method: "POST",
+                                  onsubmit: pick.handleSubmit
                                 },
                                 input({
                                   name: "choiceId",
                                   type: "hidden",
                                   value: choice.id
                                 }),
-                                h(Pick, { answer: choice.answer, index })
+                                h(Pick, {
+                                  answer: choice.answer,
+                                  busy: pick.busy,
+                                  index
+                                })
                               )
                         )
                     )

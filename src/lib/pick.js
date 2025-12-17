@@ -2,8 +2,8 @@ import classNames from "classnames";
 
 import { button, span } from "./html.js";
 
-/** @param {{ answer: string, correct?: number, index: number, onclick?: () => void, thumbnail?: boolean }} props */
-export function Pick({ answer, correct, index, onclick, thumbnail }) {
+/** @param {{ answer: string, busy?: boolean, correct?: number, index: number, onclick?: () => void, thumbnail?: boolean }} props */
+export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
   return button(
     {
       class: classNames(
@@ -12,11 +12,15 @@ export function Pick({ answer, correct, index, onclick, thumbnail }) {
         index == 1 && "btn-info text-white dark:text-info-content",
         index == 2 && "btn-warning text-white dark:text-warning-content",
         index == 3 && "btn-success text-white dark:text-success-content",
+        busy && "btn-disabled",
         !thumbnail && "h-16 2xl:h-36",
         "2xl:rounded-xl",
         "w-full"
       ),
-      onclick
+      onclick: () => {
+        if (busy) return false;
+        if (onclick) onclick();
+      }
     },
 
     !index &&
