@@ -13,7 +13,7 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
         index == 2 && "btn-warning text-white dark:text-warning-content",
         index == 3 && "btn-success text-white dark:text-success-content",
         busy && "btn-disabled",
-        !thumbnail && "h-16 2xl:h-36",
+        !thumbnail && "h-24 md:h-16 2xl:h-36",
         "2xl:rounded-xl",
         "w-full"
       ),

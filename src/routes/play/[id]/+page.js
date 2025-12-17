@@ -60,6 +60,12 @@ export function PlayIdPage() {
     return () => clearInterval(interval);
   }, []);
 
+  const question = data?.host.question;
+  const finished =
+    question &&
+    (question.expired || !question.unanswered) &&
+    !data?.unasked.length;
+
   return data
     ? div(
         {
@@ -69,14 +75,9 @@ export function PlayIdPage() {
           ),
           style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
         },
-        h(Helmet, {
-          title:
-            data.unasked.length || data.host.unanswered.length
-              ? data.quiz.title
-              : t("Quiz finished")
-        }),
+        h(Helmet, { title: finished ? t("Quiz finished") : data.quiz.title }),
 
-        !data.unasked.length && !data.host.unanswered.length
+        !data.unasked.length
           ? div(
               { class: "mt-4 px-4" },
               p(
@@ -136,7 +137,7 @@ export function PlayIdPage() {
               : div(
                   null,
                   p(null, data.user.nick),
-                  !data.host.unanswered.length
+                  !data.unasked.length
                     ? fieldset(
                         { class: "fieldset" },
                         label(
@@ -172,64 +173,71 @@ export function PlayIdPage() {
           )
         ),
 
-        div(
-          { class: "card-body items-center text-center" },
-          data.host.unanswered.length
-            ? data.host.unanswered.slice(0, 1).map((question) =>
-                h(
-                  Fragment,
-                  { key: question.id },
-                  questionHeader({
-                    Content: data.Content,
-                    image: question.Image || data.quiz.cover,
-                    question: question.question,
-                    time: t("{value} s", {
-                      value: Math.floor(question.time / 1000)
-                    })
-                  }),
-                  ol(
-                    { class: questionChoice },
-                    question.Choice.sort((a, b) => a.priority - b.priority).map(
-                      (choice, index) =>
+        question
+          ? div(
+              { class: "card-body items-center text-center" },
+              finished
+                ? undefined
+                : h(
+                    Fragment,
+                    null,
+                    questionHeader({
+                      Content: data.Content,
+                      image:
+                        question.expired || !question.unanswered
+                          ? undefined
+                          : question.Image || data.quiz.cover,
+                      question: question.question,
+                      time: t("{value} s", {
+                        value: Math.floor(question.time / 1000)
+                      })
+                    }),
+
+                    ol(
+                      { class: questionChoice },
+                      question.Choice.sort(
+                        (a, b) => a.priority - b.priority
+                      ).map((choice, index) =>
                         li(
                           { key: choice.id },
-                          data.host.Play.find(
-                            ({ userId }) => userId == data.user.id
-                          )?.Pick.some(({ choiceId }) =>
-                            question.Choice.some(({ id }) => id == choiceId)
+                          form(
+                            {
+                              action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
+                              method: "POST",
+                              onsubmit: pick.handleSubmit
+                            },
+                            input({
+                              name: "choiceId",
+                              type: "hidden",
+                              value: choice.id
+                            }),
+                            h(Pick, {
+                              answer: choice.answer,
+                              busy: pick.busy,
+                              correct:
+                                question.expired ||
+                                data.host.Play.find(
+                                  ({ userId }) => userId == data.user.id
+                                )?.Pick.some(({ choiceId }) =>
+                                  question.Choice.some(
+                                    ({ id }) => id == choiceId
+                                  )
+                                )
+                                  ? choice.correct
+                                  : undefined,
+                              index
+                            })
                           )
-                            ? h(Pick, {
-                                answer: choice.answer,
-                                correct: choice.correct,
-                                index,
-                                onclick: () => {
-                                  alert(t("Already picked"));
-                                }
-                              })
-                            : form(
-                                {
-                                  action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
-                                  method: "POST",
-                                  onsubmit: pick.handleSubmit
-                                },
-                                input({
-                                  name: "choiceId",
-                                  type: "hidden",
-                                  value: choice.id
-                                }),
-                                h(Pick, {
-                                  answer: choice.answer,
-                                  busy: pick.busy,
-                                  index
-                                })
-                              )
                         )
+                      )
                     )
-                  )
-                )
-              )
-            : h(Score, { Play: data.host.Play, user: data.user })
-        )
+                  ),
+
+              question.expired || !question.unanswered
+                ? h(Score, { Play: data.host.Play, user: data.user })
+                : undefined
+            )
+          : undefined
       )
     : h(Loading, null);
 }

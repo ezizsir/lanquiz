@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { h } from "preact";
+import { Fragment, h } from "preact";
 import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
@@ -47,6 +47,33 @@ export function HostPinPage() {
     return () => clearInterval(interval);
   }, []);
 
+  const question = data?.host.question;
+  const finished =
+    question &&
+    (question.expired || !question.unanswered) &&
+    !data?.unasked.length;
+
+  const next = data
+    ? form(
+        {
+          action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
+          method: "POST",
+          onsubmit: ask.handleSubmit
+        },
+        button(
+          {
+            class: classNames("btn btn-primary", ask.busy && "btn-disabled"),
+            onsubmit: () => {
+              if (ask.busy) return false;
+            }
+          },
+          data.unasked.length == data.quiz.Question.length
+            ? t("Start quiz")
+            : t("Next question")
+        )
+      )
+    : undefined;
+
   return data
     ? div(
         {
@@ -58,13 +85,12 @@ export function HostPinPage() {
         },
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
-          title:
-            data.unasked.length || data.host.unanswered.length
-              ? data.quiz.title
-              : t("Quiz finished")
+          title: finished ? t("Quiz finished") : data.quiz.title
         }),
 
-        !data.unasked.length && !data.host.unanswered.length
+        !data.unasked.length &&
+          question &&
+          (question.expired || !question.unanswered)
           ? div(
               { class: "mt-4 px-4" },
               p(
@@ -77,82 +103,93 @@ export function HostPinPage() {
                   t("Quiz list")
                 )
               ),
-              h1({ class: "text-3xl" }, t("Quiz finished"))
+              h1({ class: "text-3xl 2xl:text-5xl" }, t("Quiz finished"))
             )
           : undefined,
 
-        data.host.unanswered.length
-          ? data.host.unanswered.slice(0, 1).map((question) =>
+        data.unasked.length == data.quiz.Question.length
+          ? div(
+              { class: "bg-base-100 card mx-4 mt-4 shadow-sm" },
               div(
-                {
-                  class: "card-body items-center text-center",
-                  key: question.id
-                },
-                questionHeader({
-                  Content: data.Content,
-                  image: question.Image || data.quiz.cover,
-                  question: question.question,
-                  time: t("{value} s", {
-                    value: Math.floor(question.time / 1000)
-                  })
-                }),
-                ol(
-                  { class: questionChoice },
-                  question.Choice.sort((a, b) => a.priority - b.priority).map(
-                    (choice, index) =>
-                      li(
-                        { key: choice.id },
-                        h(Pick, {
-                          answer: choice.answer,
-                          index,
-                          onclick: () => {
-                            alert(choice.correct ? "✅" : "❌");
-                          }
-                        })
-                      )
-                  )
-                )
+                { class: "card-body" },
+                h1(
+                  { class: "mb-4 text-5xl" },
+                  t("Game PIN: {pin}", { pin: data.host.pin })
+                ),
+                data.unasked.length ? next : "🤔"
               )
             )
-          : div(
-              { class: "px-4" },
-              data.unasked.length
-                ? div(
-                    { class: "bg-base-100 card mt-4 shadow-sm" },
-                    div(
-                      { class: "card-body" },
-                      data.unasked.length == data.quiz.Question.length
-                        ? h1(
-                            { class: "mb-4 text-5xl" },
-                            t("Game PIN: {pin}", { pin: data.host.pin })
-                          )
-                        : undefined,
-                      form(
-                        {
-                          action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
-                          method: "POST",
-                          onsubmit: ask.handleSubmit
-                        },
-                        button(
-                          {
-                            class: classNames(
-                              "btn btn-primary",
-                              ask.busy && "btn-disabled"
-                            ),
-                            onsubmit: () => {
-                              if (ask.busy) return false;
+          : undefined,
+
+        question &&
+          (question.expired || !question.unanswered) &&
+          data.unasked.length
+          ? div(
+              {
+                class: classNames(
+                  "card-body",
+                  data.unasked.length != data.quiz.Question.length &&
+                    "justify-center"
+                )
+              },
+              data.unasked.length ? next : undefined
+            )
+          : undefined,
+
+        question
+          ? div(
+              {
+                class: "card-body items-center text-center",
+                key: question.id
+              },
+              finished
+                ? undefined
+                : h(
+                    Fragment,
+                    null,
+                    questionHeader({
+                      Content: data.Content,
+                      image:
+                        question.expired || !question.unanswered
+                          ? undefined
+                          : question.Image || data.quiz.cover,
+                      question: question.question,
+                      time: t("{value} s", {
+                        value: Math.floor(question.time / 1000)
+                      })
+                    }),
+
+                    ol(
+                      { class: questionChoice },
+                      question.Choice.sort(
+                        (a, b) => a.priority - b.priority
+                      ).map((choice, index) =>
+                        li(
+                          { key: choice.id },
+                          h(Pick, {
+                            answer: choice.answer,
+                            correct:
+                              question.expired || !question.unanswered
+                                ? choice.correct
+                                : undefined,
+                            index,
+                            onclick: () => {
+                              alert(choice.correct ? "✅" : "❌");
                             }
-                          },
-                          data.unasked.length == data.quiz.Question.length
-                            ? t("Start quiz")
-                            : t("Next question")
+                          })
                         )
                       )
                     )
+                  ),
+
+              question.expired || !question.unanswered
+                ? div(
+                    { class: "card-body items-center px-4 text-center" },
+                    h(Score, { Play: data.host.Play })
                   )
-                : undefined,
-              h(Score, { Play: data.host.Play })
+                : undefined
             )
+          : undefined
       )
     : h(Loading, null);
 }

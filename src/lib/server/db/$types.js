@@ -1,5 +1,5 @@
 import { createSelectSchema } from "drizzle-zod";
-import { array, number, object } from "zod";
+import { array, boolean, number, object } from "zod";
 
 import * as schema from "./schema.js";
 
@@ -20,7 +20,11 @@ export const dbSelectHost = object({
       user: createSelectSchema(schema.UserTable)
     })
   ),
-  unanswered: array(dbSelectQuestion)
+  question: object({
+    ...dbSelectQuestion.shape,
+    expired: boolean(),
+    unanswered: boolean()
+  }).optional()
 });
 
 export const dbSelectQuiz = object({

@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import orderBy from "lodash/orderBy.js";
 
 import * as schema from "./schema.js";
 
@@ -49,16 +50,27 @@ export async function dbSelect() {
         ).length,
         user: User.filter(({ id }) => id == play.userId)[0]
       })).sort((a, b) => b.score - a.score),
-      unanswered: quiz.Question.filter(
-        ({ Choice, id, time }) =>
-          host.Ask.some(
-            ({ createdAt, questionId }) =>
-              questionId == id && createdAt >= now - time
-          ) &&
-          !host.Play.every(({ Pick }) =>
-            Pick.some(({ choiceId }) => Choice.some(({ id }) => id == choiceId))
-          )
+      question: orderBy(
+        quiz.Question.map((question) => ({
+          Ask: orderBy(
+            host.Ask.filter(({ questionId }) => questionId == question.id),
+            ({ createdAt }) => createdAt
+          ).at(-1),
+          question
+        })),
+        ({ Ask }) => Ask?.createdAt
       )
+        .filter(({ Ask }) => Ask)
+        .map(({ Ask, question }) => ({
+          ...question,
+          expired: !!Ask && Ask.createdAt <= now - question.time,
+          unanswered: !host.Play.every(({ Pick }) =>
+            Pick.some(({ choiceId }) =>
+              question.Choice.some(({ id }) => id == choiceId)
+            )
+          )
+        }))
+        .at(-1)
     }))
   }));
   return { now, Quiz, User };

@@ -29,12 +29,22 @@ export const apiPlayIdPickServer = {
       if (!play) {
         throw createHttpError(500);
       }
+      const question = host.question;
+      if (!question) {
+        throw createHttpError(400, t("No active question"));
+      }
+      if (!question.Choice.some(({ id }) => id == choiceId)) {
+        throw createHttpError(400, t("Answer not found"));
+      }
+      if (question.expired) {
+        throw createHttpError(400, t("No time left"));
+      }
       if (
-        !quiz.Question.some(({ Choice }) =>
-          Choice.some(({ id }) => id == choiceId)
+        question.Choice.some(({ id }) =>
+          play.Pick.some(({ choiceId }) => choiceId == id)
         )
       ) {
-        throw createHttpError(400, t("Answer not found"));
+        throw createHttpError(400, t("Already picked"));
       }
       await db
         .insert(PickTable)
