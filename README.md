@@ -1,12 +1,11 @@
 # lanquiz
 
-Self-hosted multiple-choice quiz mirror powered by SQLite, Express Zod API, Preact and Vite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
+Self-hosted multiple-choice quiz mirror powered by SQLite, Express Zod API, Preact, DaisyUI and Vite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
 
 Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighter and easier to set up on different computers, GNU/Linux and Windows alike.
 
 ## Features
 
-- _FIXME:_ Add some CSS. For the initial commit, I focused on the logic and deployment.
 - Import quizzes from [Kahoot](https://kahoot.com/) by URL, or by title plus author nickname.
 - A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
@@ -19,7 +18,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - After each finished question, the host can explain the answer and ask the next question.
 - Collected points are shown between questions and after the finish.
 - When all questions have been answered, users can enter their real names if they want.
-- _TODO:_ A quiz can have a background and a cover. A question can have an image.
+- A quiz can have a background and a cover. A question can have an image.
 - _TODO:_ Question image can be cropped.
 - Slides with one image and no answers are supported, they end after 10 seconds.
 - True/false questions are supported.

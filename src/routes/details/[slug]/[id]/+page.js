@@ -1,4 +1,4 @@
-import "./+page.css";
+import classNames from "classnames";
 import { h } from "preact";
 import Helmet from "preact-helmet";
 
@@ -8,15 +8,16 @@ import {
   div,
   form,
   h1,
-  h2,
-  h3,
-  img,
+  header,
   li,
   ol,
-  p,
-  span
+  p
 } from "../../../../lib/html.js";
 import { getLang } from "../../../../lib/lang.js";
+import { Loading } from "../../../../lib/loading.js";
+import { Pick } from "../../../../lib/pick.js";
+import { questionHeader } from "../../../../lib/question.js";
+import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../../lib/use-api-route-with-same-path.js";
 import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/$types.js";
 
@@ -28,106 +29,84 @@ export function DetailsSlugIdPage() {
 
   return data
     ? div(
-        null,
+        { class: "px-4" },
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
           title: data.quiz.title
         }),
-        p(
-          null,
-          a({ href: `/${encodeURIComponent(params.lang)}` }, t("Quiz list"))
+        header(
+          { class: "mt-4" },
+          p(
+            null,
+            a(
+              {
+                class: "link link-secondary",
+                href: `/${encodeURIComponent(params.lang)}`
+              },
+              t("Quiz list")
+            )
+          ),
+          h1({ class: "font-semibold py-4 text-4xl" }, data.quiz.title),
+          data.quiz.description
+            ? p({ class: "mb-4" }, data.quiz.description)
+            : undefined,
+          p(
+            null,
+            data.quiz.creatorUsername,
+            " ",
+            new Date(data.quiz.createdAt).toLocaleDateString()
+          )
         ),
-        h1(null, data.quiz.title),
-        p(null, data.quiz.description),
-        p(
-          null,
-          data.quiz.creatorUsername,
-          " ",
-          new Date(data.quiz.createdAt).toLocaleDateString()
-        ),
-
-        (() => {
-          const theme = data.quiz.theme;
-          return theme
-            ? data.Content.filter(({ imageId }) => imageId == theme.id).map(
-                (content) =>
-                  p(
-                    { key: content.imageId },
-                    img({
-                      alt: theme.alt,
-                      height: theme.height || 200,
-                      src: `data:image/png;base64,${content.base64}`,
-                      title: theme.alt,
-                      width: theme.width || 300
-                    })
-                  )
-              )
-            : undefined;
-        })(),
-
-        (() => {
-          const cover = data.quiz.cover;
-          return cover
-            ? data.Content.filter(({ imageId }) => imageId == cover.id).map(
-                (content) =>
-                  p(
-                    { key: content.imageId },
-                    img({
-                      alt: cover.alt,
-                      height: cover.height,
-                      src: `data:image/png;base64,${content.base64}`,
-                      title: cover.alt,
-                      width: cover.width
-                    })
-                  )
-              )
-            : undefined;
-        })(),
 
         ol(
-          { class: "questions" },
+          {
+            class:
+              "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 questions mt-4"
+          },
           data.quiz.Question.sort((a, b) => a.priority - b.priority).map(
             (question) =>
               li(
-                { key: question.id },
-                h2(null, question.question),
-                p(
-                  null,
-                  t("{value} s", { value: Math.floor(question.time / 1000) })
-                ),
-                (() => {
-                  const image = question.Image;
-                  return image
-                    ? data.Content.filter(
-                        ({ imageId }) => imageId == image.id
-                      ).map((content) =>
-                        p(
-                          { key: content.imageId },
-                          img({
-                            alt: image.alt,
-                            height: image.height,
-                            src: `data:image/png;base64,${content.base64}`,
-                            title: image.alt,
-                            width: image.width
+                {
+                  class: classNames(
+                    "card bg-center bg-cover shadow-sm",
+                    defaultThemeGradient
+                  ),
+                  key: question.id,
+                  style: themeStyle({
+                    Content: data.Content,
+                    theme: data.quiz.theme
+                  })
+                },
+                div(
+                  { class: "card-body items-center text-center" },
+                  questionHeader({
+                    Content: data.Content,
+                    image: question.Image || data.quiz.cover,
+                    question: question.question,
+                    thumbnail: true,
+                    time: t("{value} s", {
+                      value: Math.floor(question.time / 1000)
+                    })
+                  }),
+                  ol(
+                    {
+                      class:
+                        "card-actions grid grid-cols-1 md:grid-cols-2 gap-2 w-full"
+                    },
+                    question.Choice.sort((a, b) => a.priority - b.priority).map(
+                      (choice, index) =>
+                        li(
+                          { key: choice.id },
+                          h(Pick, {
+                            answer: choice.answer,
+                            index,
+                            onclick: () => {
+                              alert(choice.correct ? "✅" : "❌");
+                            },
+                            thumbnail: true
                           })
                         )
-                      )
-                    : undefined;
-                })(),
-                ol(
-                  { class: "choices" },
-                  question.Choice.sort((a, b) => a.priority - b.priority).map(
-                    (choice) =>
-                      li(
-                        { key: choice.id },
-                        h3(
-                          null,
-                          choice.answer,
-                          choice.correct
-                            ? span({ class: "correct" }, " ✅")
-                            : undefined
-                        )
-                      )
+                    )
                   )
                 )
               )
@@ -138,8 +117,11 @@ export function DetailsSlugIdPage() {
             action: `/${encodeURIComponent(params.lang)}/api/details/${params.slug}/${params.id}/host`,
             method: "POST"
           },
-          p(null, button(null, t("Host quiz")))
+          p(
+            { class: "mt-4" },
+            button({ class: "btn btn-primary" }, t("Host quiz"))
+          )
         )
       )
-    : h1(null, "...");
+    : h(Loading, null);
 }

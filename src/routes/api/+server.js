@@ -1,4 +1,4 @@
-import { dbSelect } from "../../lib/server/db/index.js";
+import { dbContent, dbSelect } from "../../lib/server/db/index.js";
 import { Endpoint } from "../../lib/server/endpoint.js";
 import { apiGetInput, apiGetOutput } from "./$types.js";
 
@@ -6,7 +6,10 @@ export const apiServer = {
   get: Endpoint.build({
     handler: async () => {
       const { Quiz } = await dbSelect();
-      return { Quiz };
+      const { Content } = await dbContent({
+        imageIds: Quiz.flatMap(({ cover, theme }) => [cover?.id, theme?.id])
+      });
+      return { Content, Quiz };
     },
     input: apiGetInput,
     output: apiGetOutput

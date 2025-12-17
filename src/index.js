@@ -1,9 +1,12 @@
 import { h } from "preact";
 import Helmet from "preact-helmet";
-
-import "./index.css";
-import { ErrorBoundary, hydrate, prerender as ssr } from "preact-iso";
-import { LocationProvider, Router } from "preact-iso";
+import {
+  ErrorBoundary,
+  hydrate,
+  LocationProvider,
+  Router,
+  prerender as ssr
+} from "preact-iso";
 import { locationStub } from "preact-iso/prerender";
 import { useEffect, useState } from "preact/hooks";
 
@@ -47,9 +50,10 @@ export function App({ prerenderData }) {
       )
     ),
     p(
-      null,
+      { class: "my-4 px-4" },
       a(
         {
+          class: "link link-secondary",
           href: "https://codeberg.org/nykula/lanquiz",
           rel: "noopener noreferrer",
           target: "_blank"
@@ -110,8 +114,14 @@ if (typeof window !== "undefined") {
 }
 
 function Lang() {
-  return ol({}, [
-    li({}, a({ href: "/en" }, "English")),
-    li({}, a({ href: "/uk" }, "Українська"))
+  return ol({ class: "bg-base-100 list mt-4 mx-4 rounded-box shadow-md" }, [
+    li(
+      { class: "list-row" },
+      a({ class: "link link-info", href: "/en" }, "English")
+    ),
+    li(
+      { class: "list-row" },
+      a({ class: "link link-success", href: "/uk" }, "Українська")
+    )
   ]);
 }
