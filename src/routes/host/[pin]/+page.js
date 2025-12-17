@@ -71,7 +71,7 @@ export function HostPinPage() {
                 { class: "mb-2" },
                 a(
                   {
-                    class: "link link-secondary",
+                    class: "link",
                     href: `/${encodeURIComponent(params.lang)}`
                   },
                   t("Quiz list")
