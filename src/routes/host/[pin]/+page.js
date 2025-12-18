@@ -94,9 +94,7 @@ export function HostPinPage() {
             : data.quiz.title
         }),
 
-        !data.unasked.length &&
-          question &&
-          (question.expired || !question.unanswered)
+        finished && question && (question.expired || !question.unanswered)
           ? div(
               { class: "mt-4 px-4" },
               p(

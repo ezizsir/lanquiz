@@ -82,7 +82,7 @@ export function PlayIdPage() {
             : data.quiz.title
         }),
 
-        !data.unasked.length
+        finished
           ? div(
               { class: "mt-4 px-4" },
               p(
@@ -149,7 +149,7 @@ export function PlayIdPage() {
             )
           : undefined,
 
-        data.unasked.length != data.quiz.Question.length && !data.unasked.length
+        data.unasked.length != data.quiz.Question.length && finished
           ? form(
               {
                 action: `/api/play/${encodeURIComponent(params.id)}/user`,
