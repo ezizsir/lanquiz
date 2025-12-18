@@ -12,10 +12,11 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
 - Every user starts with a random emoji and a new editable nickname for each play.
 - Players can edit nicknames until the first question is asked.
-- After answering all questions, players can enter real names.
 - The host waits until all users have joined, and asks the first question.
 - Questions must be answered in time, usually below 1 minute.
 - The host and players see how much time is left.
+- After answering each question, players see the top-3 score and their current place.
+- The host's screen shows the top-3 score after each question.
 - New questions appear live, without manually refreshing the page.
 - Remaining questions are shuffled on each turn.
 - After each finished question, the host can explain the answer and ask the next question.
