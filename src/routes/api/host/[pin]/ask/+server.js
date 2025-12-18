@@ -1,4 +1,3 @@
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 import shuffle from "lodash/shuffle.js";
 
@@ -44,7 +43,7 @@ export const apiHostPinAskServer = {
         location: `/host/${encodeURIComponent(host.pin)}`
       };
     },
-    input: ez.form(apiHostPinAskPostInput.shape),
+    input: Endpoint.form(apiHostPinAskPostInput),
     output: apiHostPinAskPostOutput
   })
 };

@@ -1,5 +1,5 @@
-import acceptLanguage from "accept-language";
 import { createIntl } from "@formatjs/intl";
+import acceptLanguage from "accept-language";
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
 

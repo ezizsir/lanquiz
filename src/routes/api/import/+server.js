@@ -1,17 +1,16 @@
 import { eq } from "drizzle-orm";
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 import { isResponseError, isValidationError, up } from "up-fetch";
 import {
   array,
   boolean,
-  enum as Enum,
   nullish,
   number,
   object,
   optional,
+  picklist,
   string
-} from "zod";
+} from "valibot";
 
 import { getIntl } from "../../../lib/intl.js";
 import { db, dbSelect } from "../../../lib/server/db/index.js";
@@ -51,7 +50,7 @@ const Card = object({
   uuid: string()
 });
 
-/** @param {{ alt: string, createdAt: number, metadata: import("zod").infer<typeof ImageMetadata>, url: string }} props */
+/** @param {{ alt: string, createdAt: number, metadata: import("valibot").InferOutput<typeof ImageMetadata>, url: string }} props */
 async function cacheImage({ alt, createdAt, metadata, url }) {
   const { crop, height, width } = metadata;
   await db
@@ -145,11 +144,11 @@ export const apiImportServer = {
                     description: optional(string()),
                     image: optional(string()),
                     imageMetadata: optional(ImageMetadata),
-                    layout: Enum(["CLASSIC", "TOP_IMAGE", "TRUE_FALSE"]),
+                    layout: picklist(["CLASSIC", "TOP_IMAGE", "TRUE_FALSE"]),
                     question: optional(string()),
                     time: optional(number()),
                     title: optional(string()),
-                    type: Enum(["quiz", "content"])
+                    type: picklist(["quiz", "content"])
                   })
                 ),
                 themeId: nullish(string())
@@ -307,7 +306,7 @@ export const apiImportServer = {
         location: `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`
       };
     },
-    input: ez.form(apiImportInput.shape),
+    input: Endpoint.form(apiImportInput),
     output: apiImportOutput
   })
 };

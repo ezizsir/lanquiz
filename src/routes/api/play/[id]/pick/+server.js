@@ -1,4 +1,3 @@
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 
 import { getIntl } from "../../../../../lib/intl.js";
@@ -63,7 +62,7 @@ export const apiPlayIdPickServer = {
         .values({ choiceId, createdAt: now, playId: input.id });
       return { location: `/play/${encodeURIComponent(play.id)}` };
     },
-    input: ez.form(apiPlayIdPickPostInput.shape),
+    input: Endpoint.form(apiPlayIdPickPostInput),
     output: apiPlayIdPickPostOutput
   })
 };

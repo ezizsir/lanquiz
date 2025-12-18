@@ -1,4 +1,4 @@
-import { array, object, string } from "zod";
+import { array, object, string } from "valibot";
 
 import { dbSelectHost } from "../../../lib/server/db/$types.js";
 

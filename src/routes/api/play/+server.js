@@ -1,4 +1,3 @@
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 import shuffle from "lodash/shuffle.js";
 
@@ -61,7 +60,7 @@ export const apiPlayServer = {
         location: `/play/${encodeURIComponent(playId)}`
       };
     },
-    input: ez.form(apiPlayPostInput.shape),
+    input: Endpoint.form(apiPlayPostInput),
     output: apiPlayPostOutput
   })
 };

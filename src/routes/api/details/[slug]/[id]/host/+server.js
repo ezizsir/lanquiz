@@ -1,4 +1,3 @@
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 
 import { apiDetailsSlugIdGetInput } from "../$types.js";
@@ -23,7 +22,7 @@ export const apiDetailsSlugIdHostServer = {
         location: `/host/${encodeURIComponent(pin)}`
       };
     },
-    input: ez.form(apiDetailsSlugIdGetInput.shape),
+    input: Endpoint.form(apiDetailsSlugIdGetInput),
     output: apiDetailsSlugIdHostPostOutput
   })
 };

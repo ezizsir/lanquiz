@@ -1,5 +1,5 @@
-import { createSelectSchema } from "drizzle-zod";
-import { array, object, string } from "zod";
+import { createSelectSchema } from "drizzle-valibot";
+import { array, object, string } from "valibot";
 
 import { dbSelectQuiz } from "../../lib/server/db/$types.js";
 import { ContentTable } from "../../lib/server/db/schema.js";

@@ -1,10 +1,10 @@
-import { object, string } from "zod";
+import { object, optional, string } from "valibot";
 
 export const apiPlayIdUserPostInput = object({
   id: string(),
   lang: string(),
-  name: string().optional(),
-  nick: string().optional()
+  name: optional(string()),
+  nick: optional(string())
 });
 
 export const apiPlayIdUserPostOutput = object({ location: string() });

@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { parse } from "valibot";
 
 /** @param {{ output?: any, refresh?: () => void }} props */
 export function useEnhance({ output, refresh }) {
@@ -29,7 +30,7 @@ export function useEnhance({ output, refresh }) {
         throw new Error(await request.text());
       }
       if (!headers.get("location") && output) {
-        result = output.parse(await request.json());
+        result = parse(output, await request.json());
       }
     } catch (error) {
       console.error(error);

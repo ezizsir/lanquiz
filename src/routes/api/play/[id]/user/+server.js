@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { ez } from "express-zod-api";
 import createHttpError from "http-errors";
 
 import { getIntl } from "../../../../../lib/intl.js";
@@ -51,7 +50,7 @@ export const apiPlayIdUserServer = {
       }
       return { location: `/play/${encodeURIComponent(play.id)}` };
     },
-    input: ez.form(apiPlayIdUserPostInput.shape),
+    input: Endpoint.form(apiPlayIdUserPostInput),
     output: apiPlayIdUserPostOutput
   })
 };

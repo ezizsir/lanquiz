@@ -1,4 +1,4 @@
-import { object, string } from "zod";
+import { object, string } from "valibot";
 
 export const apiDetailsSlugIdHostPostOutput = object({
   cookies: object({ hostPin: string() }),

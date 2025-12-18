@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "@formatjs/intl": "^4.0.2",
+    "@valibot/to-json-schema": "^1.5.0",
     "accept-language": "^3.0.20",
     "better-sqlite3": "^12.5.0",
     "classnames": "^2.5.1",
     "drizzle-orm": "^0.44.7",
-    "drizzle-zod": "^0.8.3",
+    "drizzle-valibot": "^0.4.2",
     "express": "^5.2.1",
-    "express-zod-api": "^26.0.0",
     "http-errors": "^2.0.1",
     "lodash": "^4.17.21",
     "preact": "^10.28.0",
@@ -32,7 +32,7 @@
     "preact-iso": "^2.11.0",
     "preact-render-to-string": "^6.6.4",
     "up-fetch": "^2.5.0",
-    "zod": "^4.1.13"
+    "valibot": "^1.2.0"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.0",

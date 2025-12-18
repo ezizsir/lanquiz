@@ -1,38 +1,40 @@
-import { createSelectSchema } from "drizzle-zod";
-import { array, boolean, number, object } from "zod";
+import { createSelectSchema } from "drizzle-valibot";
+import { array, boolean, nullish, number, object, optional } from "valibot";
 
 import * as schema from "./schema.js";
 
 export const dbSelectQuestion = object({
-  ...createSelectSchema(schema.QuestionTable).shape,
+  ...createSelectSchema(schema.QuestionTable).entries,
   Choice: array(createSelectSchema(schema.ChoiceTable)),
-  Image: createSelectSchema(schema.ImageTable).nullish()
+  Image: nullish(createSelectSchema(schema.ImageTable))
 });
 
 export const dbSelectHost = object({
-  ...createSelectSchema(schema.HostTable).shape,
+  ...createSelectSchema(schema.HostTable).entries,
   Ask: array(createSelectSchema(schema.AskTable)),
   Play: array(
     object({
-      ...createSelectSchema(schema.PlayTable).shape,
+      ...createSelectSchema(schema.PlayTable).entries,
       Pick: array(createSelectSchema(schema.PickTable)),
       score: number(),
       user: createSelectSchema(schema.UserTable)
     })
   ),
-  question: object({
-    ...dbSelectQuestion.shape,
-    expired: boolean(),
-    unanswered: boolean()
-  }).optional()
+  question: optional(
+    object({
+      ...dbSelectQuestion.entries,
+      expired: boolean(),
+      unanswered: boolean()
+    })
+  )
 });
 
 export const dbSelectQuiz = object({
-  ...createSelectSchema(schema.QuizTable).shape,
-  cover: createSelectSchema(schema.ImageTable).nullish(),
+  ...createSelectSchema(schema.QuizTable).entries,
+  cover: nullish(createSelectSchema(schema.ImageTable)),
   Host: array(dbSelectHost),
   Question: array(dbSelectQuestion),
-  theme: createSelectSchema(schema.ImageTable).nullish()
+  theme: nullish(createSelectSchema(schema.ImageTable))
 });
 
 export const dbSelectUser = createSelectSchema(schema.UserTable);

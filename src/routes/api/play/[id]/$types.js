@@ -1,5 +1,5 @@
-import { createSelectSchema } from "drizzle-zod";
-import { array, object, string } from "zod";
+import { createSelectSchema } from "drizzle-valibot";
+import { array, object, string } from "valibot";
 
 import {
   dbSelectHost,

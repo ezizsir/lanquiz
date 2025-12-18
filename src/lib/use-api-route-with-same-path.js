@@ -4,18 +4,11 @@ import { up } from "up-fetch";
 
 import { Prerender } from "./server/prerender.js";
 
-/**
- * @template T
- * @param {{ schema: T }} params
- */
+/** @type {import("./use-api-route-with-same-path-template.js").UseApiRouteWithSamePathTemplate} */
 export function useApiRouteWithSamePath({ schema }) {
   const { params, path } = useRoute();
 
-  const [data, setData] = useState(
-    /** @type {import("zod").infer<typeof schema> | undefined} */ (
-      useContext(Prerender)
-    )
-  );
+  const [data, setData] = useState(useContext(Prerender));
 
   const [refreshedAt, setRefreshedAt] = useState(data ? 0 : Date.now());
 

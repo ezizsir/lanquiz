@@ -1,5 +1,6 @@
+import { toJsonSchema } from "@valibot/to-json-schema";
 import express from "express";
-import { attachRouting, createConfig, Documentation } from "express-zod-api";
+import { object, parse, picklist } from "valibot";
 
 import pkg from "../../../package.json" with { type: "json" };
 import { getIntl } from "../../lib/intl.js";
@@ -32,8 +33,7 @@ export function apiRouter() {
     next();
   });
 
-  const config = createConfig({ app, cors: false });
-  const routing = /** @type {import("express-zod-api").Routing} */ ({
+  const routing = {
     "/:lang/api": apiServer,
     "/:lang/api/all-hosts": apiAllHostsServer,
     "/:lang/api/details/:slug/:id": apiDetailsSlugIdServer,
@@ -45,18 +45,70 @@ export function apiRouter() {
     "/:lang/api/play/:id": apiPlayIdServer,
     "/:lang/api/play/:id/pick": apiPlayIdPickServer,
     "/:lang/api/play/:id/user": apiPlayIdUserServer
-  });
-  attachRouting(config, routing);
+  };
+  for (const [path, methods] of Object.entries(routing)) {
+    for (const [method, { handler }] of Object.entries(methods)) {
+      app[parse(picklist(["get", "post"]), method)](path, handler);
+    }
+  }
 
-  const documentation = JSON.parse(
-    new Documentation({
-      config,
-      routing,
-      serverUrl: process.env.ORIGIN || "",
+  const documentation = {
+    info: {
       title: pkg.name,
       version: pkg.version
-    }).getSpecAsJson()
-  );
+    },
+    openapi: "3.1.0",
+    paths: Object.fromEntries(
+      Object.entries(routing).map(([path, methods]) => [
+        path,
+        Object.fromEntries(
+          Object.entries(methods).map(([method, { input, output }]) => {
+            const parameters = path
+              .split("/")
+              .filter((component) => /^:/.test(component))
+              .map((component) => component.slice(1));
+            return [
+              method,
+              {
+                parameters: parameters.map((name) => ({
+                  in: "path",
+                  name,
+                  required: true,
+                  schema: { type: "string" }
+                })),
+                requestBody: [
+                  {
+                    content: {
+                      "application/x-www-form-urlencoded": {
+                        schema: toJsonSchema(
+                          object(
+                            Object.fromEntries(
+                              Object.entries(input.entries).filter(
+                                ([name]) => !parameters.includes(name)
+                              )
+                            )
+                          )
+                        )
+                      }
+                    }
+                  }
+                ],
+                responses: {
+                  200: {
+                    content: {
+                      "application/json": { schema: toJsonSchema(output) }
+                    }
+                  },
+                  400: { content: "text/plain" }
+                }
+              }
+            ];
+          })
+        )
+      ])
+    ),
+    servers: [{ url: process.env.ORIGIN || "" }]
+  };
   app.get("/openapi.json", (_, res) => res.json(documentation));
 
   return app;
