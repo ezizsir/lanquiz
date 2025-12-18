@@ -194,11 +194,15 @@ export function HostPinPage() {
                   ),
 
               question.expired || !question.unanswered
-                ? div(
-                    { class: "card-body items-center px-4 text-center" },
-                    h(Score, { Play: data.host.Play.slice(0, 3) })
-                  )
+                ? h(Score, { Play: data.host.Play.slice(0, 3) })
                 : undefined
+            )
+          : undefined,
+
+        !question
+          ? div(
+              { class: "card-body items-center text-center" },
+              h(Score, { all: true, Play: data.host.Play })
             )
           : undefined
       )
