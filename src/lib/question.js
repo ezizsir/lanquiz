@@ -63,7 +63,10 @@ export function questionHeader({
               { id: "{value} s" },
               { value: Math.floor((askedAt + time - now) / 1e3) }
             )
-        : intl.formatMessage({ id: "{value} s" }, { value: time })
+        : intl.formatMessage(
+            { id: "{value} s" },
+            { value: Math.floor(time / 1e3) }
+          )
     )
   );
 }
