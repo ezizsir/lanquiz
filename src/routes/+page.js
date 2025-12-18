@@ -15,7 +15,7 @@ import {
   ol,
   p
 } from "../lib/html.js";
-import { getLang } from "../lib/lang.js";
+import { useIntl } from "../lib/intl.js";
 import { Loading } from "../lib/loading.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
 import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js";
@@ -23,19 +23,19 @@ import { apiGetOutput } from "./api/$types.js";
 
 export function HomePage() {
   const { data, params } = useApiRouteWithSamePath({ schema: apiGetOutput });
-  const t = getLang(params.lang);
+  const intl = useIntl();
 
   return data
     ? div(
         null,
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
-          title: `${t("Quiz list")} - Lanquiz`
+          title: `${intl.formatMessage({ id: "Quiz list" })} - Lanquiz`
         }),
 
         form(
           {
-            action: `/${encodeURIComponent(params.lang)}/api/play`,
+            action: `/api/play`,
             class: "p-4",
             method: "POST"
           },
@@ -43,7 +43,7 @@ export function HomePage() {
             { class: "fieldset" },
             label(
               { class: "fieldset-legend", for: "hostPin" },
-              t("Game PIN: {pin}", { pin: "" })
+              intl.formatMessage({ id: "Game PIN: {value}" }, { value: "" })
             ),
             input({
               class: "input",
@@ -54,21 +54,25 @@ export function HomePage() {
           ),
           p(
             { class: "mt-3" },
-            h("button", { class: "btn btn-primary" }, t("Play quiz"))
+            h(
+              "button",
+              { class: "btn btn-primary" },
+              intl.formatMessage({ id: "Play quiz" })
+            )
           )
         ),
 
         div(
           { class: "p-4" },
-          p(null, t("or")),
+          p(null, intl.formatMessage({ id: "or" })),
           p(
             null,
             a(
               {
                 class: "link link-secondary",
-                href: `/${encodeURIComponent(params.lang)}/import`
+                href: `/import`
               },
-              t("Import quiz")
+              intl.formatMessage({ id: "Import quiz" })
             )
           )
         ),
@@ -121,7 +125,7 @@ export function HomePage() {
                   a(
                     {
                       class: "link link-secondary",
-                      href: `/${encodeURIComponent(params.lang)}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
+                      href: `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
                     },
                     quiz.title
                   )

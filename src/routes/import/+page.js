@@ -1,6 +1,5 @@
 import { h } from "preact";
 import Helmet from "preact-helmet";
-import { useRoute } from "preact-iso";
 
 import {
   a,
@@ -13,39 +12,46 @@ import {
   label,
   p
 } from "../../lib/html.js";
-import { getLang } from "../../lib/lang.js";
+import { useIntl } from "../../lib/intl.js";
 
 export function ImportPage() {
-  const { params } = useRoute();
-  const t = getLang(params.lang);
+  const intl = useIntl();
   return div(
     { class: "px-4" },
-    h(Helmet, { title: t("Import quiz") }),
+    h(Helmet, {
+      title: intl.formatMessage({ id: "Import quiz" })
+    }),
     p(
       { class: "mb-4 mt-4" },
       a(
         {
           class: "link link-secondary",
-          href: `/${encodeURIComponent(params.lang)}`
+          href: `/`
         },
-        t("Quiz list")
+        intl.formatMessage({ id: "Quiz list" })
       )
     ),
-    h1({ class: "text-4xl" }, t("Import")),
+    h1({ class: "text-4xl" }, intl.formatMessage({ id: "Import" })),
     form(
       {
-        action: `/${encodeURIComponent(params.lang)}/api/import`,
+        action: `/api/import`,
         method: "POST"
       },
       fieldset(
         { class: "fieldset" },
-        label({ class: "fieldset-legend", for: "quizId" }, t("URL")),
+        label(
+          { class: "fieldset-legend", for: "quizId" },
+          intl.formatMessage({ id: "URL" })
+        ),
         input({ class: "input", id: "quizId", name: "quizId", type: "url" })
       ),
-      p(null, t("or")),
+      p(null, intl.formatMessage({ id: "or" })),
       fieldset(
         { class: "fieldset" },
-        label({ class: "fieldset-legend", for: "search" }, t("Search")),
+        label(
+          { class: "fieldset-legend", for: "search" },
+          intl.formatMessage({ id: "Search" })
+        ),
         input({
           class: "input",
           id: "search",
@@ -55,7 +61,10 @@ export function ImportPage() {
       ),
       p(
         { class: "fieldset" },
-        label({ class: "fieldset-legend", for: "author" }, t("Author")),
+        label(
+          { class: "fieldset-legend", for: "author" },
+          intl.formatMessage({ id: "Author" })
+        ),
         input({
           class: "input",
           id: "author",
@@ -63,7 +72,10 @@ export function ImportPage() {
           placeholder: "nykula"
         })
       ),
-      button({ class: "btn btn-primary mt-3" }, t("Import quiz"))
+      button(
+        { class: "btn btn-primary mt-3" },
+        intl.formatMessage({ id: "Import quiz" })
+      )
     )
   );
 }

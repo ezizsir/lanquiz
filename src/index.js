@@ -10,7 +10,8 @@ import {
 import { locationStub } from "preact-iso/prerender";
 import { useEffect, useState } from "preact/hooks";
 
-import { a, div, li, ol, p } from "./lib/html.js";
+import { a, div, p } from "./lib/html.js";
+import { getIntl, RawIntlProvider } from "./lib/intl.js";
 import { Prerender } from "./lib/server/prerender.js";
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
@@ -18,8 +19,8 @@ import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
-/** @param {any} prerenderData */
-export function App({ prerenderData }) {
+/** @param {{ intl?: import("@formatjs/intl").IntlShape<string>, prerenderData?: any }} props */
+export function App({ intl, prerenderData }) {
   const [data, setData] = useState(prerenderData);
   useEffect(() => {
     setData(undefined);
@@ -28,23 +29,26 @@ export function App({ prerenderData }) {
   return div(
     null,
     h(
-      Prerender.Provider,
-      { value: data },
+      RawIntlProvider,
+      { value: /** @type {any} */ (intl) },
       h(
-        LocationProvider,
-        null,
+        Prerender.Provider,
+        { value: data },
         h(
-          ErrorBoundary,
+          LocationProvider,
           null,
           h(
-            Router,
+            ErrorBoundary,
             null,
-            h(DetailsSlugIdPage, { path: "/:lang/details/:slug/:id" }),
-            h(HostPinPage, { path: "/:lang/host/:pin" }),
-            h(ImportPage, { path: "/:lang/import" }),
-            h(PlayIdPage, { path: "/:lang/play/:id" }),
-            h(HomePage, { path: "/:lang" }),
-            h(Lang, { path: "/" })
+            h(
+              Router,
+              null,
+              h(DetailsSlugIdPage, { path: "/details/:slug/:id" }),
+              h(HostPinPage, { path: "/host/:pin" }),
+              h(ImportPage, { path: "/import" }),
+              h(PlayIdPage, { path: "/play/:id" }),
+              h(HomePage, { path: "/" })
+            )
           )
         )
       )
@@ -64,13 +68,21 @@ export function App({ prerenderData }) {
   );
 }
 
-/** @param {{ url: string }} data */
+/** @param {{ langs?: string[], url: string }} data */
 export async function prerender(data) {
+  const intl = await getIntl(data.langs);
   await locationStub(data.url);
-  const { html, links } = await ssr(h(App, {}), {
+  const { html, links } = await ssr(h(App, /** @type {any} */ ({})), {
     props: {
+      intl,
       prerenderData: Object.keys(data).every(
-        (key) => key == "ssr" || key == "url" || key == "route"
+        (key) =>
+          /* @preact/preset-vite */
+          key == "ssr" ||
+          key == "url" ||
+          key == "route" ||
+          /* Mine. */
+          key == "lang"
       )
         ? /* Nothing added by API fetching, probably no matching route. */ undefined
         : data
@@ -91,7 +103,7 @@ export async function prerender(data) {
           type: "meta"
         }
       ]),
-      lang: "uk",
+      lang: intl.locale,
       title: head.title.toString()
     },
     html,
@@ -110,18 +122,8 @@ if (typeof window !== "undefined") {
     data = JSON.parse(prerender.textContent);
     prerender.remove();
   }
-  hydrate(h(App, { prerenderData: data }), app);
-}
-
-function Lang() {
-  return ol({ class: "bg-base-100 list mt-4 mx-4 rounded-box shadow-md" }, [
-    li(
-      { class: "list-row" },
-      a({ class: "link link-info", href: "/en" }, "English")
-    ),
-    li(
-      { class: "list-row" },
-      a({ class: "link link-success", href: "/uk" }, "Українська")
-    )
-  ]);
+  (async () => {
+    const intl = await getIntl(navigator.languages);
+    hydrate(h(App, { intl, prerenderData: data }), app);
+  })();
 }

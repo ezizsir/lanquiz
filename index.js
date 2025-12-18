@@ -11,19 +11,24 @@ const templateHtml = await fs.readFile("./dist/index.html", "utf-8");
 
 const app = express();
 app.use(apiRouter());
-app.use("/", express.static("./dist", { redirect: false }));
+app.use("/", express.static("./dist", { index: false, redirect: false }));
 
 app.use("*all", async (req, res) => {
   try {
     const host = process.env.ORIGIN || `http://localhost:${port}`;
     let data;
     const apiRouteWithSamePath = await fetch(
-      host + req.originalUrl.replace(/^\/(en|uk)/, (lang) => lang + "/api")
+      host +
+        req.originalUrl.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api")
     );
     if (apiRouteWithSamePath.status == 200) {
       data = await apiRouteWithSamePath.json();
     }
-    const rendered = await prerender({ url: req.originalUrl, ...data });
+    const rendered = await prerender({
+      langs: req.acceptsLanguages(),
+      url: req.originalUrl,
+      ...data
+    });
     let template = templateHtml;
     if (rendered.head.lang) {
       template = template.replace('"uk"', rendered.head.lang);

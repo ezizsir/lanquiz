@@ -21,10 +21,9 @@ export function useApiRouteWithSamePath({ schema }) {
 
   useEffect(() => {
     if (refreshedAt) {
-      up(fetch)(
-        path.replace(/^\/(en|uk)/, (lang) => lang + "/api"),
-        { schema: /** @type {any} */ (schema) }
-      ).then(setData);
+      up(fetch)(path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"), {
+        schema: /** @type {any} */ (schema)
+      }).then(setData);
     }
     return () => {};
   }, [refreshedAt]);

@@ -13,7 +13,7 @@ import {
   ol,
   p
 } from "../../../../lib/html.js";
-import { getLang } from "../../../../lib/lang.js";
+import { useIntl } from "../../../../lib/intl.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
 import { questionHeader } from "../../../../lib/question.js";
@@ -25,7 +25,7 @@ export function DetailsSlugIdPage() {
   const { data, params } = useApiRouteWithSamePath({
     schema: apiDetailsSlugIdGetOutput
   });
-  const t = getLang(params.lang);
+  const intl = useIntl();
 
   return data
     ? div(
@@ -41,9 +41,9 @@ export function DetailsSlugIdPage() {
             a(
               {
                 class: "link link-secondary",
-                href: `/${encodeURIComponent(params.lang)}`
+                href: `/`
               },
-              t("Quiz list")
+              intl.formatMessage({ id: "Quiz list" })
             )
           ),
           h1({ class: "font-semibold py-4 text-4xl" }, data.quiz.title),
@@ -84,9 +84,10 @@ export function DetailsSlugIdPage() {
                     image: question.Image || data.quiz.cover,
                     question: question.question,
                     thumbnail: true,
-                    time: t("{value} s", {
-                      value: Math.floor(question.time / 1000)
-                    })
+                    time: intl.formatMessage(
+                      { id: "{value} s" },
+                      { value: Math.floor(question.time / 1000) }
+                    )
                   }),
                   ol(
                     {
@@ -114,12 +115,15 @@ export function DetailsSlugIdPage() {
         ),
         form(
           {
-            action: `/${encodeURIComponent(params.lang)}/api/details/${params.slug}/${params.id}/host`,
+            action: `/api/details/${params.slug}/${params.id}/host`,
             method: "POST"
           },
           p(
             { class: "mt-4" },
-            button({ class: "btn btn-primary" }, t("Host quiz"))
+            button(
+              { class: "btn btn-primary" },
+              intl.formatMessage({ id: "Host quiz" })
+            )
           )
         )
       )

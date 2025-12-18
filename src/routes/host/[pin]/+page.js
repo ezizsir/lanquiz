@@ -4,7 +4,7 @@ import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
 import { a, button, div, form, h1, li, ol, p } from "../../../lib/html.js";
-import { getLang } from "../../../lib/lang.js";
+import { useIntl } from "../../../lib/intl.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import { questionChoice, questionHeader } from "../../../lib/question.js";
@@ -19,7 +19,7 @@ export function HostPinPage() {
     schema: apiHostPinGetOutput
   });
   const ask = useEnhance({ refresh });
-  const t = getLang(params.lang);
+  const intl = useIntl();
 
   useEffect(() => {
     let length = 0;
@@ -29,9 +29,7 @@ export function HostPinPage() {
         isFetching = true;
         let text;
         try {
-          text = await (
-            await fetch(`/${encodeURIComponent(params.lang)}/api/all-hosts`)
-          ).text();
+          text = await (await fetch(`/api/all-hosts`)).text();
         } finally {
           isFetching = false;
         }
@@ -56,7 +54,7 @@ export function HostPinPage() {
   const next = data
     ? form(
         {
-          action: `/${encodeURIComponent(params.lang)}/api/host/${encodeURIComponent(params.pin)}/ask`,
+          action: `/api/host/${encodeURIComponent(params.pin)}/ask`,
           method: "POST",
           onsubmit: ask.handleSubmit
         },
@@ -68,8 +66,8 @@ export function HostPinPage() {
             }
           },
           data.unasked.length == data.quiz.Question.length
-            ? t("Start quiz")
-            : t("Next question")
+            ? intl.formatMessage({ id: "Start quiz" })
+            : intl.formatMessage({ id: "Next question" })
         )
       )
     : undefined;
@@ -85,7 +83,9 @@ export function HostPinPage() {
         },
         h(Helmet, {
           htmlAttributes: { lang: params.lang },
-          title: finished ? t("Quiz finished") : data.quiz.title
+          title: finished
+            ? intl.formatMessage({ id: "Quiz finished" })
+            : data.quiz.title
         }),
 
         !data.unasked.length &&
@@ -98,12 +98,15 @@ export function HostPinPage() {
                 a(
                   {
                     class: "link",
-                    href: `/${encodeURIComponent(params.lang)}`
+                    href: `/`
                   },
-                  t("Quiz list")
+                  intl.formatMessage({ id: "Quiz list" })
                 )
               ),
-              h1({ class: "text-3xl 2xl:text-5xl" }, t("Quiz finished"))
+              h1(
+                { class: "text-3xl 2xl:text-5xl" },
+                intl.formatMessage({ id: "Quiz finished" })
+              )
             )
           : undefined,
 
@@ -114,7 +117,10 @@ export function HostPinPage() {
                 { class: "card-body" },
                 h1(
                   { class: "mb-4 text-5xl" },
-                  t("Game PIN: {pin}", { pin: data.host.pin })
+                  intl.formatMessage(
+                    { id: "Game PIN: {value}" },
+                    { value: data.host.pin }
+                  )
                 ),
                 data.unasked.length ? next : "🤔"
               )
@@ -154,9 +160,10 @@ export function HostPinPage() {
                           ? undefined
                           : question.Image || data.quiz.cover,
                       question: question.question,
-                      time: t("{value} s", {
-                        value: Math.floor(question.time / 1000)
-                      })
+                      time: intl.formatMessage(
+                        { id: "{value} s" },
+                        { value: Math.floor(question.time / 1000) }
+                      )
                     }),
 
                     ol(

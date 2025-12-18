@@ -12,9 +12,13 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "extract": "formatjs extract 'src/**/*.js' --out-file lang/en.json",
+    "compile": "formatjs compile lang/en.json --ast --out-file dist/lang/en.json && formatjs compile lang/uk.json --ast --out-file dist/lang/uk.json"
   },
   "dependencies": {
+    "@formatjs/intl": "^4.0.2",
+    "accepts": "^1.3.8",
     "better-sqlite3": "^12.5.0",
     "classnames": "^2.5.1",
     "drizzle-orm": "^0.44.7",
@@ -33,6 +37,7 @@
   "devDependencies": {
     "@eslint/compat": "^2.0.0",
     "@eslint/js": "^9.39.1",
+    "@formatjs/cli": "^6.8.2",
     "@preact/preset-vite": "^2.10.2",
     "@tailwindcss/vite": "^4.1.18",
     "@types/better-sqlite3": "^7.6.13",

@@ -13,7 +13,7 @@ import {
   string
 } from "zod";
 
-import { getLang } from "../../../lib/lang.js";
+import { getIntl } from "../../../lib/intl.js";
 import { db, dbSelect } from "../../../lib/server/db/index.js";
 import {
   AskTable,
@@ -97,7 +97,7 @@ export const apiImportServer = {
       const cdn = "https://images-cdn.kahoot.it";
       const kahoot = up(fetch, () => ({ baseUrl: host }));
 
-      const t = getLang(input.lang);
+      const intl = await getIntl([input.lang]);
       const { now, Quiz } = await dbSelect();
       let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
       if (!quizId) {
@@ -105,7 +105,10 @@ export const apiImportServer = {
         author = author.trim();
         search = search.trim();
         if (!search || search.length < 10) {
-          throw createHttpError(400, t("Please search or enter URL"));
+          throw createHttpError(
+            400,
+            intl.formatMessage({ id: "Please search or enter URL" })
+          );
         }
         const { entities } = await kahoot("/rest/kahoots", {
           params: { query: search },
@@ -117,7 +120,10 @@ export const apiImportServer = {
             )
           : entities.at(0);
         if (!entity) {
-          throw createHttpError(400, t("Quiz not found"));
+          throw createHttpError(
+            400,
+            intl.formatMessage({ id: "Quiz not found" })
+          );
         }
         quizId = entity.card.uuid;
       }
@@ -153,9 +159,15 @@ export const apiImportServer = {
         );
       } catch (e) {
         if (isResponseError(e) && e.status == 400) {
-          throw createHttpError(400, t("Unsupported URL"));
+          throw createHttpError(
+            400,
+            intl.formatMessage({ id: "Unsupported URL" })
+          );
         } else if (isValidationError(e)) {
-          throw createHttpError(400, t("Quiz has unsupported features"));
+          throw createHttpError(
+            400,
+            intl.formatMessage({ id: "Quiz has unsupported features" })
+          );
         } else {
           throw e;
         }
@@ -292,7 +304,7 @@ export const apiImportServer = {
       }
 
       return {
-        location: `/${encodeURIComponent(input.lang)}/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`
+        location: `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`
       };
     },
     input: ez.form(apiImportInput.shape),

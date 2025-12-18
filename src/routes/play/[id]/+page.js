@@ -16,7 +16,7 @@ import {
   ol,
   p
 } from "../../../lib/html.js";
-import { getLang } from "../../../lib/lang.js";
+import { useIntl } from "../../../lib/intl.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import { questionChoice, questionHeader } from "../../../lib/question.js";
@@ -32,7 +32,7 @@ export function PlayIdPage() {
   });
   const pick = useEnhance({ refresh });
   const user = useEnhance({ refresh });
-  const t = getLang(params.lang);
+  const intl = useIntl();
 
   useEffect(() => {
     let length = 0;
@@ -42,9 +42,7 @@ export function PlayIdPage() {
         isFetching = true;
         let text;
         try {
-          text = await (
-            await fetch(`/${encodeURIComponent(params.lang)}/api/all-hosts`)
-          ).text();
+          text = await (await fetch(`/api/all-hosts`)).text();
         } finally {
           isFetching = false;
         }
@@ -75,7 +73,11 @@ export function PlayIdPage() {
           ),
           style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
         },
-        h(Helmet, { title: finished ? t("Quiz finished") : data.quiz.title }),
+        h(Helmet, {
+          title: finished
+            ? intl.formatMessage({ id: "Quiz finished" })
+            : data.quiz.title
+        }),
 
         !data.unasked.length
           ? div(
@@ -85,18 +87,21 @@ export function PlayIdPage() {
                 a(
                   {
                     class: "link",
-                    href: `/${encodeURIComponent(params.lang)}`
+                    href: `/`
                   },
-                  t("Quiz list")
+                  intl.formatMessage({ id: "Quiz list" })
                 )
               ),
-              h1({ class: "text-3xl" }, t("Quiz finished"))
+              h1(
+                { class: "text-3xl" },
+                intl.formatMessage({ id: "Quiz finished" })
+              )
             )
           : undefined,
 
         form(
           {
-            action: `/${encodeURIComponent(params.lang)}/api/play/${encodeURIComponent(params.id)}/user`,
+            action: `/api/play/${encodeURIComponent(params.id)}/user`,
             class: "bg-base-100 card mt-4 mx-4 shadow-sm",
             method: "POST",
             onsubmit: user.handleSubmit
@@ -110,7 +115,10 @@ export function PlayIdPage() {
                   null,
                   fieldset(
                     { class: "fieldset" },
-                    label({ class: "fieldset-legend", for: "nick" }, t("Nick")),
+                    label(
+                      { class: "fieldset-legend", for: "nick" },
+                      intl.formatMessage({ id: "Nick" })
+                    ),
                     input({
                       class: "input",
                       id: "nick",
@@ -130,7 +138,7 @@ export function PlayIdPage() {
                           if (user.busy) return false;
                         }
                       },
-                      t("Save")
+                      intl.formatMessage({ id: "Save" })
                     )
                   )
                 )
@@ -142,7 +150,7 @@ export function PlayIdPage() {
                         { class: "fieldset" },
                         label(
                           { class: "fieldset-legend", for: "name" },
-                          t("Real name")
+                          intl.formatMessage({ id: "Real name" })
                         ),
                         " ",
                         input({
@@ -151,7 +159,7 @@ export function PlayIdPage() {
                           name: "name",
                           value: data.user.name
                         }),
-                        ` (${t("If result is good")})`
+                        ` (${intl.formatMessage({ id: "If result is good" })})`
                       )
                     : undefined,
                   p(
@@ -166,7 +174,7 @@ export function PlayIdPage() {
                           if (user.busy) return false;
                         }
                       },
-                      t("Save")
+                      intl.formatMessage({ id: "Save" })
                     )
                   )
                 )
@@ -188,9 +196,10 @@ export function PlayIdPage() {
                           ? undefined
                           : question.Image || data.quiz.cover,
                       question: question.question,
-                      time: t("{value} s", {
-                        value: Math.floor(question.time / 1000)
-                      })
+                      time: intl.formatMessage(
+                        { id: "{value} s" },
+                        { value: Math.floor(question.time / 1000) }
+                      )
                     }),
 
                     ol(
@@ -202,7 +211,7 @@ export function PlayIdPage() {
                           { key: choice.id },
                           form(
                             {
-                              action: `/${encodeURIComponent(params.lang)}/api/play/${params.id}/pick`,
+                              action: `/api/play/${params.id}/pick`,
                               method: "POST",
                               onsubmit: pick.handleSubmit
                             },

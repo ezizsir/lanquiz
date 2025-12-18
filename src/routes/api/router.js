@@ -2,6 +2,7 @@ import express from "express";
 import { attachRouting, createConfig, Documentation } from "express-zod-api";
 
 import pkg from "../../../package.json" with { type: "json" };
+import { getIntl } from "../../lib/intl.js";
 import { apiServer } from "./+server.js";
 import { apiAllHostsServer } from "./all-hosts/+server.js";
 import { apiDetailsSlugIdServer } from "./details/[slug]/[id]/+server.js";
@@ -17,6 +18,19 @@ import { apiPlayIdUserServer } from "./play/[id]/user/+server.js";
 export function apiRouter() {
   const app = express();
   app.use(express.urlencoded());
+  app.use(async (req, _, next) => {
+    if (/^\/api($|\/)/.test(req.url)) {
+      try {
+        const intl = await getIntl(req.acceptsLanguages());
+        req.url = `/${encodeURIComponent(intl.locale)}${req.url == "/" ? "" : req.url}`;
+      } catch (error) {
+        if (error) {
+          return void next(error);
+        }
+      }
+    }
+    next();
+  });
 
   const config = createConfig({ app, cors: false });
   const routing = /** @type {import("express-zod-api").Routing} */ ({
