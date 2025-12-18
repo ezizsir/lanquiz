@@ -53,7 +53,9 @@ export function questionHeader({
       question
     ),
     p(
-      { class: "my-2 dark:text-base-100 text-center 2xl:text-2xl" },
+      {
+        class: "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
+      },
       askedAt
         ? askedAt + time <= now
           ? intl.formatMessage({ id: "No time left" })

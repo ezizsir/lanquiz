@@ -11,6 +11,8 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
 - The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
 - Every user starts with a random emoji and a new editable nickname for each play.
+- Players can edit nicknames until the first question is asked.
+- After answering all questions, players can enter real names.
 - The host waits until all users have joined, and asks the first question.
 - Questions must be answered in time, usually below 1 minute.
 - The host and players see how much time is left.

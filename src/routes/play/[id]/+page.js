@@ -102,18 +102,18 @@ export function PlayIdPage() {
             )
           : undefined,
 
-        form(
-          {
-            action: `/api/play/${encodeURIComponent(params.id)}/user`,
-            class: "bg-base-100 card mt-4 mx-4 shadow-sm",
-            method: "POST",
-            onsubmit: user.handleSubmit
-          },
-          div(
-            { class: "card-body" },
-            p(null, data.user.emoji),
-            data.unasked.length
-              ? h(
+        data.unasked.length == data.quiz.Question.length
+          ? form(
+              {
+                action: `/api/play/${encodeURIComponent(params.id)}/user`,
+                class: "bg-base-100 card mt-4 mx-4 shadow-sm",
+                method: "POST",
+                onsubmit: user.handleSubmit
+              },
+              div(
+                { class: "card-body" },
+                p(null, data.user.emoji),
+                h(
                   Fragment,
                   null,
                   fieldset(
@@ -145,26 +145,39 @@ export function PlayIdPage() {
                     )
                   )
                 )
-              : div(
+              )
+            )
+          : undefined,
+
+        data.unasked.length != data.quiz.Question.length && !data.unasked.length
+          ? form(
+              {
+                action: `/api/play/${encodeURIComponent(params.id)}/user`,
+                class: "bg-base-100 card mt-4 mx-4 shadow-sm",
+                method: "POST",
+                onsubmit: user.handleSubmit
+              },
+              div(
+                { class: "card-body" },
+                p(null, data.user.emoji),
+                div(
                   null,
                   p(null, data.user.nick),
-                  !data.unasked.length
-                    ? fieldset(
-                        { class: "fieldset" },
-                        label(
-                          { class: "fieldset-legend", for: "name" },
-                          intl.formatMessage({ id: "Real name" })
-                        ),
-                        " ",
-                        input({
-                          class: "input",
-                          id: "name",
-                          name: "name",
-                          value: data.user.name
-                        }),
-                        ` (${intl.formatMessage({ id: "If result is good" })})`
-                      )
-                    : undefined,
+                  fieldset(
+                    { class: "fieldset" },
+                    label(
+                      { class: "fieldset-legend", for: "name" },
+                      intl.formatMessage({ id: "Real name" })
+                    ),
+                    " ",
+                    input({
+                      class: "input",
+                      id: "name",
+                      name: "name",
+                      value: data.user.name
+                    }),
+                    ` (${intl.formatMessage({ id: "If result is good" })})`
+                  ),
                   p(
                     null,
                     button(
@@ -181,8 +194,9 @@ export function PlayIdPage() {
                     )
                   )
                 )
-          )
-        ),
+              )
+            )
+          : undefined,
 
         question
           ? div(
