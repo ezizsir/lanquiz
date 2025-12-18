@@ -17,6 +17,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - The host and players see how much time is left.
 - After answering each question, players see the top-3 score and their current place.
 - The host's screen shows the top-3 score after each question.
+- The faster the player picks the correct answer, the more points they get.
 - New questions appear live, without manually refreshing the page.
 - Remaining questions are shuffled on each turn.
 - After each finished question, the host can explain the answer and ask the next question.

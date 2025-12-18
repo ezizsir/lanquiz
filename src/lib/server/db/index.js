@@ -47,7 +47,21 @@ export async function dbSelect() {
           quiz.Question.some(({ Choice }) =>
             Choice.some(({ correct, id }) => id == choiceId && correct)
           )
-        ).length,
+        )
+          .map(({ choiceId, createdAt }) => {
+            const question = quiz.Question.find(({ Choice }) =>
+              Choice.some(({ id }) => id == choiceId)
+            );
+            const ask = host.Ask.find(
+              ({ questionId }) => questionId == question?.id
+            );
+            return question && ask
+              ? Math.floor(
+                  (1 - (createdAt - ask.createdAt) / question.time) * 500
+                )
+              : 0;
+          })
+          .reduce((sum, x) => sum + x, 0),
         user: User.filter(({ id }) => id == play.userId)[0]
       })).sort((a, b) => b.score - a.score),
       question: orderBy(
