@@ -13,6 +13,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - Every user starts with a random emoji and a new editable nickname for each play.
 - The host waits until all users have joined, and asks the first question.
 - Questions must be answered in time, usually below 1 minute.
+- The host and players see how much time is left.
 - New questions appear live, without manually refreshing the page.
 - Remaining questions are shuffled on each turn.
 - After each finished question, the host can explain the answer and ask the next question.

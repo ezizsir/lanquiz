@@ -59,6 +59,9 @@ export function PlayIdPage() {
   }, []);
 
   const question = data?.host.question;
+  const ask = data?.host.Ask.find(
+    ({ questionId }) => questionId == question?.id
+  );
   const finished =
     question &&
     (question.expired || !question.unanswered) &&
@@ -190,16 +193,14 @@ export function PlayIdPage() {
                     Fragment,
                     null,
                     questionHeader({
+                      askedAt: ask?.createdAt,
                       Content: data.Content,
                       image:
                         question.expired || !question.unanswered
                           ? undefined
                           : question.Image || data.quiz.cover,
                       question: question.question,
-                      time: intl.formatMessage(
-                        { id: "{value} s" },
-                        { value: Math.floor(question.time / 1000) }
-                      )
+                      time: question.time
                     }),
 
                     ol(

@@ -1,10 +1,26 @@
 import classNames from "classnames";
 import { Fragment, h } from "preact";
+import { useEffect, useState } from "preact/hooks";
 
 import { figure, h1, img, p } from "./html.js";
+import { useIntl } from "./intl.js";
 
-/** @param {{ Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, question: string, time: string, thumbnail?: boolean }} props */
-export function questionHeader({ Content, image, question, thumbnail, time }) {
+/** @param {{ askedAt?: number, Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, question: string, time: number, thumbnail?: boolean }} props */
+export function questionHeader({
+  askedAt,
+  Content,
+  image,
+  question,
+  thumbnail,
+  time
+}) {
+  const intl = useIntl();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1e3);
+    return () => clearInterval(interval);
+  }, []);
+
   return h(
     Fragment,
     null,
@@ -36,7 +52,17 @@ export function questionHeader({ Content, image, question, thumbnail, time }) {
       },
       question
     ),
-    p({ class: "my-2 dark:text-base-100 text-center 2xl:text-2xl" }, time)
+    p(
+      { class: "my-2 dark:text-base-100 text-center 2xl:text-2xl" },
+      askedAt
+        ? askedAt + time <= now
+          ? intl.formatMessage({ id: "No time left" })
+          : intl.formatMessage(
+              { id: "{value} s" },
+              { value: Math.floor((askedAt + time - now) / 1e3) }
+            )
+        : intl.formatMessage({ id: "{value} s" }, { value: time })
+    )
   );
 }
 

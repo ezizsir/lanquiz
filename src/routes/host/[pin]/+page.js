@@ -18,7 +18,7 @@ export function HostPinPage() {
   const { data, params, refresh } = useApiRouteWithSamePath({
     schema: apiHostPinGetOutput
   });
-  const ask = useEnhance({ refresh });
+  const askPost = useEnhance({ refresh });
   const intl = useIntl();
 
   useEffect(() => {
@@ -46,6 +46,9 @@ export function HostPinPage() {
   }, []);
 
   const question = data?.host.question;
+  const ask = data?.host.Ask.find(
+    ({ questionId }) => questionId == question?.id
+  );
   const finished =
     question &&
     (question.expired || !question.unanswered) &&
@@ -56,13 +59,16 @@ export function HostPinPage() {
         {
           action: `/api/host/${encodeURIComponent(params.pin)}/ask`,
           method: "POST",
-          onsubmit: ask.handleSubmit
+          onsubmit: askPost.handleSubmit
         },
         button(
           {
-            class: classNames("btn btn-primary", ask.busy && "btn-disabled"),
+            class: classNames(
+              "btn btn-primary",
+              askPost.busy && "btn-disabled"
+            ),
             onsubmit: () => {
-              if (ask.busy) return false;
+              if (askPost.busy) return false;
             }
           },
           data.unasked.length == data.quiz.Question.length
@@ -154,16 +160,14 @@ export function HostPinPage() {
                     Fragment,
                     null,
                     questionHeader({
+                      askedAt: ask?.createdAt,
                       Content: data.Content,
                       image:
                         question.expired || !question.unanswered
                           ? undefined
                           : question.Image || data.quiz.cover,
                       question: question.question,
-                      time: intl.formatMessage(
-                        { id: "{value} s" },
-                        { value: Math.floor(question.time / 1000) }
-                      )
+                      time: question.time
                     }),
 
                     ol(

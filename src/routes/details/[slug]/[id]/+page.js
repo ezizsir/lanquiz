@@ -84,10 +84,7 @@ export function DetailsSlugIdPage() {
                     image: question.Image || data.quiz.cover,
                     question: question.question,
                     thumbnail: true,
-                    time: intl.formatMessage(
-                      { id: "{value} s" },
-                      { value: Math.floor(question.time / 1000) }
-                    )
+                    time: question.time
                   }),
                   ol(
                     {
