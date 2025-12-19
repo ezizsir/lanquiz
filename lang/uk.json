@@ -14,6 +14,7 @@
   "{value} s": "{value} с",
   "Host quiz": "Провести вікторину",
   "Game PIN: {value}": "PIN-код гри: {value}",
+  "Waiting for players...": "Очікування гравців...",
   "Start quiz": "Розпочати вікторину",
   "Next question": "Наступне запитання",
   "Please select quiz": "Оберіть вікторину",
@@ -29,5 +30,7 @@
   "Real name": "Справжнє ім'я",
   "If result is good": "Якщо результат хороший",
   "Save": "Зберегти",
+  "Waiting for question...": "Очікування запитання...",
+  "Waiting for next question...": "Очікування наступного запитання...",
   "Quiz finished": "Вікторину завершено 💜"
 }

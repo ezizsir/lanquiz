@@ -125,7 +125,18 @@ export function HostPinPage() {
                     { value: data.host.pin }
                   )
                 ),
-                data.unasked.length ? next : "🤔"
+                data.unasked.length
+                  ? h(
+                      Fragment,
+                      null,
+                      data.host.Play.length ? next : undefined,
+                      h(
+                        "p",
+                        { class: data.host.Play.length ? "mt-4" : undefined },
+                        intl.formatMessage({ id: "Waiting for players..." })
+                      )
+                    )
+                  : "🤔"
               )
             )
           : undefined,

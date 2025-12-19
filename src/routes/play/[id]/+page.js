@@ -198,6 +198,15 @@ export function PlayIdPage() {
             )
           : undefined,
 
+        (!question || question.expired || !question.unanswered) && data.unasked
+          ? p(
+              { class: "card-body flex-initial" },
+              question
+                ? intl.formatMessage({ id: "Waiting for next question..." })
+                : intl.formatMessage({ id: "Waiting for question..." })
+            )
+          : undefined,
+
         question
           ? div(
               { class: "card-body items-center text-center" },
