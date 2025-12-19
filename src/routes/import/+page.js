@@ -42,7 +42,7 @@ export function ImportPage() {
         ),
         input({ class: "input", id: "quizId", name: "quizId", type: "url" })
       ),
-      p(null, intl.formatMessage({ id: "or" })),
+      p({ class: "pt-2" }, intl.formatMessage({ id: "or" })),
       fieldset(
         { class: "fieldset" },
         label(
