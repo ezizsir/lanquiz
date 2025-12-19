@@ -198,7 +198,8 @@ export function PlayIdPage() {
             )
           : undefined,
 
-        (!question || question.expired || !question.unanswered) && data.unasked
+        (!question || question.expired || !question.unanswered) &&
+          data.unasked.length
           ? p(
               { class: "card-body flex-initial" },
               question
