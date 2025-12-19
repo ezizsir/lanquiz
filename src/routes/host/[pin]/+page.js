@@ -188,7 +188,8 @@ export function HostPinPage() {
                           h(Pick, {
                             answer: choice.answer,
                             correct:
-                              question.expired || !question.unanswered
+                              (question.expired || !question.unanswered) &&
+                              choice.correct
                                 ? choice.correct
                                 : undefined,
                             index,

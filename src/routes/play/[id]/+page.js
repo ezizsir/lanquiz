@@ -247,17 +247,25 @@ export function PlayIdPage() {
                             h(Pick, {
                               answer: choice.answer,
                               busy: pick.busy,
-                              correct:
-                                question.expired ||
-                                data.host.Play.find(
+                              correct: (() => {
+                                const play = data.host.Play.find(
                                   ({ userId }) => userId == data.user.id
-                                )?.Pick.some(({ choiceId }) =>
-                                  question.Choice.some(
-                                    ({ id }) => id == choiceId
-                                  )
-                                )
+                                );
+                                const pickedAny = play?.Pick.some(
+                                  ({ choiceId }) =>
+                                    question.Choice.some(
+                                      ({ id }) => id == choiceId
+                                    )
+                                );
+                                const pickedCurrent = play?.Pick.some(
+                                  ({ choiceId }) => choiceId == choice.id
+                                );
+                                return pickedCurrent ||
+                                  ((pickedAny || question.expired) &&
+                                    choice.correct)
                                   ? choice.correct
-                                  : undefined,
+                                  : undefined;
+                              })(),
                               index
                             })
                           )

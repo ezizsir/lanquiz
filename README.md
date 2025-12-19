@@ -22,6 +22,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - Also more points for multiple correct answers in a row.
 - New questions appear live, without manually refreshing the page.
 - Remaining questions are shuffled on each turn.
+- Each player sees the correct answer after picking any or after a question is finished.
 - After each finished question, the host can explain the answer and ask the next question.
 - Collected points are shown between questions and after the finish.
 - When all questions have been answered, users can enter their real names if they want.
