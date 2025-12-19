@@ -46,7 +46,7 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
       h(
         Shape,
         { alt: "square", thumbnail, viewBox: "0 0 16 16" },
-        path({ d: "M2,2 L15,2 L15,15 L2,15 Z" })
+        path({ d: "M2,2 L14,2 L14,14 L2,14 Z" })
       ),
 
     span({
@@ -60,9 +60,31 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
     }),
 
     correct === 1 &&
-      span({ class: thumbnail ? "text-3xl" : "text-3xl 2xl:text-5xl" }, " ✔️"),
+      h(
+        Shape,
+        { alt: "tick", thumbnail, viewBox: "0 0 16 16" },
+        path({
+          d: "M3,10 L7,14 L13,2",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-linecap": "round",
+          "stroke-width": 4
+        })
+      ),
     correct === 0 &&
-      span({ class: thumbnail ? "text-xl" : "text-xl 2xl:text-3xl" }, " ❌")
+      h(
+        Shape,
+        { alt: "cross", thumbnail, viewBox: "0 0 16 16" },
+        ...["M3,3 L13,13", "M13,3 L3,13"].map((d) =>
+          path({
+            d,
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-linecap": "round",
+            "stroke-width": 4
+          })
+        )
+      )
   );
 }
 
