@@ -60,11 +60,11 @@ export async function dbSelect() {
                 ? Math.floor(
                     (1 - (createdAt - ask.createdAt) / question.time) *
                       500 *
-                      (streak == 1
+                      (streak == 2
                         ? 1.125
-                        : streak == 2
+                        : streak == 3
                           ? 1.25
-                          : streak >= 3
+                          : streak >= 4
                             ? 1.5
                             : 1)
                   )
