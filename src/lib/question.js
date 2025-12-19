@@ -2,7 +2,7 @@ import classNames from "classnames";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
-import { figure, h1, img, p } from "./html.js";
+import { figure, h1, h2, img, p } from "./html.js";
 import { useIntl } from "./intl.js";
 
 /** @param {{ askedAt?: number, Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, question: string, time: number, thumbnail?: boolean }} props */
@@ -43,15 +43,13 @@ export function questionHeader({
           )
         )
       : undefined,
-    h1(
-      {
-        class: classNames(
-          "card-title bg-base-100 justify-center p-4 rounded shadow-sm",
-          !thumbnail && "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl w-full"
-        )
-      },
-      question
-    ),
+    (thumbnail ? h2 : h1)({
+      class: classNames(
+        "block card-title bg-base-100 justify-center p-4 rounded shadow-sm",
+        !thumbnail && "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl w-full"
+      ),
+      dangerouslySetInnerHTML: { __html: question }
+    }),
     p(
       {
         class: "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"

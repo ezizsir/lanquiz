@@ -49,17 +49,15 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
         path({ d: "M2,2 L15,2 L15,15 L2,15 Z" })
       ),
 
-    span(
-      {
-        class: classNames(
-          "flex-1",
-          thumbnail
-            ? "text-[0.75rem] md:text-[0.45rem] lg:text-[0.5rem]"
-            : "text-lg lg:text-xl 2xl:text-3xl"
-        )
-      },
-      answer
-    ),
+    span({
+      class: classNames(
+        "flex-1",
+        thumbnail
+          ? "text-[0.75rem] md:text-[0.45rem] lg:text-[0.5rem]"
+          : "text-lg lg:text-xl 2xl:text-3xl"
+      ),
+      dangerouslySetInnerHTML: { __html: answer }
+    }),
 
     correct === 1 &&
       span({ class: thumbnail ? "text-3xl" : "text-3xl 2xl:text-5xl" }, " ✔️"),

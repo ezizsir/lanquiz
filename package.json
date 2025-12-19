@@ -31,6 +31,7 @@
     "preact": "^10.28.0",
     "preact-iso": "^2.11.0",
     "preact-render-to-string": "^6.6.4",
+    "sanitize-html": "^2.17.0",
     "up-fetch": "^2.5.0",
     "valibot": "^1.2.0"
   },
@@ -45,6 +46,7 @@
     "@types/http-errors": "^2.0.5",
     "@types/lodash": "^4.17.21",
     "@types/node": "^24",
+    "@types/sanitize-html": "^2.16.0",
     "cross-env": "^10.1.0",
     "daisyui": "^5.5.14",
     "drizzle-kit": "^0.31.7",

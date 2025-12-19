@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import createHttpError from "http-errors";
+import sanitizeHtml from "sanitize-html";
 import { isResponseError, isValidationError, up } from "up-fetch";
 import {
   array,
@@ -28,6 +29,11 @@ import {
 } from "../../../lib/server/db/schema.js";
 import { Endpoint } from "../../../lib/server/endpoint.js";
 import { apiImportInput, apiImportOutput } from "./$types.js";
+
+const allowedTags = ["b", "i"];
+
+/** @type {Record<string, sanitizeHtml.AllowedAttribute[]>} */
+const allowedAttributes = {};
 
 const ImageMetadata = object({
   crop: optional(
@@ -243,7 +249,10 @@ export const apiImportServer = {
         time = 10e3,
         title
       } of questions) {
-        const alt = [question, title, description].filter(Boolean).join(" - ");
+        const alt = sanitizeHtml(
+          [question, title, description].filter(Boolean).join(" - "),
+          { allowedAttributes, allowedTags }
+        );
         if (image && imageMetadata) {
           await cacheImage({
             alt,
@@ -265,7 +274,7 @@ export const apiImportServer = {
         let choicePriority = 0;
         for (const { answer, correct } of choices || []) {
           await db.insert(ChoiceTable).values({
-            answer,
+            answer: sanitizeHtml(answer, { allowedAttributes, allowedTags }),
             correct: Number(correct),
             priority: choicePriority++,
             questionId

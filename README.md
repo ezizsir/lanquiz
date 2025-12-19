@@ -13,6 +13,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - Every user starts with a random emoji and a new editable nickname for each play.
 - Players can edit nicknames until the first question is asked.
 - The host waits until all users have joined, and asks the first question.
+- A questions can have simple HTML formatting, sanitized on server during import.
 - Questions must be answered in time, usually below 1 minute.
 - The host and players see how much time is left.
 - After answering each question, players see the top-3 score and their current place.
