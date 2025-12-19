@@ -1,6 +1,7 @@
 import classNames from "classnames";
+import { h } from "preact";
 
-import { button, span } from "./html.js";
+import { button, circle, path, span, svg } from "./html.js";
 
 /** @param {{ answer: string, busy?: boolean, correct?: number, index: number, onclick?: () => void, thumbnail?: boolean }} props */
 export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
@@ -24,21 +25,29 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
     },
 
     !index &&
-      span(
-        {
-          class: classNames(
-            "pb-2 rotate-90",
-            thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl"
-          )
-        },
-        "◀ "
+      h(
+        Shape,
+        { alt: "triangle", thumbnail, viewBox: "0 0 16 16" },
+        path({ d: "M8,1 L15,15 L0,15 Z" })
       ),
     index == 1 &&
-      span({ class: thumbnail ? "text-2xl" : "text-4xl 2xl:text-6xl" }, "◆ "),
+      h(
+        Shape,
+        { alt: "diamond", thumbnail, viewBox: "0 0 2 2" },
+        path({ d: "M1,0 L2,1 L1,2 L0,1 Z" })
+      ),
     index == 2 &&
-      span({ class: thumbnail ? "text-3xl" : "text-5xl 2xl:text-7xl" }, "● "),
+      h(
+        Shape,
+        { alt: "circle", thumbnail, viewBox: "0 0 16 16" },
+        circle({ cx: 7, cy: 8, r: 7 })
+      ),
     index == 3 &&
-      span({ class: thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl" }, "■ "),
+      h(
+        Shape,
+        { alt: "square", thumbnail, viewBox: "0 0 16 16" },
+        path({ d: "M2,2 L15,2 L15,15 L2,15 Z" })
+      ),
 
     span(
       {
@@ -56,5 +65,25 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
       span({ class: thumbnail ? "text-3xl" : "text-3xl 2xl:text-5xl" }, " ✔️"),
     correct === 0 &&
       span({ class: thumbnail ? "text-xl" : "text-xl 2xl:text-3xl" }, " ❌")
+  );
+}
+
+/** @param {{ alt: string, children?: import("preact").ComponentChildren, thumbnail?: boolean, viewBox: string }} props */
+function Shape({ alt, children, thumbnail, viewBox }) {
+  return span(
+    { class: thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl" },
+    svg(
+      {
+        alt: "diamond",
+        class: "h-[1em] w-[1em]",
+        fill: "currentColor",
+        height: 16,
+        title: alt,
+        viewBox,
+        width: 16,
+        xmlns: "http://www.w3.org/2000/svg"
+      },
+      children
+    )
   );
 }

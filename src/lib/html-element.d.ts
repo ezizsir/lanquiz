@@ -16,6 +16,12 @@ export const HTMLElement:
       ...children: ComponentChildren[]
     ) => VNode<ClassAttributes<T> & P>)
   | ((
+      type: keyof JSX.IntrinsicElements
+    ) => <P extends SVGAttributes<T>, T extends SVGElement>(
+      props: (ClassAttributes<T> & P) | null,
+      ...children: ComponentChildren[]
+    ) => VNode<ClassAttributes<T> & P>)
+  | ((
       type: string
     ) => (
       props: (ClassAttributes<T> & HTMLAttributes & SVGAttributes) | null,
