@@ -16,7 +16,11 @@ const app = express();
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 
-app.use("*all", async (req, res) => {
+app.use("*all", async (req, res, next) => {
+  if (/^\/api($|\/)/.test(req.originalUrl)) {
+    next();
+    return;
+  }
   try {
     const host = process.env.ORIGIN || `http://localhost:${port}`;
     let data;
