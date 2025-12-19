@@ -50,6 +50,13 @@ npm run db:push -- --force
 npm run dev -- --open
 ```
 
+If you use Termux (I also host lanquiz on my phone ✨), instead of `npm i`, try:
+
+```sh
+pkg install -y binutils-is-llvm build-essential
+GYP_DEFINES=android_ndk_path= npm i
+```
+
 ## Production
 
 Needs Node.js v20.6+. On Windows, change `$(hostname -I)` to your server address (e.g. `192.168.1.2`) in the current LAN.
