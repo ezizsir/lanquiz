@@ -36,6 +36,7 @@ const allowedTags = ["b", "i"];
 const allowedAttributes = {};
 
 const ImageMetadata = object({
+  altText: optional(string()),
   crop: optional(
     object({
       origin: object({ x: number(), y: number() }),
@@ -59,6 +60,7 @@ const Card = object({
 /** @param {{ alt: string, createdAt: number, metadata: import("valibot").InferOutput<typeof ImageMetadata>, url: string }} props */
 async function cacheImage({ alt, createdAt, metadata, url }) {
   const { crop, height, width } = metadata;
+  alt = metadata.altText || alt;
   await db
     .insert(ImageTable)
     .values({ alt, createdAt, height, id: url, width })
