@@ -1,5 +1,5 @@
+import { toStatic } from "hoofd/preact";
 import { h } from "preact";
-import Helmet from "preact-helmet";
 import {
   ErrorBoundary,
   hydrate,
@@ -88,23 +88,15 @@ export async function prerender(data) {
         : data
     }
   });
-  const head = Helmet.rewind();
+  const { metas, title } = toStatic();
   return {
     // In production ../index.js, data also contains return value of api route with same path.
     data,
 
     head: {
-      elements: new Set([
-        {
-          props: {
-            content: "This is a prerendered Preact app",
-            name: "description"
-          },
-          type: "meta"
-        }
-      ]),
+      elements: new Set(metas.map((props) => ({ props, type: "meta" }))),
       lang: intl.locale,
-      title: head.title.toString()
+      title
     },
     html,
     links

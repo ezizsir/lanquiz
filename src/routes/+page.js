@@ -1,6 +1,6 @@
 import classNames from "classnames";
+import { useTitle } from "hoofd/preact";
 import { h } from "preact";
-import Helmet from "preact-helmet";
 
 import {
   a,
@@ -22,17 +22,13 @@ import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js"
 import { apiGetOutput } from "./api/$types.js";
 
 export function HomePage() {
-  const { data, params } = useApiRouteWithSamePath({ schema: apiGetOutput });
+  const { data } = useApiRouteWithSamePath({ schema: apiGetOutput });
   const intl = useIntl();
+  useTitle("Lanquiz");
 
   return data
     ? div(
         null,
-        h(Helmet, {
-          htmlAttributes: { lang: params.lang },
-          title: `${intl.formatMessage({ id: "Quiz list" })} - Lanquiz`
-        }),
-
         form(
           {
             action: `/api/play`,

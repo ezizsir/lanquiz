@@ -1,6 +1,6 @@
 import classNames from "classnames";
+import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
-import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
 import {
@@ -67,6 +67,12 @@ export function PlayIdPage() {
     (question.expired || !question.unanswered) &&
     !data?.unasked.length;
 
+  useTitle(
+    finished
+      ? intl.formatMessage({ id: "Quiz finished" })
+      : data?.quiz.title || "..."
+  );
+
   return data
     ? div(
         {
@@ -76,12 +82,6 @@ export function PlayIdPage() {
           ),
           style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
         },
-        h(Helmet, {
-          title: finished
-            ? intl.formatMessage({ id: "Quiz finished" })
-            : data.quiz.title
-        }),
-
         finished
           ? div(
               { class: "mt-4 px-4" },

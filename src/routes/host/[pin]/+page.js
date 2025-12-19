@@ -1,6 +1,6 @@
 import classNames from "classnames";
+import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
-import Helmet from "preact-helmet";
 import { useEffect } from "preact/hooks";
 
 import { a, button, div, form, h1, li, ol, p } from "../../../lib/html.js";
@@ -54,6 +54,12 @@ export function HostPinPage() {
     (question.expired || !question.unanswered) &&
     !data?.unasked.length;
 
+  useTitle(
+    finished
+      ? intl.formatMessage({ id: "Quiz finished" })
+      : data?.quiz.title || "..."
+  );
+
   const next = data
     ? form(
         {
@@ -87,13 +93,6 @@ export function HostPinPage() {
           ),
           style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
         },
-        h(Helmet, {
-          htmlAttributes: { lang: params.lang },
-          title: finished
-            ? intl.formatMessage({ id: "Quiz finished" })
-            : data.quiz.title
-        }),
-
         finished && question && (question.expired || !question.unanswered)
           ? div(
               { class: "mt-4 px-4" },

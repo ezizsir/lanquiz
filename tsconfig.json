@@ -2,6 +2,7 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
+    "noEmit": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
@@ -11,5 +12,7 @@
     "strict": true,
     "moduleResolution": "nodenext",
     "noImplicitAny": true
-  }
+  },
+  "include": ["*.js", "src/**/*"],
+  "exclude": ["index.js"]
 }

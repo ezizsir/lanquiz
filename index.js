@@ -1,3 +1,6 @@
+// @ts-check
+// Not included in tsconfig.json because depends on dist.
+
 import express from "express";
 import fs from "node:fs/promises";
 import { Fragment, h } from "preact";
@@ -48,7 +51,9 @@ app.use("*all", async (req, res) => {
               h(
                 Fragment,
                 {},
-                head.elements.values().map(({ props, type }) => h(type, props))
+                [...head.elements.values()].map(({ props, type }) =>
+                  h(type, props)
+                )
               )
             )
           )

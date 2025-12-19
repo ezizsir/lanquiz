@@ -1,5 +1,4 @@
-import { h } from "preact";
-import Helmet from "preact-helmet";
+import { useTitle } from "hoofd/preact";
 
 import {
   a,
@@ -16,11 +15,9 @@ import { useIntl } from "../../lib/intl.js";
 
 export function ImportPage() {
   const intl = useIntl();
+  useTitle(intl.formatMessage({ id: "Import quiz" }));
   return div(
     { class: "px-4" },
-    h(Helmet, {
-      title: intl.formatMessage({ id: "Import quiz" })
-    }),
     p(
       { class: "mb-4 mt-4" },
       a(

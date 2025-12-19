@@ -1,6 +1,6 @@
 import classNames from "classnames";
+import { useTitle } from "hoofd/preact";
 import { h } from "preact";
-import Helmet from "preact-helmet";
 
 import {
   a,
@@ -26,14 +26,11 @@ export function DetailsSlugIdPage() {
     schema: apiDetailsSlugIdGetOutput
   });
   const intl = useIntl();
+  useTitle(data?.quiz.title || "...");
 
   return data
     ? div(
         { class: "px-4" },
-        h(Helmet, {
-          htmlAttributes: { lang: params.lang },
-          title: data.quiz.title
-        }),
         header(
           { class: "mt-4" },
           p(
