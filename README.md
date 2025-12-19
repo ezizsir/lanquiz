@@ -19,6 +19,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - After answering each question, players see the top-3 score and their current place.
 - The host's screen shows the top-3 score after each question.
 - The faster the player picks the correct answer, the more points they get.
+- Also more points for multiple correct answers in a row.
 - New questions appear live, without manually refreshing the page.
 - Remaining questions are shuffled on each turn.
 - After each finished question, the host can explain the answer and ask the next question.

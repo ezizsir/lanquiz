@@ -1,7 +1,11 @@
-import { div, i, li, ol, span } from "./html.js";
+import classNames from "classnames";
 
-/** @param {{ all?: boolean, Play: { id: string, score: number, user: { emoji: string | null, name: string | null, nick: string | null } }[], user?: { nick: string | null } | null }} props */
+import { div, i, li, ol, span } from "./html.js";
+import { useIntl } from "./intl.js";
+
+/** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji: string | null, name: string | null, nick: string | null } }[], user?: { nick: string | null } | null }} props */
 export function Score({ all, Play, user }) {
+  const intl = useIntl();
   return ol(
     { class: "bg-base-100 list mt-6 rounded-box shadow-md" },
     Play.map(
@@ -12,8 +16,8 @@ export function Score({ all, Play, user }) {
           div(
             { class: "font-thin tabular-nums text-3xl" },
             `#${index + 1}`,
-            play.score
-              ? span({ class: "opacity-30" }, `: ${play.score}`)
+            play.score.sum
+              ? span({ class: "opacity-30" }, `: ${play.score.sum}`)
               : undefined
           ),
           div(
@@ -32,7 +36,24 @@ export function Score({ all, Play, user }) {
               " ",
               i(null, play.user.name)
             )
-          )
+          ),
+          play.score.streak > 1
+            ? span(
+                {
+                  class: classNames(
+                    "badge",
+                    play.score.streak == 2 && "badge-info",
+                    play.score.streak == 3 && "badge-warning",
+                    play.score.streak >= 4 && "badge-error",
+                    "mt-2"
+                  )
+                },
+                intl.formatMessage(
+                  { id: "{value} in a row" },
+                  { value: play.score.streak }
+                )
+              )
+            : undefined
         )
     )
   );

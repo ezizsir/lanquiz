@@ -47,23 +47,34 @@ export async function dbSelect() {
           quiz.Question.some(({ Choice }) =>
             Choice.some(({ correct, id }) => id == choiceId && correct)
           )
-        )
-          .map(({ choiceId, createdAt }) => {
+        ).reduce(
+          ({ streak, sum }, { choiceId, createdAt }) => {
             const question = quiz.Question.find(({ Choice }) =>
               Choice.some(({ id }) => id == choiceId)
             );
             const ask = host.Ask.find(
               ({ questionId }) => questionId == question?.id
             );
-            return question && ask
-              ? Math.floor(
-                  (1 - (createdAt - ask.createdAt) / question.time) * 500
-                )
-              : 0;
-          })
-          .reduce((sum, x) => sum + x, 0),
+            const plus =
+              question && ask
+                ? Math.floor(
+                    (1 - (createdAt - ask.createdAt) / question.time) *
+                      500 *
+                      (streak == 1
+                        ? 1.125
+                        : streak == 2
+                          ? 1.25
+                          : streak >= 3
+                            ? 1.5
+                            : 1)
+                  )
+                : 0;
+            return { streak: plus ? streak + 1 : 0, sum: sum + plus };
+          },
+          { streak: 0, sum: 0 }
+        ),
         user: User.filter(({ id }) => id == play.userId)[0]
-      })).sort((a, b) => b.score - a.score),
+      })).sort((a, b) => b.score.sum - a.score.sum),
       question: orderBy(
         quiz.Question.map((question) => ({
           Ask: orderBy(

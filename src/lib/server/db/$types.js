@@ -16,7 +16,7 @@ export const dbSelectHost = object({
     object({
       ...createSelectSchema(schema.PlayTable).entries,
       Pick: array(createSelectSchema(schema.PickTable)),
-      score: number(),
+      score: object({ streak: number(), sum: number() }),
       user: createSelectSchema(schema.UserTable)
     })
   ),
