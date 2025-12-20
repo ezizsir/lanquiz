@@ -75,7 +75,7 @@ export function HomePage() {
         ol(
           {
             class:
-              "grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6 gap-4 pt-4 px-4"
+              "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6 gap-4 pt-4 px-4"
           },
           data.Quiz.sort((a, b) => b.createdAt - a.createdAt).map((quiz) =>
             li(
