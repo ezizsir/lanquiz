@@ -2,14 +2,15 @@ import classNames from "classnames";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
-import { figure, h1, h2, img, p } from "./html.js";
+import { a, figure, h1, h2, img, p } from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ askedAt?: number, Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number, Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, question: string, time: number, thumbnail?: boolean }} props */
 export function questionHeader({
   askedAt,
   Content,
   image,
+  onImageClick,
   question,
   thumbnail,
   time
@@ -25,23 +26,41 @@ export function questionHeader({
     Fragment,
     null,
     image
-      ? Content.filter(({ imageId }) => imageId == image.id).map((content) =>
-          figure(
+      ? Content.filter(({ imageId }) => imageId == image.id).map((content) => {
+          const src = `data:image/png;base64,${content.base64}`;
+          return figure(
             { class: "mb-4 pt-6", key: content.imageId },
-            img({
-              alt: image.alt,
-              class: classNames(
-                "object-contain",
-                thumbnail ? "h-20 sm:h-40 md:h-32" : "h-32 sm:h-48 md:h-64",
-                thumbnail ? "w-40 sm:w-80 md:w-64" : "w-80 sm:w-120 md:w-160"
-              ),
-              height: image.height,
-              src: `data:image/png;base64,${content.base64}`,
-              title: image.alt,
-              width: image.width
-            })
-          )
-        )
+            a(
+              {
+                href: src,
+                /** @param {Event} event */
+                onclick: (event) => {
+                  event.preventDefault();
+                  if (onImageClick) {
+                    onImageClick({
+                      alt: image.alt,
+                      height: image.height,
+                      src,
+                      width: image.width
+                    });
+                  }
+                }
+              },
+              img({
+                alt: image.alt,
+                class: classNames(
+                  "object-contain",
+                  thumbnail ? "h-20 sm:h-40 md:h-32" : "h-32 sm:h-48 md:h-64",
+                  thumbnail ? "w-40 sm:w-80 md:w-64" : "w-80 sm:w-120 md:w-160"
+                ),
+                height: image.height,
+                src,
+                title: image.alt,
+                width: image.width
+              })
+            )
+          );
+        })
       : undefined,
     (thumbnail ? h2 : h1)({
       class: classNames(

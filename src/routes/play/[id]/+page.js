@@ -3,6 +3,7 @@ import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
+import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import {
   a,
   button,
@@ -33,6 +34,7 @@ export function PlayIdPage() {
   const pick = useEnhance({ refresh });
   const user = useEnhance({ refresh });
   const intl = useIntl();
+  const { bigImage, setBigImage } = useBigImage();
 
   useEffect(() => {
     let length = 0;
@@ -223,6 +225,7 @@ export function PlayIdPage() {
                         question.expired || !question.unanswered
                           ? undefined
                           : question.Image || data.quiz.cover,
+                      onImageClick: setBigImage,
                       question: question.question,
                       time: question.time
                     }),
@@ -279,7 +282,9 @@ export function PlayIdPage() {
                 ? h(Score, { Play: data.host.Play, user: data.user })
                 : undefined
             )
-          : undefined
+          : undefined,
+
+        h(BigImageDialog, { bigImage, setBigImage })
       )
     : h(Loading, null);
 }

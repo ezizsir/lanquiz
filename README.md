@@ -27,6 +27,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - Collected points are shown between questions and after the finish.
 - When all questions have been answered, users can enter their real names if they want.
 - A quiz can have a background and a cover. A question can have an image with alt text.
+- Clicking a small image opens a dialog with big image.
 - _TODO:_ Question image can be cropped.
 - Slides with one image and no answers are supported, they end after 10 seconds.
 - True/false questions are supported.

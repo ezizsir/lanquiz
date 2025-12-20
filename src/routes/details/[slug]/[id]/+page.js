@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
+import { BigImageDialog, useBigImage } from "../../../../lib/big-image.js";
 import {
   a,
   button,
@@ -26,6 +27,7 @@ export function DetailsSlugIdPage() {
     schema: apiDetailsSlugIdGetOutput
   });
   const intl = useIntl();
+  const { bigImage, setBigImage } = useBigImage();
   useTitle(data?.quiz.title || "...");
 
   return data
@@ -79,6 +81,7 @@ export function DetailsSlugIdPage() {
                   questionHeader({
                     Content: data.Content,
                     image: question.Image || data.quiz.cover,
+                    onImageClick: setBigImage,
                     question: question.question,
                     thumbnail: true,
                     time: question.time
@@ -119,7 +122,9 @@ export function DetailsSlugIdPage() {
               intl.formatMessage({ id: "Host quiz" })
             )
           )
-        )
+        ),
+
+        h(BigImageDialog, { bigImage, setBigImage })
       )
     : h(Loading, null);
 }

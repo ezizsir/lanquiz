@@ -3,6 +3,7 @@ import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
+import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { a, button, div, form, h1, li, ol, p } from "../../../lib/html.js";
 import { useIntl } from "../../../lib/intl.js";
 import { Loading } from "../../../lib/loading.js";
@@ -20,6 +21,7 @@ export function HostPinPage() {
   });
   const askPost = useEnhance({ refresh });
   const intl = useIntl();
+  const { bigImage, setBigImage } = useBigImage();
 
   useEffect(() => {
     let length = 0;
@@ -174,6 +176,7 @@ export function HostPinPage() {
                         question.expired || !question.unanswered
                           ? undefined
                           : question.Image || data.quiz.cover,
+                      onImageClick: setBigImage,
                       question: question.question,
                       time: question.time
                     }),
@@ -213,7 +216,9 @@ export function HostPinPage() {
               { class: "card-body items-center text-center" },
               h(Score, { all: true, Play: data.host.Play })
             )
-          : undefined
+          : undefined,
+
+        h(BigImageDialog, { bigImage, setBigImage })
       )
     : h(Loading, null);
 }

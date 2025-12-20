@@ -4,6 +4,7 @@ export const a = HTMLElement("a");
 export const b = HTMLElement("b");
 export const button = HTMLElement("button");
 export const circle = HTMLElement("circle");
+export const dialog = HTMLElement("dialog");
 export const div = HTMLElement("div");
 export const fieldset = HTMLElement("fieldset");
 export const figure = HTMLElement("figure");
