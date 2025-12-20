@@ -16,7 +16,8 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - A questions can have simple HTML formatting, sanitized on server during import.
 - Questions must be answered in time, usually below 1 minute.
 - The host and players see how much time is left.
-- After answering each question, players see the top-3 score and their current place.
+- After answering each question, players see the top-3 score and their current score.
+- Players don't see what place they're on unless they're in top-3.
 - The host's screen shows the top-3 score after each question.
 - The faster the player picks the correct answer, the more points they get.
 - Also more points for multiple correct answers in a row.
