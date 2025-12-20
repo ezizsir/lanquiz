@@ -4,6 +4,7 @@ import {
   ErrorBoundary,
   hydrate,
   LocationProvider,
+  Route,
   Router,
   prerender as ssr
 } from "preact-iso";
@@ -15,6 +16,7 @@ import { getIntl, RawIntlProvider } from "./lib/intl.js";
 import { Prerender } from "./lib/server/prerender.js";
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
+import { ErrorPage } from "./routes/error/+page.js";
 import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
@@ -43,11 +45,15 @@ export function App({ intl, prerenderData }) {
             h(
               Router,
               null,
-              h(DetailsSlugIdPage, { path: "/details/:slug/:id" }),
-              h(HostPinPage, { path: "/host/:pin" }),
-              h(ImportPage, { path: "/import" }),
-              h(PlayIdPage, { path: "/play/:id" }),
-              h(HomePage, { path: "/" })
+              h(Route, { component: HomePage, path: "/" }),
+              h(Route, {
+                component: DetailsSlugIdPage,
+                path: "/details/:slug/:id"
+              }),
+              h(Route, { component: HostPinPage, path: "/host/:pin" }),
+              h(Route, { component: ImportPage, path: "/import" }),
+              h(Route, { component: PlayIdPage, path: "/play/:id" }),
+              h(Route, { component: ErrorPage, default: true })
             )
           )
         )
@@ -94,7 +100,17 @@ export async function prerender(data) {
     data,
 
     head: {
-      elements: new Set(metas.map((props) => ({ props, type: "meta" }))),
+      elements: new Set(
+        metas.map((props) => ({
+          props: Object.fromEntries(
+            Object.entries(props).map(([name, content]) => [
+              name,
+              String(content)
+            ])
+          ),
+          type: "meta"
+        }))
+      ),
       lang: intl.locale,
       title
     },

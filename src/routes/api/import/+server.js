@@ -28,7 +28,12 @@ import {
   QuizTable
 } from "../../../lib/server/db/schema.js";
 import { Endpoint } from "../../../lib/server/endpoint.js";
-import { apiImportInput, apiImportOutput } from "./$types.js";
+import {
+  apiImportGetInput,
+  apiImportGetOutput,
+  apiImportPostInput,
+  apiImportPostOutput
+} from "./$types.js";
 
 const allowedTags = ["b", "i"];
 
@@ -98,6 +103,12 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
 }
 
 export const apiImportServer = {
+  get: Endpoint.build({
+    handler: async () => ({}),
+    input: apiImportGetInput,
+    output: apiImportGetOutput
+  }),
+
   post: Endpoint.build({
     handler: async ({ input }) => {
       const host = "https://create.kahoot.it";
@@ -317,7 +328,7 @@ export const apiImportServer = {
         location: `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`
       };
     },
-    input: Endpoint.form(apiImportInput),
-    output: apiImportOutput
+    input: Endpoint.form(apiImportPostInput),
+    output: apiImportPostOutput
   })
 };

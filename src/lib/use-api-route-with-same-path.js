@@ -1,6 +1,6 @@
 import { useRoute } from "preact-iso";
 import { useContext, useEffect, useState } from "preact/hooks";
-import { up } from "up-fetch";
+import { parse } from "valibot";
 
 import { Prerender } from "./server/prerender.js";
 
@@ -14,9 +14,17 @@ export function useApiRouteWithSamePath({ schema }) {
 
   useEffect(() => {
     if (refreshedAt) {
-      up(fetch)(path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"), {
-        schema: /** @type {any} */ (schema)
-      }).then(setData);
+      fetch(path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"))
+        .then(async (response) => {
+          if (response.status >= 400) {
+            throw new Error(await response.text());
+          }
+          setData(parse(/** @type {any} */ (schema), await response.json()));
+        })
+        .catch((error) => {
+          console.error(error);
+          alert(error?.message);
+        });
     }
     return () => {};
   }, [refreshedAt]);

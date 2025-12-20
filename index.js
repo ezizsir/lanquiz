@@ -16,24 +16,30 @@ const app = express();
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 
-app.use("*all", async (req, res, next) => {
+app.use("*all", async (req, res) => {
   if (/^\/api($|\/)/.test(req.originalUrl)) {
-    next();
+    res.sendStatus(404);
     return;
   }
   try {
     const host = process.env.ORIGIN || `http://localhost:${port}`;
-    let data;
-    const apiRouteWithSamePath = await fetch(
-      host +
-        req.originalUrl.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api")
-    );
-    if (apiRouteWithSamePath.status == 200) {
-      data = await apiRouteWithSamePath.json();
-    }
+    const showingErrorMessage = /^\/error\?message=/.test(req.originalUrl);
+    const apiRouteWithSamePath = showingErrorMessage
+      ? undefined
+      : await fetch(
+          host +
+            req.originalUrl.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api")
+        );
+    const data =
+      apiRouteWithSamePath?.status == 200
+        ? await apiRouteWithSamePath.json()
+        : undefined;
     const rendered = await prerender({
       langs: req.acceptsLanguages(),
-      url: req.originalUrl,
+      url:
+        showingErrorMessage || apiRouteWithSamePath?.status == 200
+          ? req.originalUrl
+          : `/error?message=${encodeURIComponent((await apiRouteWithSamePath?.text()) || "")}`,
       ...data
     });
     let template = templateHtml;
@@ -42,7 +48,7 @@ app.use("*all", async (req, res, next) => {
     }
     const head = rendered.head;
     res
-      .status(200)
+      .status(apiRouteWithSamePath?.status || 404)
       .set({ "Content-Type": "text/html" })
       .send(
         template
@@ -60,6 +66,9 @@ app.use("*all", async (req, res, next) => {
                 )
               )
             )
+          )
+          .replace(/<script.+<\/script>/g, (script) =>
+            apiRouteWithSamePath?.status == 200 ? script : ""
           )
           .replace(
             /(<div id="app">).+<!--app-html-->/,
