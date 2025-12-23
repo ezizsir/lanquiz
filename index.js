@@ -70,6 +70,11 @@ app.get("*all", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`Server started at http://localhost:${port}`);
+app.listen(port, (error) => {
+  if (error) {
+    console.error(error);
+    process.exitCode = 1;
+  } else {
+    console.log(`Server started at http://localhost:${port}`);
+  }
 });
