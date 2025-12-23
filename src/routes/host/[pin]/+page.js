@@ -149,7 +149,7 @@ export function HostPinPage() {
           ? div(
               {
                 class: classNames(
-                  "card-body",
+                  "card-body flex-initial",
                   data.unasked.length != data.quiz.Question.length &&
                     "justify-center"
                 )
