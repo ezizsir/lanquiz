@@ -26,9 +26,10 @@ import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
 import { useEnhance } from "../../../lib/use-enhance.js";
 import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
+import { ErrorPage } from "../../error/+page.js";
 
 export function PlayIdPage() {
-  const { data, params, refresh } = useApiRouteWithSamePath({
+  const { data, error, params, refresh } = useApiRouteWithSamePath({
     schema: apiPlayIdGetOutput
   });
   const pick = useEnhance({ refresh });
@@ -74,6 +75,10 @@ export function PlayIdPage() {
       ? intl.formatMessage({ id: "Quiz finished" })
       : data?.quiz.title || "..."
   );
+
+  if (!data && error) {
+    return h(ErrorPage, { error });
+  }
 
   return data
     ? div(

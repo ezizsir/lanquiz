@@ -1,7 +1,5 @@
-import { useMeta } from "hoofd/preact";
 import createHttpError from "http-errors";
 import { useRoute } from "preact-iso";
-import { useEffect } from "preact/hooks";
 import { parse } from "valibot";
 
 import { useQuery, useQueryClient } from "./query.js";
@@ -36,25 +34,9 @@ export function useApiRouteWithSamePath({ schema }) {
   const { queryFn, queryKey } = queryApiRouteWithSamePath({ path, schema });
   const { data, error } = useQuery({ queryFn, queryKey });
 
-  useEffect(() => {
-    if (error) {
-      console.error(error);
-      alert(error instanceof Error ? error.message : "🤔");
-    }
-  }, [error]);
-
-  // https://indieweb.org/meta_http-equiv_status
-  useMeta({
-    content: error
-      ? createHttpError.isHttpError(error)
-        ? `${error.statusCode} ${error.message}`
-        : "500 Internal Server Error"
-      : "200 OK",
-    httpEquiv: "status"
-  });
-
   return {
     data,
+    error,
     params,
     path,
     refresh: () => queryClient.invalidateQueries({ queryKey })

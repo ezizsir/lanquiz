@@ -1,5 +1,6 @@
 import createHttpError from "http-errors";
 
+import { getIntl } from "../../../../../lib/intl.js";
 import { dbContent, dbSelect } from "../../../../../lib/server/db/index.js";
 import { Endpoint } from "../../../../../lib/server/endpoint.js";
 import {
@@ -10,10 +11,14 @@ import {
 export const apiDetailsSlugIdServer = {
   get: Endpoint.build({
     handler: async ({ input }) => {
+      const intl = await getIntl([input.lang]);
       const { Quiz } = await dbSelect();
       const quiz = Quiz.find(({ id }) => id == input.id);
       if (!quiz) {
-        throw createHttpError(404);
+        throw createHttpError(
+          404,
+          intl.formatMessage({ id: "Quiz not found" })
+        );
       }
       const { Content } = await dbContent({
         imageIds: [

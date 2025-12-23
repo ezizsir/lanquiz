@@ -1,3 +1,4 @@
+import createHttpError, { HttpError } from "http-errors";
 import { createContext, h } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 
@@ -104,10 +105,36 @@ export class QueryClient {
   }
 }
 
-/** @param {QueryClient} queryClient */
-export function dehydrate(queryClient) {
+/**
+ * @param {QueryClient} queryClient
+ * @param {{ shouldRedactErrors: (error: unknown) => boolean}} options
+ */
+export function dehydrate(queryClient, options) {
   return {
-    queries: queryClient.state.queries.filter(({ state }) => !state.error)
+    queries: queryClient.state.queries
+      .filter(({ state }) => !options.shouldRedactErrors(state.error))
+      .map((query) =>
+        query.state.error instanceof HttpError
+          ? {
+              ...query,
+              state: {
+                ...query.state,
+                error: {
+                  message: query.state.error.message,
+                  statusCode: query.state.error.statusCode
+                }
+              }
+            }
+          : query.state.error instanceof Error
+            ? {
+                ...query,
+                state: {
+                  ...query.state,
+                  error: { message: query.state.error.message }
+                }
+              }
+            : query
+      )
   };
 }
 
@@ -119,15 +146,21 @@ const QueryClientContext = createContext(
 export function Hydrate(props) {
   const originalQueryClient = useContext(QueryClientContext);
   const [queries, setQueries] = useState(() =>
-    (props.state?.queries || []).map(({ queryHash, state }) => ({
-      queryHash,
-      state: {
-        ...state,
-        error: state.error
-          ? new Error(/** @type {any} */ (state.error).message)
-          : state.error
-      }
-    }))
+    (props.state?.queries || []).map(({ queryHash, state }) => {
+      const error = /** @type {any} */ (state.error);
+      return {
+        queryHash,
+        state: {
+          ...state,
+          error:
+            error && error.statusCode
+              ? createHttpError(error.statusCode, error.message)
+              : error
+                ? new Error(error.message)
+                : error
+        }
+      };
+    })
   );
   const [queryClient, setQueryClient] = useState(() => {
     originalQueryClient.state = { queries, setQueries };

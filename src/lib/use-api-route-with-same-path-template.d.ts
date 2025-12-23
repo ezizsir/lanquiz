@@ -6,7 +6,8 @@ export interface UseApiRouteWithSamePathTemplate {
   }: {
     schema: U;
   }): {
-    data: InferOutput<U>;
+    data?: InferOutput<U>;
+    error?: unknown;
     params: Record<string, string>;
     path: string;
     refresh: () => void;

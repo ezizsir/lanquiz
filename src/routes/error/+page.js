@@ -1,16 +1,29 @@
 import { useMeta, useTitle } from "hoofd/preact";
-import { useRoute } from "preact-iso";
+import { HttpError } from "http-errors";
+import { useEffect } from "preact/hooks";
 
 import { a, div, h1, p } from "../../lib/html.js";
 import { useIntl } from "../../lib/intl.js";
 
-export function ErrorPage() {
-  const { query } = useRoute();
+/** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
+export function ErrorPage({ children, error }) {
   const intl = useIntl();
   useMeta({ content: "noindex", name: "robots" });
 
-  const title = query.message || intl.formatMessage({ id: "Not found" });
-  useTitle(title);
+  // https://indieweb.org/meta_http-equiv_status
+  const status = error
+    ? error instanceof HttpError
+      ? `${error.statusCode} ${error.message}`
+      : "500 Internal Server Error"
+    : "404 Not Found";
+  useMeta({ content: status, httpEquiv: "status" });
+  useTitle(status);
+
+  useEffect(() => {
+    if (error) {
+      console.error(error);
+    }
+  }, [error]);
 
   return div(
     { class: "px-4" },
@@ -23,7 +36,7 @@ export function ErrorPage() {
     ),
     div(
       { class: "bg-base-100 card shadow-sm" },
-      div({ class: "card-body" }, h1({ class: "card-title" }, title))
+      div({ class: "card-body" }, h1({ class: "card-title" }, status), children)
     )
   );
 }

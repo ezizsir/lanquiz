@@ -21,14 +21,19 @@ import { questionHeader } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../../lib/use-api-route-with-same-path.js";
 import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/$types.js";
+import { ErrorPage } from "../../../error/+page.js";
 
 export function DetailsSlugIdPage() {
-  const { data, params } = useApiRouteWithSamePath({
+  const { data, error, params } = useApiRouteWithSamePath({
     schema: apiDetailsSlugIdGetOutput
   });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
   useTitle(data?.quiz.title || "...");
+
+  if (!data && error) {
+    return h(ErrorPage, { error });
+  }
 
   return data
     ? div(

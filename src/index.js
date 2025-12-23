@@ -1,4 +1,5 @@
 import { toStatic } from "hoofd/preact";
+import { HttpError } from "http-errors";
 import { h } from "preact";
 import {
   ErrorBoundary,
@@ -98,7 +99,10 @@ export async function prerender(data) {
       path: data.url
     })
   );
-  const dehydratedState = dehydrate(queryClient);
+  const dehydratedState = dehydrate(queryClient, {
+    shouldRedactErrors: (error) =>
+      !(error instanceof HttpError && error.statusCode == 404)
+  });
 
   await locationStub(data.url);
   const { html, links } = await ssr(h(App, /** @type {any} */ ({})), {
