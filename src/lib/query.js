@@ -18,6 +18,8 @@ import { useContext, useEffect, useState } from "preact/hooks";
 const QueryHash = (key) => key.map(encodeURIComponent).join("/");
 
 export class QueryClient {
+  defaultOptions = { queries: { staleTime: Number.MAX_VALUE } };
+
   state =
     /** @type {{ queries: Queries, setQueries: (map: (queries: Queries) => Queries) => void }} */ ({
       queries: [],
@@ -25,6 +27,11 @@ export class QueryClient {
         this.state.queries = map(this.state.queries);
       }
     });
+
+  /** @param {{ defaultOptions: { queries: { staleTime: number }}}} props */
+  constructor({ defaultOptions }) {
+    this.defaultOptions = defaultOptions;
+  }
 
   /** @param {{ queryKey: string[] }} props */
   invalidateQueries({ queryKey }) {
@@ -62,7 +69,9 @@ export class QueryClient {
     if (
       !state ||
       (state.status != "loading" &&
-        (state.isInvalidated || state.dataUpdatedAt < Date.now() - 60 * 1000))
+        (state.isInvalidated ||
+          state.dataUpdatedAt <
+            Date.now() - this.defaultOptions.queries.staleTime))
     ) {
       setQueryState(() => ({
         data: state?.data ?? null,
@@ -111,7 +120,9 @@ export function dehydrate(queryClient) {
   };
 }
 
-const QueryClientContext = createContext(new QueryClient());
+const QueryClientContext = createContext(
+  /** @type {QueryClient} */ (/** @type {any} */ (undefined))
+);
 
 /** @param {{ children?: import("preact").ComponentChildren, state: { queries: Queries } | undefined }} props */
 export function Hydrate(props) {
@@ -134,7 +145,9 @@ export function Hydrate(props) {
 
   useEffect(() => {
     if (queryClient.state.queries != queries) {
-      const nextQueryClient = new QueryClient();
+      const nextQueryClient = new QueryClient({
+        defaultOptions: queryClient.defaultOptions
+      });
       nextQueryClient.state = { queries, setQueries };
       setQueryClient(nextQueryClient);
     }
@@ -152,9 +165,11 @@ export function QueryClientProvider(props) {
   });
 
   useEffect(() => {
-    const queryClient = new QueryClient();
-    queryClient.state = { queries, setQueries };
-    setQueryClient(queryClient);
+    const nextQueryClient = new QueryClient({
+      defaultOptions: queryClient.defaultOptions
+    });
+    nextQueryClient.state = { queries, setQueries };
+    setQueryClient(nextQueryClient);
   }, [queries]);
 
   return h(QueryClientContext.Provider, { value: queryClient }, props.children);

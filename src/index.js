@@ -29,7 +29,10 @@ import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
 /** @param {{ intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
 export function App({ dehydratedState, intl }) {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000 } } })
+  );
 
   return div(
     null,
@@ -85,7 +88,9 @@ export function App({ dehydratedState, intl }) {
 export async function prerender(data) {
   const intl = await getIntl(data.langs);
 
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 0 } }
+  });
   await queryClient.prefetchQuery(
     queryApiRouteWithSamePath({
       host: process.env.ORIGIN || "http://localhost:5173",
