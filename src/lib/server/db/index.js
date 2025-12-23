@@ -43,21 +43,21 @@ export async function dbSelect() {
       ...host,
       Play: host.Play.map((play) => ({
         ...play,
-        score: play.Pick.reduce(
-          ({ streak, sum }, { choiceId, createdAt }) => {
-            const question = quiz.Question.find(({ Choice }) =>
-              Choice.some(({ id }) => id == choiceId)
+        score: host.Ask.reduce(
+          ({ streak, sum }, ask) => {
+            const question = quiz.Question.find(
+              ({ id }) => id == ask.questionId
             );
-            const ask = host.Ask.find(
-              ({ questionId }) => questionId == question?.id
+            const pick = play.Pick.find(({ choiceId }) =>
+              question?.Choice.some(({ id }) => id == choiceId)
             );
             const correct = question?.Choice.some(
-              ({ correct, id }) => id == choiceId && correct
+              ({ correct, id }) => id == pick?.choiceId && correct
             );
             const plus =
-              question && ask && correct
+              question && pick && correct
                 ? Math.floor(
-                    (1 - (createdAt - ask.createdAt) / question.time) *
+                    (1 - (pick.createdAt - ask.createdAt) / question.time) *
                       500 *
                       (streak == 2
                         ? 1.125
