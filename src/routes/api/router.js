@@ -4,7 +4,7 @@ import { object, parse, picklist } from "valibot";
 
 import pkg from "../../../package.json" with { type: "json" };
 import { getIntl } from "../../lib/intl.js";
-import { apiServer } from "./+server.js";
+import { apiHomeServer } from "./+server.js";
 import { apiAllHostsServer } from "./all-hosts/+server.js";
 import { apiDetailsSlugIdServer } from "./details/[slug]/[id]/+server.js";
 import { apiDetailsSlugIdHostServer } from "./details/[slug]/[id]/host/+server.js";
@@ -34,7 +34,7 @@ export function apiRouter() {
   });
 
   const routing = {
-    "/:lang/api": apiServer,
+    "/:lang/api": apiHomeServer,
     "/:lang/api/all-hosts": apiAllHostsServer,
     "/:lang/api/details/:slug/:id": apiDetailsSlugIdServer,
     "/:lang/api/details/:slug/:id/host": apiDetailsSlugIdHostServer,
@@ -51,6 +51,8 @@ export function apiRouter() {
       app[parse(picklist(["get", "post"]), method)](path, handler);
     }
   }
+
+  app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
 
   const documentation = {
     info: {

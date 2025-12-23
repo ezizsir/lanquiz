@@ -9,11 +9,17 @@ import {
   prerender as ssr
 } from "preact-iso";
 import { locationStub } from "preact-iso/prerender";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 
 import { a, div, p } from "./lib/html.js";
 import { getIntl, RawIntlProvider } from "./lib/intl.js";
-import { Prerender } from "./lib/server/prerender.js";
+import {
+  dehydrate,
+  Hydrate,
+  QueryClient,
+  QueryClientProvider
+} from "./lib/query.js";
+import { queryApiRouteWithSamePath } from "./lib/use-api-route-with-same-path.js";
 import { HomePage } from "./routes/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
 import { ErrorPage } from "./routes/error/+page.js";
@@ -21,12 +27,9 @@ import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
-/** @param {{ intl?: import("@formatjs/intl").IntlShape<string>, prerenderData?: any }} props */
-export function App({ intl, prerenderData }) {
-  const [data, setData] = useState(prerenderData);
-  useEffect(() => {
-    setData(undefined);
-  }, []);
+/** @param {{ intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
+export function App({ dehydratedState, intl }) {
+  const [queryClient] = useState(() => new QueryClient());
 
   return div(
     null,
@@ -34,26 +37,30 @@ export function App({ intl, prerenderData }) {
       RawIntlProvider,
       { value: /** @type {any} */ (intl) },
       h(
-        Prerender.Provider,
-        { value: data },
+        QueryClientProvider,
+        { client: queryClient },
         h(
-          LocationProvider,
-          null,
+          Hydrate,
+          { state: dehydratedState },
           h(
-            ErrorBoundary,
+            LocationProvider,
             null,
             h(
-              Router,
+              ErrorBoundary,
               null,
-              h(Route, { component: HomePage, path: "/" }),
-              h(Route, {
-                component: DetailsSlugIdPage,
-                path: "/details/:slug/:id"
-              }),
-              h(Route, { component: HostPinPage, path: "/host/:pin" }),
-              h(Route, { component: ImportPage, path: "/import" }),
-              h(Route, { component: PlayIdPage, path: "/play/:id" }),
-              h(Route, { component: ErrorPage, default: true })
+              h(
+                Router,
+                null,
+                h(Route, { component: HomePage, path: "/" }),
+                h(Route, {
+                  component: DetailsSlugIdPage,
+                  path: "/details/:slug/:id"
+                }),
+                h(Route, { component: HostPinPage, path: "/host/:pin" }),
+                h(Route, { component: ImportPage, path: "/import" }),
+                h(Route, { component: PlayIdPage, path: "/play/:id" }),
+                h(Route, { component: ErrorPage, default: true })
+              )
             )
           )
         )
@@ -77,28 +84,25 @@ export function App({ intl, prerenderData }) {
 /** @param {{ langs?: string[], url: string }} data */
 export async function prerender(data) {
   const intl = await getIntl(data.langs);
+
+  const queryClient = new QueryClient();
+  await queryClient.prefetchQuery(
+    queryApiRouteWithSamePath({
+      host: process.env.ORIGIN || "http://localhost:5173",
+      lang: intl.locale,
+      path: data.url
+    })
+  );
+  const dehydratedState = dehydrate(queryClient);
+
   await locationStub(data.url);
   const { html, links } = await ssr(h(App, /** @type {any} */ ({})), {
-    props: {
-      intl,
-      prerenderData: Object.keys(data).every(
-        (key) =>
-          /* @preact/preset-vite */
-          key == "ssr" ||
-          key == "url" ||
-          key == "route" ||
-          /* Mine. */
-          key == "lang"
-      )
-        ? /* Nothing added by API fetching, probably no matching route. */ undefined
-        : data
-    }
+    props: { dehydratedState, intl }
   });
   const { metas, title } = toStatic();
-  return {
-    // In production ../index.js, data also contains return value of api route with same path.
-    data,
 
+  return {
+    data: { ...data, dehydratedState },
     head: {
       elements: new Set(
         metas.map((props) => ({
@@ -132,6 +136,6 @@ if (typeof window !== "undefined") {
   }
   (async () => {
     const intl = await getIntl(navigator.languages);
-    hydrate(h(App, { intl, prerenderData: data }), app);
+    hydrate(h(App, { dehydratedState: data?.dehydratedState, intl }), app);
   })();
 }

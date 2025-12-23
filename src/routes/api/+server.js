@@ -1,8 +1,8 @@
 import { dbContent, dbSelect } from "../../lib/server/db/index.js";
 import { Endpoint } from "../../lib/server/endpoint.js";
-import { apiGetInput, apiGetOutput } from "./$types.js";
+import { apiHomeGetInput, apiHomeGetOutput } from "./$types.js";
 
-export const apiServer = {
+export const apiHomeServer = {
   get: Endpoint.build({
     handler: async () => {
       const { Quiz } = await dbSelect();
@@ -11,7 +11,7 @@ export const apiServer = {
       });
       return { Content, Quiz };
     },
-    input: apiGetInput,
-    output: apiGetOutput
+    input: apiHomeGetInput,
+    output: apiHomeGetOutput
   })
 };

@@ -16,62 +16,46 @@ const app = express();
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 
-app.use("*all", async (req, res) => {
-  if (/^\/api($|\/)/.test(req.originalUrl)) {
-    res.sendStatus(404);
-    return;
-  }
+app.get("*all", async (req, res) => {
   try {
-    const host = process.env.ORIGIN || `http://localhost:${port}`;
-    const showingErrorMessage = /^\/error\?message=/.test(req.originalUrl);
-    const apiRouteWithSamePath = showingErrorMessage
-      ? undefined
-      : await fetch(
-          host +
-            req.originalUrl.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api")
-        );
-    const data =
-      apiRouteWithSamePath?.status == 200
-        ? await apiRouteWithSamePath.json()
-        : undefined;
     const rendered = await prerender({
       langs: req.acceptsLanguages(),
-      url:
-        showingErrorMessage || apiRouteWithSamePath?.status == 200
-          ? req.originalUrl
-          : `/error?message=${encodeURIComponent((await apiRouteWithSamePath?.text()) || "")}`,
-      ...data
+      url: req.originalUrl
     });
-    let template = templateHtml;
-    if (rendered.head.lang) {
-      template = template.replace('"uk"', rendered.head.lang);
-    }
-    const head = rendered.head;
     res
-      .status(apiRouteWithSamePath?.status || 404)
+      .status(
+        // https://indieweb.org/meta_http-equiv_status
+        Number(
+          [...rendered.head.elements.values()]
+            .find(
+              ({ props, type }) =>
+                type == "meta" && props["http-equiv"] == "status"
+            )
+            ?.props.content.replace(/ .*/, "")
+        ) || 200
+      )
       .set({ "Content-Type": "text/html" })
       .send(
-        template
+        templateHtml
+          .replace(/lang=".+?"/, () => `lang="${rendered.head.lang}"`)
           .replace(/<title>.+<\/title>/, () =>
-            renderToString(h("title", {}, head.title))
+            renderToString(h("title", {}, rendered.head.title))
           )
+          .replace(/<meta http-equiv="status" content=".+?">/, "")
           .replace(
             `<!--app-head-->`,
             renderToString(
               h(
                 Fragment,
                 {},
-                [...head.elements.values()].map(({ props, type }) =>
+                [...rendered.head.elements.values()].map(({ props, type }) =>
                   h(type, props)
                 )
               )
             )
           )
-          .replace(/<script.+<\/script>/g, (script) =>
-            apiRouteWithSamePath?.status == 200 ? script : ""
-          )
           .replace(
-            /(<div id="app">).+<!--app-html-->/,
+            /(<div id="app">)[\s\S]+<!--app-html-->/,
             (_, div) =>
               div +
               rendered.html +
@@ -81,9 +65,8 @@ app.use("*all", async (req, res) => {
           )
       );
   } catch (error) {
-    const e = /** @type {any} */ (error);
-    console.log(e.stack);
-    res.status(500).end(e.stack);
+    console.error(error);
+    res.sendStatus(500);
   }
 });
 

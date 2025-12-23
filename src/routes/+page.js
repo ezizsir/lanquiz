@@ -19,10 +19,10 @@ import { useIntl } from "../lib/intl.js";
 import { Loading } from "../lib/loading.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
 import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js";
-import { apiGetOutput } from "./api/$types.js";
+import { apiHomeGetOutput } from "./api/$types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath({ schema: apiGetOutput });
+  const { data } = useApiRouteWithSamePath({ schema: apiHomeGetOutput });
   const intl = useIntl();
   useTitle("Lanquiz");
 
