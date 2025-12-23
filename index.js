@@ -1,6 +1,7 @@
 // @ts-check
 // Not included in tsconfig.json because depends on dist.
 
+import compression from "compression";
 import express from "express";
 import fs from "node:fs/promises";
 import { Fragment, h } from "preact";
@@ -13,6 +14,7 @@ const port = process.env.PORT || 5173;
 const templateHtml = await fs.readFile("./dist/index.html", "utf-8");
 
 const app = express();
+app.use(compression());
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 

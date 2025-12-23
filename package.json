@@ -22,6 +22,7 @@
     "accept-language": "^3.0.20",
     "better-sqlite3": "^12.5.0",
     "classnames": "^2.5.1",
+    "compression": "^1.8.1",
     "drizzle-orm": "^0.44.7",
     "drizzle-valibot": "^0.4.2",
     "express": "^5.2.1",
