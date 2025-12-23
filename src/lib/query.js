@@ -112,7 +112,9 @@ export class QueryClient {
 export function dehydrate(queryClient, options) {
   return {
     queries: queryClient.state.queries
-      .filter(({ state }) => !options.shouldRedactErrors(state.error))
+      .filter(
+        ({ state }) => !state.error || !options.shouldRedactErrors(state.error)
+      )
       .map((query) =>
         query.state.error instanceof HttpError
           ? {
