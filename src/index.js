@@ -28,7 +28,7 @@ import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
-/** @param {{ intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
+/** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
 export function App({ dehydratedState, intl }) {
   const [queryClient] = useState(
     () =>
@@ -105,7 +105,7 @@ export async function prerender(data) {
   });
 
   await locationStub(data.url);
-  const { html, links } = await ssr(h(App, /** @type {any} */ ({})), {
+  const { html, links } = await ssr(h(App, {}), {
     props: { dehydratedState, intl }
   });
   const { metas, title } = toStatic();
