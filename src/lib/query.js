@@ -107,16 +107,7 @@ export class QueryClient {
 /** @param {QueryClient} queryClient */
 export function dehydrate(queryClient) {
   return {
-    queries: queryClient.state.queries.map(({ queryHash, state }) => ({
-      queryHash,
-      state: {
-        ...state,
-        error:
-          state.error instanceof Error
-            ? { message: state.error.message }
-            : state.error
-      }
-    }))
+    queries: queryClient.state.queries.filter(({ state }) => !state.error)
   };
 }
 
