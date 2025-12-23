@@ -20,12 +20,6 @@ export const apiHostPinServer = {
           intl.formatMessage({ id: "Quiz not found" })
         );
       }
-      const { Content } = await dbContent({
-        imageIds: [
-          quiz.theme?.id,
-          ...quiz.Question.map(({ Image }) => Image?.id)
-        ]
-      });
       const host = quiz.Host.find(({ pin }) => pin == inputPin);
       if (!host) {
         throw createHttpError(500);
@@ -33,6 +27,9 @@ export const apiHostPinServer = {
       const unasked = quiz.Question.filter(
         ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
       );
+      const { Content } = await dbContent({
+        imageIds: [quiz.theme?.id, host.question?.Image?.id]
+      });
       return { Content, host, quiz, unasked };
     },
     input: apiHostPinGetInput,

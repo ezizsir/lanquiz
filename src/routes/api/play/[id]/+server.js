@@ -19,12 +19,6 @@ export const apiPlayIdServer = {
           intl.formatMessage({ id: "Quiz not found" })
         );
       }
-      const { Content } = await dbContent({
-        imageIds: [
-          quiz.theme?.id,
-          ...quiz.Question.map(({ Image }) => Image?.id)
-        ]
-      });
       const host = quiz.Host.find(({ Play }) =>
         Play.some(({ id }) => id == input.id)
       );
@@ -42,6 +36,9 @@ export const apiPlayIdServer = {
       if (!user) {
         throw createHttpError(500);
       }
+      const { Content } = await dbContent({
+        imageIds: [quiz.theme?.id, host.question?.Image?.id]
+      });
       return { Content, host, quiz, unasked, user };
     },
     input: apiPlayIdGetInput,
