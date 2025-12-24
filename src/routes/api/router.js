@@ -1,5 +1,6 @@
 import { toJsonSchema } from "@valibot/to-json-schema";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 import { object, parse, picklist } from "valibot";
 
 import pkg from "../../../package.json" with { type: "json" };
@@ -101,7 +102,7 @@ export function apiRouter() {
                       "application/json": { schema: toJsonSchema(output) }
                     }
                   },
-                  400: { content: "text/plain" }
+                  400: { content: { "text/plain": {} } }
                 }
               }
             ];
@@ -112,6 +113,7 @@ export function apiRouter() {
     servers: [{ url: process.env.ORIGIN || "" }]
   };
   app.get("/openapi.json", (_, res) => res.json(documentation));
+  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(documentation));
 
   return app;
 }
