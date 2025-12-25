@@ -1,70 +1,95 @@
-import { HttpError } from "http-errors";
-import identity from "lodash/identity.js";
-import { optional, parse, record, string } from "valibot";
+import {
+  object,
+  optional,
+  parse,
+  picklist,
+  record,
+  string,
+  union,
+  ValiError
+} from "valibot";
 
 export class Endpoint {
-  static form = identity;
-
-  /** @type {import("./endpoint-template.js").EndpointBuildTemplate} */
-  static build({ handler, input, output }) {
+  /** @type {import("./endpoint-generic.js").EndpointBuild} */
+  static build({ input, outputs }) {
     return {
-      handler: async (request, response) => {
-        try {
-          Endpoint.handler({
-            output: parse(
-              /** @type {any} */ (output),
-              await handler({
-                input: parse(/** @type {any} */ (input), {
-                  ...request.params,
-                  ...request.body
+      handler(handler) {
+        return {
+          handler: async (request, response) => {
+            let contentType, headers, output, status;
+            try {
+              ({ contentType, headers, output, status } = parse(
+                union(
+                  outputs.map(({ schema, status }) =>
+                    object({
+                      contentType: optional(string()),
+                      headers: optional(record(string(), string())),
+                      output: schema,
+                      status: picklist([status])
+                    })
+                  )
+                ),
+                await handler({
+                  input: parse(input.schema, {
+                    ...request.params,
+                    ...request.body
+                  })
                 })
-              })
-            ),
-            response
-          });
-        } catch (error) {
-          try {
-            Endpoint.handler({
-              error: error instanceof Error ? error : new Error("?"),
+              ));
+              response.status(status);
+              if (headers) {
+                for (const [name, value] of Object.entries(headers)) {
+                  if (name.toLowerCase() != "content-type") {
+                    response.setHeader(name, value);
+                  }
+                }
+              }
+              if (contentType == "application/json") {
+                response.json(output);
+              } else {
+                response.setHeader("content-type", contentType || "text/plain");
+                response.send(output);
+              }
+            } catch (/** @type {any} */ error) {
+              console.error(error);
               response
-            });
-          } catch (error) {
-            console.error(error);
-            response
-              .status(500)
-              .send(error instanceof Error ? error : new Error("?"));
-          }
-        }
-      },
-      input,
-      output
+                .status(error instanceof ValiError ? 400 : 500)
+                .setHeader("content-type", "text/plain")
+                .send(error.message);
+            }
+          },
+          input,
+          outputs
+        };
+      }
     };
   }
 
-  /** @param {{ error?: Error, output?: any, response: import("express").Response }} props */
-  static handler({ error, output, response }) {
-    if (error) {
-      console.error(error);
-      let statusCode = 500;
-      if (error instanceof HttpError) {
-        statusCode = error.statusCode;
-      }
-      return void response
-        .status(statusCode)
-        .send(error.message || error.stack);
-    }
-    const cookies = parse(optional(record(string(), string())), output.cookies);
-    for (const [name, value] of cookies ? Object.entries(cookies) : []) {
-      response.cookie(name, value, {
-        httpOnly: false,
-        path: "/",
-        secure: /^https/.test(process.env.ORIGIN || "")
-      });
-    }
-    const location = parse(optional(string()), output.location);
-    if (location) {
-      return void response.redirect(location);
-    }
-    response.status(200).json(output);
+  /** @type {import("./endpoint-generic.js").EndpointJson} */
+  static json(output) {
+    return {
+      contentType: /** @type {any} */ ("application/json"),
+      output,
+      status: 200
+    };
+  }
+
+  /** @type {import("./endpoint-generic.js").EndpointRedirect} */
+  static redirect(location, status) {
+    return {
+      contentType: /** @type {any} */ ("text/plain"),
+      headers: { location },
+      output: location,
+      status
+    };
+  }
+
+  /** @type {import("./endpoint-generic.js").EndpointText} */
+  static text(output, status) {
+    return {
+      contentType: /** @type {any} */ ("text/plain"),
+      output,
+      status
+    };
   }
 }

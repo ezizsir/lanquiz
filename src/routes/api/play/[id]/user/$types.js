@@ -6,5 +6,3 @@ export const apiPlayIdUserPostInput = object({
   name: optional(string()),
   nick: optional(string())
 });
-
-export const apiPlayIdUserPostOutput = object({ location: string() });

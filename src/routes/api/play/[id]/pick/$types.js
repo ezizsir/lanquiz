@@ -5,5 +5,3 @@ export const apiPlayIdPickPostInput = object({
   id: string(),
   lang: string()
 });
-
-export const apiPlayIdPickPostOutput = object({ location: string() });

@@ -6,5 +6,3 @@ export const apiImportPostInput = object({
   quizId: string(),
   search: string()
 });
-
-export const apiImportPostOutput = object({ location: string() });

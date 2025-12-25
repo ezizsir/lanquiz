@@ -7,11 +7,10 @@ import {
 
 export const apiAllHostsServer = {
   get: Endpoint.build({
-    handler: async () => {
-      const { Quiz } = await dbSelect();
-      return { Host: Quiz.flatMap(({ Host }) => Host) };
-    },
-    input: apiAllHostsServerGetInput,
-    output: apiAllHostsServerGetOutput
+    input: { schema: apiAllHostsServerGetInput },
+    outputs: [{ schema: apiAllHostsServerGetOutput, status: 200 }]
+  }).handler(async () => {
+    const { Quiz } = await dbSelect();
+    return Endpoint.json({ Host: Quiz.flatMap(({ Host }) => Host) });
   })
 };

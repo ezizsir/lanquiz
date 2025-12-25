@@ -1,4 +1,4 @@
-import createHttpError from "http-errors";
+import { string } from "valibot";
 
 import { getIntl } from "../../../../../lib/intl.js";
 import { dbContent, dbSelect } from "../../../../../lib/server/db/index.js";
@@ -10,26 +10,25 @@ import {
 
 export const apiDetailsSlugIdServer = {
   get: Endpoint.build({
-    handler: async ({ input }) => {
-      const intl = await getIntl([input.lang]);
-      const { Quiz } = await dbSelect();
-      const quiz = Quiz.find(({ id }) => id == input.id);
-      if (!quiz) {
-        throw createHttpError(
-          404,
-          intl.formatMessage({ id: "Quiz not found" })
-        );
-      }
-      const { Content } = await dbContent({
-        imageIds: [
-          quiz.cover?.id,
-          quiz.theme?.id,
-          ...quiz.Question.map(({ Image }) => Image?.id)
-        ]
-      });
-      return { Content, params: input, quiz };
-    },
-    input: apiDetailsSlugIdGetInput,
-    output: apiDetailsSlugIdGetOutput
+    input: { schema: apiDetailsSlugIdGetInput },
+    outputs: [
+      { schema: apiDetailsSlugIdGetOutput, status: 200 },
+      { schema: string(), status: 404 }
+    ]
+  }).handler(async ({ input }) => {
+    const intl = await getIntl([input.lang]);
+    const { Quiz } = await dbSelect();
+    const quiz = Quiz.find(({ id }) => id == input.id);
+    if (!quiz) {
+      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
+    }
+    const { Content } = await dbContent({
+      imageIds: [
+        quiz.cover?.id,
+        quiz.theme?.id,
+        ...quiz.Question.map(({ Image }) => Image?.id)
+      ]
+    });
+    return Endpoint.json({ Content, params: input, quiz });
   })
 };

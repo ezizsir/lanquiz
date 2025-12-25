@@ -4,14 +4,13 @@ import { apiHomeGetInput, apiHomeGetOutput } from "./$types.js";
 
 export const apiHomeServer = {
   get: Endpoint.build({
-    handler: async () => {
-      const { Quiz } = await dbSelect();
-      const { Content } = await dbContent({
-        imageIds: Quiz.flatMap(({ cover, theme }) => [cover?.id, theme?.id])
-      });
-      return { Content, Quiz };
-    },
-    input: apiHomeGetInput,
-    output: apiHomeGetOutput
+    input: { schema: apiHomeGetInput },
+    outputs: [{ schema: apiHomeGetOutput, status: 200 }]
+  }).handler(async () => {
+    const { Quiz } = await dbSelect();
+    const { Content } = await dbContent({
+      imageIds: Quiz.flatMap(({ cover, theme }) => [cover?.id, theme?.id])
+    });
+    return Endpoint.json({ Content, Quiz });
   })
 };

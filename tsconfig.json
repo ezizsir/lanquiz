@@ -11,7 +11,9 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "nodenext",
-    "noImplicitAny": true
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "include": ["*.js", "src/**/*"],
   "exclude": ["index.js"]

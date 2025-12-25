@@ -34,6 +34,7 @@ export function apiRouter() {
     next();
   });
 
+  /** @type {Record<string, Record<string, { input: { schema: import("valibot").ObjectSchema<any, undefined> }, outputs: { schema: import("valibot").ObjectSchema<any, undefined> | import("valibot").StringSchema<undefined>, status: number }[], handler: (request: import("express").Request, response: import("express").Response) => Promise<void> }>>} */
   const routing = {
     "/:lang/api": apiHomeServer,
     "/:lang/api/all-hosts": apiAllHostsServer,
@@ -65,7 +66,7 @@ export function apiRouter() {
       Object.entries(routing).map(([path, methods]) => [
         path,
         Object.fromEntries(
-          Object.entries(methods).map(([method, { input, output }]) => {
+          Object.entries(methods).map(([method, { input, outputs }]) => {
             const parameters = path
               .split("/")
               .filter((component) => /^:/.test(component))
@@ -79,31 +80,37 @@ export function apiRouter() {
                   required: true,
                   schema: { type: "string" }
                 })),
-                requestBody: [
-                  {
-                    content: {
-                      "application/x-www-form-urlencoded": {
-                        schema: toJsonSchema(
-                          object(
-                            Object.fromEntries(
-                              Object.entries(input.entries).filter(
-                                ([name]) => !parameters.includes(name)
+                ...(method == "post"
+                  ? {
+                      requestBody: [
+                        {
+                          content: {
+                            "application/x-www-form-urlencoded": {
+                              schema: toJsonSchema(
+                                object(
+                                  Object.fromEntries(
+                                    Object.entries(input.schema.entries).filter(
+                                      ([name]) => !parameters.includes(name)
+                                    )
+                                  )
+                                )
                               )
-                            )
-                          )
-                        )
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  : undefined),
+                responses: Object.fromEntries(
+                  outputs.map(({ schema, status }) => [
+                    status,
+                    {
+                      content: {
+                        ["application/json"]: { schema: toJsonSchema(schema) }
                       }
                     }
-                  }
-                ],
-                responses: {
-                  200: {
-                    content: {
-                      "application/json": { schema: toJsonSchema(output) }
-                    }
-                  },
-                  400: { content: { "text/plain": {} } }
-                }
+                  ])
+                )
               }
             ];
           })
