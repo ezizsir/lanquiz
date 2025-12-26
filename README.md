@@ -74,7 +74,7 @@ node --env-file=.env build
 
 ## Translation
 
-Copy `messages/en.json` to `messages/LANGUAGE.json` and translate. Add your language to `project.inlang/settings.json`. Send your translation as a merge request.
+Copy `lang/uk.json` to `lang/LANGUAGE.json` and translate. [ICU plurals](https://formatjs.github.io/docs/core-concepts/icu-syntax/#plural-format) are supported. Add your language to `src/lib/intl.js`. Send your translation as a merge request.
 
 ## License
 
