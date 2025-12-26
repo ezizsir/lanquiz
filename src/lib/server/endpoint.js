@@ -1,3 +1,4 @@
+import { toJsonSchema } from "@valibot/to-json-schema";
 import {
   object,
   optional,
@@ -65,6 +66,68 @@ export class Endpoint {
     };
   }
 
+  /** @param {{ routing: import("./endpoint-generic.js").EndpointRouting, serverUrl: string, title: string, version: string }} props */
+  static documentation({ routing, serverUrl, title, version }) {
+    return {
+      info: { title, version },
+      openapi: "3.1.0",
+      paths: Object.fromEntries(
+        Object.entries(routing).map(([path, methods]) => [
+          path.replace(/:(\w+)/g, "{$1}"),
+          Object.fromEntries(
+            Object.entries(methods).map(([method, { input, outputs }]) => {
+              const parameters = path
+                .split("/")
+                .filter((component) => /^:/.test(component))
+                .map((component) => component.slice(1));
+              return [
+                method,
+                {
+                  parameters: parameters.map((name) => ({
+                    in: "path",
+                    name,
+                    required: true,
+                    schema: { type: "string" }
+                  })),
+                  ...(method == "post"
+                    ? {
+                        requestBody: {
+                          content: {
+                            "application/x-www-form-urlencoded": {
+                              schema: toJsonSchema(
+                                object(
+                                  Object.fromEntries(
+                                    Object.entries(input.schema.entries).filter(
+                                      ([name]) => !parameters.includes(name)
+                                    )
+                                  )
+                                )
+                              )
+                            }
+                          }
+                        }
+                      }
+                    : undefined),
+                  responses: Object.fromEntries(
+                    outputs.map(({ schema, status }) => [
+                      status,
+                      {
+                        content: {
+                          ["application/json"]: { schema: toJsonSchema(schema) }
+                        }
+                      }
+                    ])
+                  )
+                }
+              ];
+            })
+          )
+        ])
+      ),
+      servers: [{ url: serverUrl }]
+    };
+  }
+
   /** @type {import("./endpoint-generic.js").EndpointJson} */
   static json(output) {
     return {
@@ -82,6 +145,19 @@ export class Endpoint {
       output: location,
       status
     };
+  }
+
+  /**
+   * @param {import("express").Express} app
+   * @param {import("./endpoint-generic.js").EndpointRouting } routing
+   */
+  static routing(app, routing) {
+    for (const [path, methods] of Object.entries(routing)) {
+      for (const [method, { handler }] of Object.entries(methods)) {
+        app[parse(picklist(["get", "post"]), method)](path, handler);
+      }
+    }
+    return { routing };
   }
 
   /** @type {import("./endpoint-generic.js").EndpointText} */

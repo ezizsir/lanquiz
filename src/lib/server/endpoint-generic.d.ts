@@ -97,6 +97,23 @@ interface EndpointResponseInit<
   status: Status;
 }
 
+type EndpointRouting = Record<
+  string,
+  Record<
+    string,
+    {
+      handler: (request: Request, response: Response) => Promise<void>;
+      input: { schema: ObjectSchema<ObjectEntries, undefined> };
+      outputs: {
+        schema:
+          | ObjectSchema<ObjectEntries, undefined>
+          | StringSchema<undefined>;
+        status: number;
+      }[];
+    }
+  >
+>;
+
 type KnownContentType =
   | "application/json"
   | "application/x-www-form-urlencoded"
