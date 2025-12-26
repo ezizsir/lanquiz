@@ -76,15 +76,11 @@ export function DetailsSlugIdPage() {
                     defaultThemeGradient
                   ),
                   key: question.id,
-                  style: themeStyle({
-                    Content: data.Content,
-                    theme: data.quiz.theme
-                  })
+                  style: themeStyle({ theme: data.quiz.theme })
                 },
                 div(
                   { class: "card-body items-center text-center" },
                   questionHeader({
-                    Content: data.Content,
                     image: question.Image || data.quiz.cover,
                     onImageClick: setBigImage,
                     question: question.question,

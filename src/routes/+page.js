@@ -106,29 +106,25 @@ export function HomePage() {
                   defaultThemeGradient
                 ),
                 key: quiz.id,
-                style: themeStyle({ Content: data.Content, theme: quiz.theme })
+                style: themeStyle({ theme: quiz.theme })
               },
               (() => {
                 const cover = quiz.cover;
                 return cover
-                  ? data.Content.filter(
-                      ({ imageId }) => imageId == cover.id
-                    ).map((content) =>
-                      figure(
-                        { class: "pt-6", key: content.imageId },
-                        img({
-                          alt: cover.alt,
-                          class: classNames(
-                            "object-contain",
-                            "h-20 sm:h-40 md:h-32",
-                            "w-40 sm:w-80 md:w-64"
-                          ),
-                          height: cover.height,
-                          src: `data:image/png;base64,${content.base64}`,
-                          title: cover.alt,
-                          width: cover.width
-                        })
-                      )
+                  ? figure(
+                      { class: "pt-6" },
+                      img({
+                        alt: cover.alt,
+                        class: classNames(
+                          "object-contain",
+                          "h-20 sm:h-40 md:h-32",
+                          "w-40 sm:w-80 md:w-64"
+                        ),
+                        height: cover.height,
+                        src: `/storage/${encodeURIComponent(cover.storageId)}`,
+                        title: cover.alt,
+                        width: cover.width
+                      })
                     )
                   : undefined;
               })(),

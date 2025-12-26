@@ -1,5 +1,4 @@
 import Database from "better-sqlite3";
-import { inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import orderBy from "lodash/orderBy.js";
 
@@ -8,17 +7,6 @@ import * as schema from "./schema.js";
 const client = new Database("data/local.db");
 
 export const db = drizzle(client, { schema });
-
-/** @param {{ imageIds: (null | string | undefined)[] }} props */
-export async function dbContent({ imageIds }) {
-  const Content = await db.query.ContentTable.findMany({
-    where: inArray(
-      schema.ContentTable.imageId,
-      imageIds.filter(Boolean).map(String)
-    )
-  });
-  return { Content };
-}
 
 export async function dbSelect() {
   const now = Date.now();

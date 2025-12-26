@@ -22,11 +22,11 @@ export const ImageTable = sqliteTable("Image", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
+  storageId: text("storageId").notNull(),
   width: integer("width").notNull()
 });
 
 export const ImageRelations = relations(ImageTable, ({ many, one }) => ({
-  Content: one(ContentTable),
   cover: many(QuizTable, { relationName: "cover" }),
   Crop: one(CropTable),
   Question: many(QuestionTable),
@@ -44,18 +44,6 @@ export const CropTable = sqliteTable("Crop", {
 export const CropRelations = relations(CropTable, ({ one }) => ({
   Image: one(ImageTable, {
     fields: [CropTable.imageId],
-    references: [ImageTable.id]
-  })
-}));
-
-export const ContentTable = sqliteTable("Content", {
-  base64: text("base64").notNull(),
-  imageId: text("imageId").primaryKey()
-});
-
-export const ContentRelations = relations(ContentTable, ({ one }) => ({
-  Image: one(ImageTable, {
-    fields: [ContentTable.imageId],
     references: [ImageTable.id]
   })
 }));

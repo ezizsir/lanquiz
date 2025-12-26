@@ -5,10 +5,9 @@ import { useEffect, useState } from "preact/hooks";
 import { a, figure, h1, h2, img, p } from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ askedAt?: number, Content: { base64: string, imageId: string }[], image?: { alt: string, id: string, height: number, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, question: string, time: number, thumbnail?: boolean }} props */
 export function questionHeader({
   askedAt,
-  Content,
   image,
   onImageClick,
   question,
@@ -26,10 +25,10 @@ export function questionHeader({
     Fragment,
     null,
     image
-      ? Content.filter(({ imageId }) => imageId == image.id).map((content) => {
-          const src = `data:image/png;base64,${content.base64}`;
+      ? (() => {
+          const src = `/storage/${image.storageId}`;
           return figure(
-            { class: "mb-4 pt-6", key: content.imageId },
+            { class: "mb-4 pt-6" },
             a(
               {
                 href: src,
@@ -44,7 +43,9 @@ export function questionHeader({
                       width: image.width
                     });
                   }
-                }
+                },
+                /* Opt out of link hijacking by preact-iso router. */
+                target: "_top"
               },
               img({
                 alt: image.alt,
@@ -60,7 +61,7 @@ export function questionHeader({
               })
             )
           );
-        })
+        })()
       : undefined,
     (thumbnail ? h2 : h1)({
       class: classNames(

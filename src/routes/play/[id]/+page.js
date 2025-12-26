@@ -87,7 +87,7 @@ export function PlayIdPage() {
             "bg-center bg-cover card min-h-screen rounded-none shadow-sm",
             defaultThemeGradient
           ),
-          style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
+          style: themeStyle({ theme: data.quiz.theme })
         },
         finished
           ? div(
@@ -225,7 +225,6 @@ export function PlayIdPage() {
                     null,
                     questionHeader({
                       askedAt: ask?.createdAt,
-                      Content: data.Content,
                       image:
                         question.expired || !question.unanswered
                           ? undefined

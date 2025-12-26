@@ -93,7 +93,7 @@ export function HostPinPage() {
             "bg-center bg-cover card min-h-screen rounded-none shadow-sm",
             defaultThemeGradient
           ),
-          style: themeStyle({ Content: data.Content, theme: data.quiz.theme })
+          style: themeStyle({ theme: data.quiz.theme })
         },
         finished && question && (question.expired || !question.unanswered)
           ? div(
@@ -171,7 +171,6 @@ export function HostPinPage() {
                     null,
                     questionHeader({
                       askedAt: ask?.createdAt,
-                      Content: data.Content,
                       image:
                         question.expired || !question.unanswered
                           ? undefined

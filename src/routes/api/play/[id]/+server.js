@@ -2,7 +2,7 @@ import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
 import { getIntl } from "../../../../lib/intl.js";
-import { dbContent, dbSelect } from "../../../../lib/server/db/index.js";
+import { dbSelect } from "../../../../lib/server/db/index.js";
 import { Endpoint } from "../../../../lib/server/endpoint.js";
 import { apiPlayIdGetInput, apiPlayIdGetOutput } from "./$types.js";
 
@@ -33,9 +33,6 @@ export const apiPlayIdServer = {
     ok(play);
     const user = User.find(({ id }) => id == play.userId);
     ok(user);
-    const { Content } = await dbContent({
-      imageIds: [quiz.theme?.id, host.question?.Image?.id]
-    });
-    return Endpoint.json({ Content, host, quiz, unasked, user });
+    return Endpoint.json({ host, quiz, unasked, user });
   })
 };

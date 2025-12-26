@@ -1,7 +1,7 @@
 import { string } from "valibot";
 
 import { getIntl } from "../../../../../lib/intl.js";
-import { dbContent, dbSelect } from "../../../../../lib/server/db/index.js";
+import { dbSelect } from "../../../../../lib/server/db/index.js";
 import { Endpoint } from "../../../../../lib/server/endpoint.js";
 import {
   apiDetailsSlugIdGetInput,
@@ -22,13 +22,6 @@ export const apiDetailsSlugIdServer = {
     if (!quiz) {
       return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
-    const { Content } = await dbContent({
-      imageIds: [
-        quiz.cover?.id,
-        quiz.theme?.id,
-        ...quiz.Question.map(({ Image }) => Image?.id)
-      ]
-    });
-    return Endpoint.json({ Content, params: input, quiz });
+    return Endpoint.json({ params: input, quiz });
   })
 };

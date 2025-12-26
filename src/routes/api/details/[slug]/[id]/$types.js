@@ -1,8 +1,6 @@
-import { createSelectSchema } from "drizzle-valibot";
-import { array, object, string } from "valibot";
+import { object, string } from "valibot";
 
 import { dbSelectQuiz } from "../../../../../lib/server/db/$types.js";
-import { ContentTable } from "../../../../../lib/server/db/schema.js";
 
 export const apiDetailsSlugIdGetInput = object({
   id: string(),
@@ -11,7 +9,6 @@ export const apiDetailsSlugIdGetInput = object({
 });
 
 export const apiDetailsSlugIdGetOutput = object({
-  Content: array(createSelectSchema(ContentTable)),
   params: apiDetailsSlugIdGetInput,
   quiz: dbSelectQuiz
 });

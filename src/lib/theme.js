@@ -1,12 +1,11 @@
 export const defaultThemeGradient =
   "bg-radial-[at_50%_75%] from-blue-200 via-violet-300 to-fuchsia-500 to-90%";
 
-/** @param {{ Content: { base64: string, imageId: string }[], theme: { id: string } | null | undefined }} props */
-export function themeStyle({ Content, theme }) {
-  const content = Content.find(({ imageId }) => imageId == theme?.id);
-  return content
+/** @param {{ theme: { storageId: string } | null | undefined }} props */
+export function themeStyle({ theme }) {
+  return theme
     ? {
-        backgroundImage: `url(data:image/png;base64,${content.base64})`
+        backgroundImage: `url(/storage/${encodeURIComponent(theme.storageId)})`
       }
     : undefined;
 }

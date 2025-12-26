@@ -27,6 +27,7 @@
     "drizzle-orm": "^0.44.7",
     "drizzle-valibot": "^0.4.2",
     "express": "^5.2.1",
+    "file-type": "^21.2.0",
     "hoofd": "^1.7.3",
     "http-errors": "^2.0.1",
     "lodash": "^4.17.21",

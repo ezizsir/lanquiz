@@ -1,4 +1,8 @@
 import { eq } from "drizzle-orm";
+import { fileTypeFromBuffer } from "file-type";
+import { ok } from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import sanitizeHtml from "sanitize-html";
 import { isResponseError, isValidationError, up } from "up-fetch";
 import {
@@ -8,6 +12,7 @@ import {
   number,
   object,
   optional,
+  parse,
   picklist,
   string
 } from "valibot";
@@ -17,7 +22,6 @@ import { db, dbSelect } from "../../../lib/server/db/index.js";
 import {
   AskTable,
   ChoiceTable,
-  ContentTable,
   CropTable,
   HostTable,
   ImageTable,
@@ -42,12 +46,14 @@ const ImageMetadata = object({
       target: object({ x: number(), y: number() })
     })
   ),
-  height: number(),
-  width: number()
+  // Example where height and width are undefined: "MED 286 Programmatic Review/CMA/CCMA".
+  // That quiz has no cover but has coverMetadata, which is empty.
+  height: optional(number()),
+  width: optional(number())
 });
 
 const Card = object({
-  cover: string(),
+  cover: optional(string()),
   coverMetadata: optional(ImageMetadata),
   creator_username: string(),
   description: string(),
@@ -58,22 +64,27 @@ const Card = object({
 
 /** @param {{ alt: string, createdAt: number, metadata: import("valibot").InferOutput<typeof ImageMetadata>, url: string }} props */
 async function cacheImage({ alt, createdAt, metadata, url }) {
-  const { crop, height, width } = metadata;
+  const { crop, height = 0, width = 0 } = metadata;
   alt = metadata.altText || alt;
+
+  const buffer = Buffer.from(
+    await (await (await fetch(url)).blob()).arrayBuffer()
+  );
+  const fileType = await fileTypeFromBuffer(buffer);
+  ok(fileType);
+  const { ext } = fileType;
+  parse(picklist(["gif", "jpg", "png", "webp"]), ext);
+  const storageId = `${createHash("sha256").update(buffer).digest("hex")}.${ext}`;
+  await writeFile(`storage/${storageId}`, buffer);
+
   await db
     .insert(ImageTable)
-    .values({ alt, createdAt, height, id: url, width })
+    .values({ alt, createdAt, height, id: url, storageId, width })
     .onConflictDoUpdate({
-      set: { alt, createdAt, height, width },
+      set: { alt, createdAt, height, storageId, width },
       target: ImageTable.id
     });
-  const base64 = Buffer.from(
-    await (await (await fetch(url)).blob()).arrayBuffer()
-  ).toString("base64");
-  await db
-    .insert(ContentTable)
-    .values({ base64, imageId: url })
-    .onConflictDoUpdate({ set: { base64 }, target: ContentTable.imageId });
+
   if (crop) {
     await db
       .insert(CropTable)
@@ -157,6 +168,15 @@ export const apiImportServer = {
                   image: optional(string()),
                   imageMetadata: optional(ImageMetadata),
                   layout: picklist(["CLASSIC", "TOP_IMAGE", "TRUE_FALSE"]),
+                  media: optional(
+                    array(
+                      object({
+                        height: number(),
+                        url: string(),
+                        width: number()
+                      })
+                    )
+                  ),
                   question: optional(string()),
                   time: optional(number()),
                   title: optional(string()),
@@ -251,6 +271,7 @@ export const apiImportServer = {
       description,
       image,
       imageMetadata,
+      media,
       question,
       time = 10e3,
       title
@@ -267,10 +288,18 @@ export const apiImportServer = {
           url: image
         });
       }
+      if (media && media.length) {
+        await cacheImage({
+          alt,
+          createdAt: now,
+          metadata: { height: media[0].height, width: media[0].width },
+          url: media[0].url
+        });
+      }
       const [{ id: questionId }] = await db
         .insert(QuestionTable)
         .values({
-          imageId: image,
+          imageId: media ? media[0].url : image,
           priority: questionPriority++,
           question: alt,
           quizId: quizId,

@@ -1,4 +1,4 @@
-import { dbContent, dbSelect } from "../../lib/server/db/index.js";
+import { dbSelect } from "../../lib/server/db/index.js";
 import { Endpoint } from "../../lib/server/endpoint.js";
 import { apiHomeGetInput, apiHomeGetOutput } from "./$types.js";
 
@@ -8,9 +8,6 @@ export const apiHomeServer = {
     outputs: [{ schema: apiHomeGetOutput, status: 200 }]
   }).handler(async ({ input: { playId } }) => {
     const { now, Quiz } = await dbSelect();
-    const { Content } = await dbContent({
-      imageIds: Quiz.flatMap(({ cover, theme }) => [cover?.id, theme?.id])
-    });
     const play = Quiz.flatMap(({ Host, title }) =>
       Host.flatMap(({ Play }) =>
         Play.flatMap((play) =>
@@ -22,6 +19,6 @@ export const apiHomeServer = {
     )
       .filter(Boolean)
       .at(0);
-    return Endpoint.json({ Content, play, Quiz });
+    return Endpoint.json({ play, Quiz });
   })
 };
