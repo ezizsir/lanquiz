@@ -64,7 +64,7 @@ export function apiRouter() {
     openapi: "3.1.0",
     paths: Object.fromEntries(
       Object.entries(routing).map(([path, methods]) => [
-        path,
+        path.replace(/:(\w+)/g, "{$1}"),
         Object.fromEntries(
           Object.entries(methods).map(([method, { input, outputs }]) => {
             const parameters = path
@@ -82,23 +82,21 @@ export function apiRouter() {
                 })),
                 ...(method == "post"
                   ? {
-                      requestBody: [
-                        {
-                          content: {
-                            "application/x-www-form-urlencoded": {
-                              schema: toJsonSchema(
-                                object(
-                                  Object.fromEntries(
-                                    Object.entries(input.schema.entries).filter(
-                                      ([name]) => !parameters.includes(name)
-                                    )
+                      requestBody: {
+                        content: {
+                          "application/x-www-form-urlencoded": {
+                            schema: toJsonSchema(
+                              object(
+                                Object.fromEntries(
+                                  Object.entries(input.schema.entries).filter(
+                                    ([name]) => !parameters.includes(name)
                                   )
                                 )
                               )
-                            }
+                            )
                           }
                         }
-                      ]
+                      }
                     }
                   : undefined),
                 responses: Object.fromEntries(
