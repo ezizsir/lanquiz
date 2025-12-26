@@ -123,7 +123,13 @@ export class Endpoint {
                       {
                         content: {
                           ["application/json"]: { schema: toJsonSchema(schema) }
-                        }
+                        },
+                        description:
+                          status == 200
+                            ? "OK"
+                            : status == 302
+                              ? "Found"
+                              : "Bad Request"
                       }
                     ])
                   )
