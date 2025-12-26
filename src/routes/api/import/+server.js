@@ -299,7 +299,7 @@ export const apiImportServer = {
       const [{ id: questionId }] = await db
         .insert(QuestionTable)
         .values({
-          imageId: media ? media[0].url : image,
+          imageId: media?.length ? media[0].url : image,
           priority: questionPriority++,
           question: alt,
           quizId: quizId,
