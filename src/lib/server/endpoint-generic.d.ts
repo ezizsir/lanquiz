@@ -60,7 +60,8 @@ export interface EndpointJson {
 export interface EndpointRedirect {
   <Status extends number>(
     location: string,
-    status: Status
+    status: Status,
+    init?: { cookies: EndpointCookies }
   ): EndpointOutput<string, Status, "text/plain">;
 }
 
@@ -73,6 +74,8 @@ export interface EndpointText {
 
 type Assign<T, U> = Omit<T, keyof U> & U;
 
+type EndpointCookies = Record<string, { value: string }>;
+
 type EndpointHeaders<ContentType extends KnownContentType> = Assign<
   Record<string, string>,
   { [K in "Content-Type" | "content-type"]?: ContentType }
@@ -84,6 +87,7 @@ interface EndpointOutput<
   ContentType extends KnownContentType | null
 > {
   contentType: ContentType;
+  cookies?: EndpointCookies;
   headers?: EndpointHeaders<ContentType>;
   output: Output;
   status: Status;

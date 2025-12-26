@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
@@ -18,6 +19,7 @@ import { apiPlayIdUserServer } from "./play/[id]/user/+server.js";
 
 export function apiRouter() {
   const app = express();
+  app.use(cookieParser());
   app.use(express.urlencoded());
   app.use(async (req, _, next) => {
     if (/^\/api($|\/)/.test(req.url)) {

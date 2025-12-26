@@ -10,6 +10,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
 - The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
+- If player closes tab, they can continue to play by entering the same PIN without losing progress.
 - Every user starts with a random emoji and a new editable nickname for each play.
 - Players can edit nicknames until the first question is asked.
 - The host waits until all users have joined, and asks the first question.

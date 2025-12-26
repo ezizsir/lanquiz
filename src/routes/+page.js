@@ -35,6 +35,13 @@ export function HomePage() {
             class: "p-4",
             method: "POST"
           },
+          input({
+            class: "input",
+            id: "playId",
+            name: "playId",
+            type: "hidden",
+            value: data.play?.id || ""
+          }),
           p(
             { class: "fieldset" },
             label(
@@ -61,6 +68,20 @@ export function HomePage() {
         div(
           { class: "p-4" },
           p(null, intl.formatMessage({ id: "or" })),
+          data.play
+            ? p(
+                { class: "my-2" },
+                intl.formatMessage({ id: "Continue play" }),
+                ": ",
+                a(
+                  {
+                    class: "link link-warning",
+                    href: `/play/${encodeURIComponent(data.play.id)}`
+                  },
+                  data.play.title
+                )
+              )
+            : undefined,
           p(
             null,
             a(

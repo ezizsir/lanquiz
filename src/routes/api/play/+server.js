@@ -33,6 +33,19 @@ export const apiPlayServer = {
     }
     const host = quiz.Host.find(({ pin }) => pin == Number(hostPin));
     ok(host);
+    if (input.playId) {
+      const ongoing = host.Play.find(({ id }) => id == input.playId);
+      if (!ongoing) {
+        return Endpoint.text(
+          intl.formatMessage({ id: "Ongoing play not found by PIN" }),
+          400
+        );
+      }
+      return Endpoint.redirect(
+        `/play/${encodeURIComponent(input.playId)}`,
+        302
+      );
+    }
     const [{ id: userId }] = await db
       .insert(UserTable)
       .values({
@@ -62,6 +75,8 @@ export const apiPlayServer = {
       .insert(PlayTable)
       .values({ createdAt: now, hostPin: host.pin, userId })
       .returning();
-    return Endpoint.redirect(`/play/${encodeURIComponent(playId)}`, 302);
+    return Endpoint.redirect(`/play/${encodeURIComponent(playId)}`, 302, {
+      cookies: { playId: { value: playId } }
+    });
   })
 };

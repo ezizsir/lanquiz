@@ -1,6 +1,7 @@
 {
   "Source code": "Вихідний код",
   "Not found": "Не знайдено",
+  "Continue play": "Продовжити гру",
   "Import quiz": "Імпортувати вікторину",
   "Import": "Імпортувати",
   "URL": "URL-адреса",
@@ -21,7 +22,7 @@
   "Close": "Закрити",
   "Please select quiz": "Оберіть вікторину",
   "Quiz not found by PIN": "Вікторини за PIN-кодом не знайдено",
-  "quizNotFoundByPin": "Вікторини за PIN-кодом не знайдено",
+  "Ongoing play not found by PIN": "Активної гри за PIN-кодом не знайдено",
   "{value} in a row": "{value} поспіль",
   "No more questions in quiz": "У вікторині більше нема запитань",
   "No active question": "Питання є? Питань нема",

@@ -17,13 +17,16 @@ export class Endpoint {
       handler(handler) {
         return {
           handler: async (request, response) => {
-            let contentType, headers, output, status;
+            let contentType, cookies, headers, output, status;
             try {
-              ({ contentType, headers, output, status } = parse(
+              ({ contentType, cookies, headers, output, status } = parse(
                 union(
                   outputs.map(({ schema, status }) =>
                     object({
                       contentType: optional(string()),
+                      cookies: optional(
+                        record(string(), object({ value: string() }))
+                      ),
                       headers: optional(record(string(), string())),
                       output: schema,
                       status: picklist([status])
@@ -32,6 +35,7 @@ export class Endpoint {
                 ),
                 await handler({
                   input: parse(input.schema, {
+                    ...request.cookies,
                     ...request.params,
                     ...request.body
                   })
@@ -43,6 +47,11 @@ export class Endpoint {
                   if (name.toLowerCase() != "content-type") {
                     response.setHeader(name, value);
                   }
+                }
+              }
+              if (cookies) {
+                for (const [name, { value }] of Object.entries(cookies)) {
+                  response.cookie(name, value);
                 }
               }
               if (contentType == "application/json") {
@@ -138,9 +147,10 @@ export class Endpoint {
   }
 
   /** @type {import("./endpoint-generic.js").EndpointRedirect} */
-  static redirect(location, status) {
+  static redirect(location, status, init) {
     return {
       contentType: /** @type {any} */ ("text/plain"),
+      cookies: init?.cookies,
       headers: { location },
       output: location,
       status
