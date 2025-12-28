@@ -1,6 +1,6 @@
 # lanquiz
 
-Self-hosted multiple-choice quiz mirror powered by SQLite, Express, Valibot, Preact, DaisyUI and Vite, meant to be run on a laptop and used over Wi-Fi in a Kyiv school during blackouts.
+Host quizzes in LAN from a laptop. Meant to be used over tethered Wi-Fi in a Kyiv school during blackouts. Powered by SQLite, Express, Valibot, Preact, DaisyUI and Vite.
 
 Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighter and easier to set up on different computers, GNU/Linux and Windows alike.
 
@@ -70,7 +70,7 @@ echo HOST=0.0.0.0 >>.env
 echo PORT=8000 >>.env
 echo ORIGIN=http://$(hostname -I):8000 >>.env
 npm run build
-node --env-file=.env build
+npm run preview
 ```
 
 ## Translation
