@@ -238,7 +238,6 @@ export function PlayIdPage() {
                       onImageClick: setBigImage,
                       pickedAny,
                       question: question.question,
-                      stopCountdownAfterAnswer: true,
                       time: question.time
                     }),
 
