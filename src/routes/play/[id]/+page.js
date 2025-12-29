@@ -20,7 +20,7 @@ import {
 import { useIntl } from "../../../lib/intl.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
-import { questionChoice, questionHeader } from "../../../lib/question.js";
+import { questionChoice, QuestionHeader } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
@@ -229,7 +229,7 @@ export function PlayIdPage() {
                 : h(
                     Fragment,
                     null,
-                    questionHeader({
+                    h(QuestionHeader, {
                       askedAt: ask?.createdAt,
                       image:
                         question.expired || !question.unanswered

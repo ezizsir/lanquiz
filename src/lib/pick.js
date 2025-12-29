@@ -1,29 +1,33 @@
 import classNames from "classnames";
-import { h } from "preact";
+import { Fragment, h } from "preact";
 
-import { button, circle, path, span, svg } from "./html.js";
+import {
+  button,
+  circle,
+  fieldset,
+  input,
+  label,
+  path,
+  span,
+  svg
+} from "./html.js";
+import { useIntl } from "./intl.js";
 
-/** @param {{ answer: string, busy?: boolean, correct?: number, index: number, onclick?: () => void, thumbnail?: boolean }} props */
-export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
-  return button(
-    {
-      class: classNames(
-        "btn",
-        !index && "btn-error text-white dark:text-error-content",
-        index == 1 && "btn-info text-white dark:text-info-content",
-        index == 2 && "btn-warning text-white dark:text-warning-content",
-        index == 3 && "btn-success text-white dark:text-success-content",
-        busy && "btn-disabled",
-        !thumbnail && "h-24 md:h-16 2xl:h-36",
-        "2xl:rounded-xl",
-        "w-full"
-      ),
-      onclick: () => {
-        if (busy) return false;
-        if (onclick) onclick();
-      }
-    },
+/** @param {{ answer: string, busy?: boolean, correct?: number, edit?: boolean, index: number, onclick?: () => void, thumbnail?: boolean }} props */
+export function Pick({
+  answer,
+  busy,
+  correct,
+  edit,
+  index,
+  onclick,
+  thumbnail
+}) {
+  const intl = useIntl();
 
+  const shape = h(
+    Fragment,
+    null,
     !index &&
       h(
         Shape,
@@ -47,7 +51,70 @@ export function Pick({ answer, busy, correct, index, onclick, thumbnail }) {
         Shape,
         { alt: "square", thumbnail, viewBox: "0 0 16 16" },
         path({ d: "M2,2 L14,2 L14,14 L2,14 Z" })
+      )
+  );
+
+  if (edit) {
+    return fieldset(
+      { class: "fieldset" },
+      label(
+        {
+          class: classNames(
+            "fieldset-legend",
+            !index && "text-error",
+            index == 1 && "text-info",
+            index == 2 && "text-warning",
+            index == 3 && "text-success"
+          ),
+          for: `answer${index}`
+        },
+        shape
       ),
+      input({
+        class: "input",
+        defaultValue: answer,
+        id: `answer${index}`,
+        name: "answer[]",
+        placeholder: intl.formatMessage(
+          { id: "Answer {value}" },
+          { value: index + 1 }
+        )
+      }),
+
+      label(
+        { class: "label", for: `correct${index}` },
+        input({
+          class: "checkbox checkbox-neutral",
+          defaultChecked: correct,
+          id: `correct${index}`,
+          name: "correct[]",
+          type: "checkbox",
+          value: index.toString()
+        }),
+        intl.formatMessage({ id: "Correct" })
+      )
+    );
+  }
+
+  return button(
+    {
+      class: classNames(
+        "btn",
+        !index && "btn-error text-white dark:text-error-content",
+        index == 1 && "btn-info text-white dark:text-info-content",
+        index == 2 && "btn-warning text-white dark:text-warning-content",
+        index == 3 && "btn-success text-white dark:text-success-content",
+        busy && "btn-disabled",
+        !thumbnail && "h-24 md:h-16 2xl:h-36",
+        "2xl:rounded-xl",
+        "w-full"
+      ),
+      onclick: () => {
+        if (busy) return false;
+        if (onclick) onclick();
+      }
+    },
+    shape,
 
     span({
       class: classNames(

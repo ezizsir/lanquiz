@@ -8,29 +8,34 @@ export function useEnhance({ output, refresh }) {
   /** @param {{ preventDefault: () => void, target: HTMLFormElement }} event */
   async function handleSubmit(event) {
     event.preventDefault();
+    if (busy) {
+      return;
+    }
     setBusy(true);
-    /** @type {Headers | undefined} */
-    let headers;
     let result;
     try {
       const body = new URLSearchParams();
       for (const input of [...event.target.querySelectorAll("input")]) {
-        body.append(input.name, input.value);
+        if (
+          (input.type != "checkbox" && input.type != "radio") ||
+          input.checked
+        ) {
+          body.append(input.name, input.value);
+        }
       }
-      const request = await fetch(event.target.action, {
+      const response = await fetch(event.target.action, {
         body: body.toString(),
         headers: {
           "Content-Type": "application/x-www-form-urlencoded; charset=utf-8"
         },
         method: event.target.method,
-        redirect: "manual"
+        redirect: "manual" // Do not follow, just run callback.
       });
-      headers = request.headers;
-      if (request.status >= 400) {
-        throw new Error(await request.text());
+      if (response.status >= 400) {
+        throw new Error(await response.text());
       }
-      if (!headers.get("location") && output) {
-        result = parse(output, await request.json());
+      if (output) {
+        result = parse(output, await response.json());
       }
     } catch (error) {
       console.error(error);
@@ -41,14 +46,7 @@ export function useEnhance({ output, refresh }) {
         setBusy(false);
       }, 1e3);
     }
-    const redirect = headers?.get("location");
-    if (redirect) {
-      if (redirect == location.href && refresh) {
-        refresh();
-      } else {
-        location.href = redirect;
-      }
-    }
+    refresh?.();
     return result;
   }
 

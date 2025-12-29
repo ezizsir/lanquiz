@@ -2,13 +2,26 @@ import classNames from "classnames";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
-import { a, figure, h1, h2, img, p } from "./html.js";
+import {
+  a,
+  div,
+  fieldset,
+  figure,
+  h1,
+  h2,
+  img,
+  input,
+  label,
+  p
+} from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ askedAt?: number, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
-export function questionHeader({
+/** @param {{ askedAt?: number, edit?: boolean, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
+export function QuestionHeader({
   askedAt,
+  edit,
   image,
+  index,
   onImageClick,
   pickedAny,
   question,
@@ -64,31 +77,92 @@ export function questionHeader({
           );
         })()
       : undefined,
-    (thumbnail ? h2 : h1)({
-      class: classNames(
-        "block card-title bg-base-100 justify-center p-4 rounded shadow-sm",
-        !thumbnail && "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl w-full"
-      ),
-      dangerouslySetInnerHTML: { __html: question }
-    }),
-    p(
-      {
-        class: "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
-      },
-      pickedAny
-        ? intl.formatMessage({ id: "Waiting for next question..." })
-        : askedAt
-          ? askedAt + time <= now
-            ? intl.formatMessage({ id: "No time left" })
-            : intl.formatMessage(
-                { id: "{value} s" },
-                { value: Math.floor((askedAt + time - now) / 1e3) }
+
+    edit && index != undefined
+      ? fieldset(
+          { class: "fieldset w-full" },
+          label(
+            { class: "fieldset-legend", for: "question" },
+            intl.formatMessage({ id: "Question {value}" }, { value: index + 1 })
+          ),
+          input({
+            class: "input w-full",
+            defaultValue: question,
+            id: "question",
+            name: "question"
+          })
+        )
+      : (thumbnail ? h2 : h1)({
+          class: classNames(
+            "block card-title bg-base-100 justify-center p-4 rounded shadow-sm",
+            !thumbnail && "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl w-full"
+          ),
+          dangerouslySetInnerHTML: { __html: question }
+        }),
+
+    edit
+      ? fieldset(
+          { class: "fieldset" },
+          label(
+            { class: "fieldset-legend justify-center -mb-4" },
+            intl.formatMessage({ id: "Time" })
+          ),
+          div(
+            { class: "flex gap-2" },
+            [
+              {
+                text: intl.formatMessage({ id: "{value} s" }, { value: 10 }),
+                value: 10e3
+              },
+              {
+                text: intl.formatMessage({ id: "{value} s" }, { value: 20 }),
+                value: 20e3
+              },
+              {
+                text: intl.formatMessage({ id: "{value} min" }, { value: 1 }),
+                value: 60e3
+              },
+              {
+                text: intl.formatMessage({ id: "{value} min" }, { value: 2 }),
+                value: 120e3
+              }
+            ].map(({ text, value }) =>
+              p(
+                { key: value },
+                label(
+                  { class: "label px-4 py-2" },
+                  input({
+                    defaultChecked: value == time,
+                    name: "time",
+                    type: "radio",
+                    value
+                  }),
+                  " ",
+                  text
+                )
               )
-          : intl.formatMessage(
-              { id: "{value} s" },
-              { value: Math.floor(time / 1e3) }
             )
-    )
+          )
+        )
+      : p(
+          {
+            class:
+              "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
+          },
+          pickedAny
+            ? intl.formatMessage({ id: "Waiting for next question..." })
+            : askedAt
+              ? askedAt + time <= now
+                ? intl.formatMessage({ id: "No time left" })
+                : intl.formatMessage(
+                    { id: "{value} s" },
+                    { value: Math.floor((askedAt + time - now) / 1e3) }
+                  )
+              : intl.formatMessage(
+                  { id: "{value} s" },
+                  { value: Math.floor(time / 1e3) }
+                )
+        )
   );
 }
 

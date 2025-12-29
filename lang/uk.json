@@ -13,7 +13,9 @@
   "Quiz has unsupported features": "Вікторина має непідтримувані функції",
   "Quiz not found": "Вікторини не знайдено",
   "Quiz list": "Список вікторин",
+  "Time": "Час",
   "{value} s": "{value} с",
+  "{value} min": "{value} хв",
   "Host quiz": "Провести вікторину",
   "Game PIN: {value}": "PIN-код гри: {value}",
   "Waiting for players...": "Очікування гравців...",
@@ -36,5 +38,11 @@
   "Save": "Зберегти",
   "Waiting for question...": "Очікування запитання...",
   "Waiting for next question...": "Очікування наступного запитання...",
-  "Quiz finished": "Вікторину завершено 💜"
+  "Quiz finished": "Вікторину завершено 💜",
+  "Edit": "Редагувати",
+  "Question {value}": "Запитання {value}",
+  "Answer {value}": "Відповідь {value}",
+  "Correct": "Правильно",
+  "Cancel": "Скасувати",
+  "Question not found": "Запитання не знайдено"
 }
