@@ -69,7 +69,7 @@ echo ORIGIN=http://192.168.1.2:8000 >>.env
 podman compose --env-file=.env up --detach
 ```
 
-If you want to use the container without `compose`, the latest version is available as [https://hub.docker.com/r/nykula/lanquiz](docker.io/nykula/lanquiz:latest). It exposes port 8000. Set environment variable `ORIGIN=http://192.168.1.2:8000` using your IP address.
+If you want to use the container without `compose`, the latest version is available as [docker.io/nykula/lanquiz:latest](https://hub.docker.com/r/nykula/lanquiz). It exposes port 8000. Set environment variable `ORIGIN=http://192.168.1.2:8000` using your IP address.
 
 **Option 2: Own Node.js.** Download dependencies (~300 MB), then build and run Lanquiz using your own Node.js (tested with v24):
 
