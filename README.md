@@ -106,7 +106,7 @@ npm run format && npm run build
 Publish the latest container:
 
 ```sh
-podman build -t docker.io/nykula/lanquiz -d
+podman build -t docker.io/nykula/lanquiz .
 podman login docker.io
 podman push docker.io/nykula/lanquiz
 ```
