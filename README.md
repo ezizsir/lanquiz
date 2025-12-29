@@ -103,12 +103,14 @@ Lint the code and make sure it builds:
 npm run format && npm run build
 ```
 
-Publish the latest container:
+Publish the latest container for amd64 and arm64:
 
 ```sh
-podman build -t docker.io/nykula/lanquiz .
+apt install -y qemu-user-static
+podman manifest create docker.io/nykula/lanquiz
+podman build --platform linux/amd64,linux/arm64 --manifest docker.io/nykula/lanquiz .
 podman login docker.io
-podman push docker.io/nykula/lanquiz
+podman manifest push docker.io/nykula/lanquiz
 ```
 
 ## Translation
