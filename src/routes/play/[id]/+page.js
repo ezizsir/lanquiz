@@ -70,6 +70,10 @@ export function PlayIdPage() {
     (question.expired || !question.unanswered) &&
     !data?.unasked.length;
 
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [question?.id]);
+
   useTitle(
     finished
       ? intl.formatMessage({ id: "Quiz finished" })

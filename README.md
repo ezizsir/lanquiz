@@ -23,6 +23,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 - The faster the player picks the correct answer, the more points they get.
 - Also more points for multiple correct answers in a row.
 - New questions appear live, without manually refreshing the page.
+- When a new question appears, mobile screen scrolls to top.
 - Remaining questions are shuffled on each turn.
 - Each player sees the correct answer after picking any or after a question is finished.
 - After each finished question, the host can explain the answer and ask the next question.
