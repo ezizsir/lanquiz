@@ -73,11 +73,16 @@ app.get("*all", async (req, res) => {
   }
 });
 
-app.listen(port, (error) => {
+const server = app.listen(port, (error) => {
   if (error) {
     console.error(error);
     process.exitCode = 1;
   } else {
-    console.log(`Server started at http://localhost:${port}`);
+    console.log(
+      "Server started at " + (process.env.ORIGIN || `http://localhost:${port}`)
+    );
   }
+});
+process.on("SIGTERM", () => {
+  server.close();
 });

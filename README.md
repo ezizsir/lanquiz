@@ -44,34 +44,71 @@ I don't think I'll have the spoons to implement mini-game modes, but I'm slightl
 
 Originally I wanted to implement Lanquiz using cargo-leptos or Dioxus, but setting them up on Windows is much more complicated than I need. I might revisit this in a few months. Or not.
 
-## Development
+## Install
+
+Don't run Lanquiz on a server with a public IP address. It is only meant for local, trusted networks.
+
+Download the code:
 
 ```sh
 git clone https://codeberg.org/nykula/lanquiz
 cd lanquiz
-cp .env.example .env
-npm i
-npm run db:push -- --force
-npm run dev -- --open
 ```
 
-If you use Termux (I also host lanquiz on my phone ✨), instead of `npm i`, try:
+Configure it, changing `192.168.1.2` to your server address in the current LAN:
+
+```sh
+cp .env.example .env
+echo PORT=8000 >>.env
+echo ORIGIN=http://192.168.1.2:8000 >>.env
+```
+
+**Option 1: Container.** Download and run a prebuilt container (~150 MB) using the configuration above:
+
+```sh
+podman compose --env-file=.env up --detach
+```
+
+If you want to use the container without `compose`, the latest version is available as [https://hub.docker.com/r/nykula/lanquiz](docker.io/nykula/lanquiz:latest). It exposes port 8000. Set environment variable `ORIGIN=http://192.168.1.2:8000` using your IP address.
+
+**Option 2: Own Node.js.** Download dependencies (~300 MB), then build and run Lanquiz using your own Node.js (tested with v24):
+
+```sh
+npm install
+npm run build
+npm run db:push -- --force
+npm run preview
+```
+
+If you use Termux, instead of `npm install`, try:
 
 ```sh
 pkg install -y binutils-is-llvm build-essential
-GYP_DEFINES=android_ndk_path= npm i
+GYP_DEFINES=android_ndk_path= npm install
 ```
 
-## Production
+## Development
 
-Needs Node.js v20.6+. On Windows, change `$(hostname -I)` to your server address (e.g. `192.168.1.2`) in the current LAN.
+You **MUST** make the source code of your changes available to your users.
+
+Start a server with hot reload:
 
 ```sh
-echo HOST=0.0.0.0 >>.env
-echo PORT=8000 >>.env
-echo ORIGIN=http://$(hostname -I):8000 >>.env
-npm run build
-npm run preview
+npm run dev -- --open
+```
+
+Lint the code and make sure it builds:
+
+```sh
+npm run format && npm run build
+```
+
+Publish the latest container:
+
+```sh
+podman build -t docker.io/nykula/lanquiz -d
+podman login docker.io
+podman push docker.io/nykula/lanquiz
 ```
 
 ## Translation
