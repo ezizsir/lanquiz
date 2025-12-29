@@ -5,11 +5,12 @@ import { useEffect, useState } from "preact/hooks";
 import { a, figure, h1, h2, img, p } from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ askedAt?: number, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
 export function questionHeader({
   askedAt,
   image,
   onImageClick,
+  pickedAny,
   question,
   thumbnail,
   time
@@ -74,17 +75,19 @@ export function questionHeader({
       {
         class: "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
       },
-      askedAt
-        ? askedAt + time <= now
-          ? intl.formatMessage({ id: "No time left" })
+      pickedAny
+        ? intl.formatMessage({ id: "Waiting for next question..." })
+        : askedAt
+          ? askedAt + time <= now
+            ? intl.formatMessage({ id: "No time left" })
+            : intl.formatMessage(
+                { id: "{value} s" },
+                { value: Math.floor((askedAt + time - now) / 1e3) }
+              )
           : intl.formatMessage(
               { id: "{value} s" },
-              { value: Math.floor((askedAt + time - now) / 1e3) }
+              { value: Math.floor(time / 1e3) }
             )
-        : intl.formatMessage(
-            { id: "{value} s" },
-            { value: Math.floor(time / 1e3) }
-          )
     )
   );
 }

@@ -70,6 +70,11 @@ export function PlayIdPage() {
     (question.expired || !question.unanswered) &&
     !data?.unasked.length;
 
+  const play = data?.host.Play.find(({ userId }) => userId == data?.user.id);
+  const pickedAny = play?.Pick.some(({ choiceId }) =>
+    question?.Choice.some(({ id }) => id == choiceId)
+  );
+
   useEffect(() => {
     scrollTo(0, 0);
   }, [question?.id]);
@@ -209,13 +214,10 @@ export function PlayIdPage() {
             )
           : undefined,
 
-        (!question || question.expired || !question.unanswered) &&
-          data.unasked.length
+        !question && data.unasked.length
           ? p(
               { class: "card-body flex-initial" },
-              question
-                ? intl.formatMessage({ id: "Waiting for next question..." })
-                : intl.formatMessage({ id: "Waiting for question..." })
+              intl.formatMessage({ id: "Waiting for question..." })
             )
           : undefined,
 
@@ -234,7 +236,9 @@ export function PlayIdPage() {
                           ? undefined
                           : question.Image || data.quiz.cover,
                       onImageClick: setBigImage,
+                      pickedAny,
                       question: question.question,
+                      stopCountdownAfterAnswer: true,
                       time: question.time
                     }),
 
@@ -260,15 +264,6 @@ export function PlayIdPage() {
                               answer: choice.answer,
                               busy: pick.busy,
                               correct: (() => {
-                                const play = data.host.Play.find(
-                                  ({ userId }) => userId == data.user.id
-                                );
-                                const pickedAny = play?.Pick.some(
-                                  ({ choiceId }) =>
-                                    question.Choice.some(
-                                      ({ id }) => id == choiceId
-                                    )
-                                );
                                 const pickedCurrent = play?.Pick.some(
                                   ({ choiceId }) => choiceId == choice.id
                                 );
