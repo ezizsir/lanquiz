@@ -50,6 +50,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 ### Themes and images
 
 - A quiz can have a background and a cover. A question can have an image with alt text.
+- Fallback is the Lanquiz logo: [network-blue by Michal Konstantynowicz](static/favicon.svg).
 - Giphy sticker in question is imported as an image.
 - Clicking a small image opens a dialog with big image.
 - _TODO:_ Question image can be cropped.

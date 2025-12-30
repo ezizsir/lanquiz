@@ -1,12 +1,12 @@
 import { createSelectSchema } from "drizzle-valibot";
-import { array, boolean, nullish, number, object, optional } from "valibot";
+import { array, boolean, nullable, number, object, optional } from "valibot";
 
 import * as schema from "./schema.js";
 
 export const dbSelectQuestion = object({
   ...createSelectSchema(schema.QuestionTable).entries,
   Choice: array(createSelectSchema(schema.ChoiceTable)),
-  Image: nullish(createSelectSchema(schema.ImageTable))
+  Image: nullable(createSelectSchema(schema.ImageTable))
 });
 
 export const dbSelectHost = object({
@@ -31,10 +31,10 @@ export const dbSelectHost = object({
 
 export const dbSelectQuiz = object({
   ...createSelectSchema(schema.QuizTable).entries,
-  cover: nullish(createSelectSchema(schema.ImageTable)),
+  cover: nullable(createSelectSchema(schema.ImageTable)),
   Host: array(dbSelectHost),
   Question: array(dbSelectQuestion),
-  theme: nullish(createSelectSchema(schema.ImageTable))
+  theme: nullable(createSelectSchema(schema.ImageTable))
 });
 
 export const dbSelectUser = createSelectSchema(schema.UserTable);

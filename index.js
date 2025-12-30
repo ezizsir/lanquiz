@@ -17,6 +17,7 @@ const app = express();
 app.use(compression());
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
+app.use("/static", express.static("./static"));
 app.use("/storage", express.static("./storage"));
 
 app.get("*all", async (req, res) => {

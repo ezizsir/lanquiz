@@ -16,7 +16,7 @@ import {
 } from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ askedAt?: number, edit?: boolean, image?: { alt: string, id: string, height: number, storageId: string, width: number } | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number, edit?: boolean, image: (typeof import("./server/db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
   askedAt,
   edit,
@@ -39,43 +39,40 @@ export function QuestionHeader({
     Fragment,
     null,
     image
-      ? (() => {
-          const src = `/storage/${image.storageId}`;
-          return figure(
-            { class: "mb-4 pt-6" },
-            a(
-              {
-                href: src,
-                /** @param {Event} event */
-                onclick: (event) => {
-                  event.preventDefault();
-                  if (onImageClick) {
-                    onImageClick({
-                      alt: image.alt,
-                      height: image.height,
-                      src,
-                      width: image.width
-                    });
-                  }
-                },
-                /* Opt out of link hijacking by preact-iso router. */
-                target: "_top"
+      ? figure(
+          { class: "mb-4 pt-6" },
+          a(
+            {
+              href: image.src,
+              /** @param {Event} event */
+              onclick: (event) => {
+                event.preventDefault();
+                if (onImageClick) {
+                  onImageClick({
+                    alt: image.alt,
+                    height: image.height,
+                    src: image.src,
+                    width: image.width
+                  });
+                }
               },
-              img({
-                alt: image.alt,
-                class: classNames(
-                  "object-contain",
-                  thumbnail ? "h-20 sm:h-40 md:h-32" : "h-32 sm:h-48 md:h-64",
-                  thumbnail ? "w-40 sm:w-80 md:w-64" : "w-80 sm:w-120 md:w-160"
-                ),
-                height: image.height,
-                src,
-                title: image.alt,
-                width: image.width
-              })
-            )
-          );
-        })()
+              /* Opt out of link hijacking by preact-iso router. */
+              target: "_top"
+            },
+            img({
+              alt: image.alt,
+              class: classNames(
+                "object-contain",
+                thumbnail ? "h-20 sm:h-40 md:h-32" : "h-32 sm:h-48 md:h-64",
+                thumbnail ? "w-40 sm:w-80 md:w-64" : "w-80 sm:w-120 md:w-160"
+              ),
+              height: image.height,
+              src: image.src,
+              title: image.alt,
+              width: image.width
+            })
+          )
+        )
       : undefined,
 
     edit && index != undefined
@@ -164,6 +161,24 @@ export function QuestionHeader({
                 )
         )
   );
+}
+
+/** @param {{ image: typeof import("./server/db/schema.js").ImageTable.$inferSelect | null, intl: import("@formatjs/intl").IntlShape<string> }} props */
+export function questionImageOrFavicon({ image, intl }) {
+  const src = image ? `/storage/${image.storageId}` : "/static/favicon.svg";
+  if (!image) {
+    image = {
+      alt: intl.formatMessage({
+        id: "One big monitor and three small monitors connected to each other."
+      }),
+      createdAt: 0,
+      height: 400,
+      id: "",
+      storageId: "",
+      width: 400
+    };
+  }
+  return { ...image, src };
 }
 
 export const questionChoice =

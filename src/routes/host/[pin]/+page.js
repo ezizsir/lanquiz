@@ -8,7 +8,11 @@ import { a, button, div, form, h1, li, ol, p } from "../../../lib/html.js";
 import { useIntl } from "../../../lib/intl.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
-import { questionChoice, QuestionHeader } from "../../../lib/question.js";
+import {
+  questionChoice,
+  QuestionHeader,
+  questionImageOrFavicon
+} from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
@@ -173,8 +177,11 @@ export function HostPinPage() {
                       askedAt: ask?.createdAt,
                       image:
                         question.expired || !question.unanswered
-                          ? undefined
-                          : question.Image || data.quiz.cover,
+                          ? null
+                          : questionImageOrFavicon({
+                              image: question.Image || data.quiz.cover,
+                              intl
+                            }),
                       onImageClick: setBigImage,
                       question: question.question,
                       time: question.time

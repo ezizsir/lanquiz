@@ -26,7 +26,10 @@ import {
 import { useIntl } from "../../../../lib/intl.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
-import { QuestionHeader } from "../../../../lib/question.js";
+import {
+  QuestionHeader,
+  questionImageOrFavicon
+} from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
 import { useApiRouteWithSamePath } from "../../../../lib/use-api-route-with-same-path.js";
 import { useEnhance } from "../../../../lib/use-enhance.js";
@@ -261,7 +264,10 @@ export function DetailsSlugIdPage() {
               null,
               h(QuestionHeader, {
                 edit: editQuestionId == question.id,
-                image: question.Image || data.quiz.cover,
+                image: questionImageOrFavicon({
+                  image: question.Image || data.quiz.cover,
+                  intl
+                }),
                 index,
                 onImageClick: setBigImage,
                 question: question.question,

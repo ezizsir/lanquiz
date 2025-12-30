@@ -17,6 +17,7 @@ import {
 } from "../lib/html.js";
 import { useIntl } from "../lib/intl.js";
 import { Loading } from "../lib/loading.js";
+import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
 import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js";
 import { apiHomeGetOutput } from "./api/$types.js";
@@ -109,24 +110,25 @@ export function HomePage() {
                 style: themeStyle({ theme: quiz.theme })
               },
               (() => {
-                const cover = quiz.cover;
-                return cover
-                  ? figure(
-                      { class: "pt-6" },
-                      img({
-                        alt: cover.alt,
-                        class: classNames(
-                          "object-contain",
-                          "h-20 sm:h-40 md:h-32",
-                          "w-40 sm:w-80 md:w-64"
-                        ),
-                        height: cover.height,
-                        src: `/storage/${encodeURIComponent(cover.storageId)}`,
-                        title: cover.alt,
-                        width: cover.width
-                      })
-                    )
-                  : undefined;
+                const image = questionImageOrFavicon({
+                  image: quiz.cover,
+                  intl
+                });
+                return figure(
+                  { class: "pt-6" },
+                  img({
+                    alt: image.alt,
+                    class: classNames(
+                      "object-contain",
+                      "h-20 sm:h-40 md:h-32",
+                      "w-40 sm:w-80 md:w-64"
+                    ),
+                    height: image.height,
+                    src: image.src,
+                    title: image.alt,
+                    width: image.width
+                  })
+                );
               })(),
               div(
                 { class: "card-body text-center" },
