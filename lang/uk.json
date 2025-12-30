@@ -44,5 +44,9 @@
   "Answer {value}": "Відповідь {value}",
   "Correct": "Правильно",
   "Cancel": "Скасувати",
-  "Question not found": "Запитання не знайдено"
+  "Question not found": "Запитання не знайдено",
+  "Second question not found": "Другого запитання не знайдено",
+  "Move": "Посунути",
+  "After question": "Після запитання",
+  "To the beginning": "На початок"
 }

@@ -17,10 +17,20 @@ export function useEnhance({ output, refresh }) {
       const body = new URLSearchParams();
       for (const input of [...event.target.querySelectorAll("input")]) {
         if (
-          (input.type != "checkbox" && input.type != "radio") ||
-          input.checked
+          !input.disabled &&
+          ((input.type != "checkbox" && input.type != "radio") || input.checked)
         ) {
           body.append(input.name, input.value);
+        }
+      }
+      for (const select of [...event.target.querySelectorAll("select")]) {
+        if (!select.disabled) {
+          body.append(select.name, select.value);
+        }
+      }
+      for (const textarea of [...event.target.querySelectorAll("textarea")]) {
+        if (!textarea.disabled) {
+          body.append(textarea.name, textarea.value);
         }
       }
       const response = await fetch(event.target.action, {

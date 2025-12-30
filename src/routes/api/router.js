@@ -17,6 +17,7 @@ import { apiPlayIdServer } from "./play/[id]/+server.js";
 import { apiPlayIdPickServer } from "./play/[id]/pick/+server.js";
 import { apiPlayIdUserServer } from "./play/[id]/user/+server.js";
 import { apiQuestionIdServer } from "./question/[id]/+server.js";
+import { apiQuestionIdAfterServer } from "./question/[id]/after/+server.js";
 
 export function apiRouter() {
   const app = express();
@@ -48,7 +49,8 @@ export function apiRouter() {
     "/:lang/api/play/:id": apiPlayIdServer,
     "/:lang/api/play/:id/pick": apiPlayIdPickServer,
     "/:lang/api/play/:id/user": apiPlayIdUserServer,
-    "/:lang/api/question/:id": apiQuestionIdServer
+    "/:lang/api/question/:id": apiQuestionIdServer,
+    "/:lang/api/question/:id/after": apiQuestionIdAfterServer
   });
   app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
 
