@@ -74,7 +74,7 @@ export function Pick({
         class: "input",
         defaultValue: answer,
         id: `answer${index}`,
-        name: "answer[]",
+        name: "answer",
         placeholder: intl.formatMessage(
           { id: "Answer {value}" },
           { value: index + 1 }
@@ -87,7 +87,7 @@ export function Pick({
           class: "checkbox checkbox-neutral",
           defaultChecked: correct,
           id: `correct${index}`,
-          name: "correct[]",
+          name: "correct",
           type: "checkbox",
           value: index.toString()
         }),

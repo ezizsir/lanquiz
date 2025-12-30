@@ -21,6 +21,19 @@ export const apiQuestionIdServer = {
       { schema: string(), status: 404 }
     ]
   }).handler(async ({ input }) => {
+    const inputAnswer = (
+      typeof input.answer == "string"
+        ? [["0", input.answer]]
+        : Object.entries(input.answer)
+    ).map(([_, value]) => value);
+    const inputCorrect = (
+      typeof input.correct == "string"
+        ? [["0", input.correct]]
+        : typeof input.correct == "object"
+          ? Object.entries(input.correct)
+          : []
+    ).map(([_, value]) => value);
+
     const intl = await getIntl([input.lang]);
     const { Quiz } = await dbSelect();
     const found = Quiz.flatMap((quiz) =>
@@ -50,16 +63,10 @@ export const apiQuestionIdServer = {
         .map(() => ({ answer: "", correct: 0, id: undefined }))
         .slice(question.Choice.length)
     ].map((choice, priority) => ({ ...choice, priority }))) {
-      const answer = /** @type {string[]} */ ([])
-        .concat(input["answer[]"])
-        .at(priority);
-      const correct =
-        input["correct[]"] != undefined &&
-        /** @type {string[]} */ ([])
-          .concat(input["correct[]"])
-          .find((value) => Number(value) == priority)
-          ? 1
-          : 0;
+      const answer = inputAnswer.at(priority);
+      const correct = inputCorrect.find((value) => Number(value) == priority)
+        ? 1
+        : 0;
       if (answer) {
         if (id) {
           await db
@@ -75,7 +82,7 @@ export const apiQuestionIdServer = {
         await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
       }
     }
-    for (const { id } of Choice.slice(input["answer[]"].length)) {
+    for (const { id } of Choice.slice(inputAnswer.length)) {
       await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
     }
 

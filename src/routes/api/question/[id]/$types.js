@@ -1,8 +1,8 @@
-import { array, digits, object, optional, pipe, string, union } from "valibot";
+import { digits, object, optional, pipe, record, string, union } from "valibot";
 
 export const apiQuestionIdInput = object({
-  "answer[]": union([string(), array(string())]),
-  "correct[]": optional(union([string(), array(string())])),
+  answer: union([string(), record(string(), string())]),
+  correct: optional(union([string(), record(string(), string())])),
   id: string(),
   lang: string(),
   question: string(),
