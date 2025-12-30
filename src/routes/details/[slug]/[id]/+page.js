@@ -15,6 +15,7 @@ import {
   h2,
   header,
   i,
+  input,
   label,
   li,
   ol,
@@ -39,26 +40,44 @@ export function DetailsSlugIdPage() {
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 
-  const [edit, setEdit] = useState(
-    /** @type {string | undefined} */ (undefined)
-  );
-  const [previousEdit, setPreviousEdit] = useState(
-    /** @type {string | undefined} */ (undefined)
-  );
+  const [edit, setEdit] = useState(false);
+  const [previousEdit, setPreviousEdit] = useState(false);
   useEffect(() => {
     if (edit) {
       document.querySelector("input")?.focus();
     } else if (previousEdit) {
-      document.getElementById("edit-" + previousEdit)?.focus();
+      document.querySelector("button")?.focus();
     }
   }, [edit, previousEdit]);
   const { busy: editBusy, handleSubmit: submitEdit } = useEnhance({
     refresh: () => {
       setPreviousEdit(edit);
-      setEdit(undefined);
+      setEdit(false);
       refresh();
     }
   });
+
+  const [editQuestionId, setEditQuestionId] = useState(
+    /** @type {string | undefined} */ (undefined)
+  );
+  const [previousEditQuestionId, setPreviousEditQuestionId] = useState(
+    /** @type {string | undefined} */ (undefined)
+  );
+  useEffect(() => {
+    if (editQuestionId) {
+      document.querySelector("input")?.focus();
+    } else if (previousEditQuestionId) {
+      document.getElementById("edit-" + previousEditQuestionId)?.focus();
+    }
+  }, [editQuestionId, previousEditQuestionId]);
+  const { busy: editQuestionBusy, handleSubmit: submitQuestionEdit } =
+    useEnhance({
+      refresh: () => {
+        setPreviousEditQuestionId(editQuestionId);
+        setEditQuestionId(undefined);
+        refresh();
+      }
+    });
 
   const [move, setMove] = useState(
     /** @type {string | undefined} */ (undefined)
@@ -92,6 +111,19 @@ export function DetailsSlugIdPage() {
     }
   }, [move]);
 
+  useEffect(() => {
+    /** @param {Event} event */
+    function confirmLeave(event) {
+      if (document.querySelector("input")) {
+        event.preventDefault();
+      }
+    }
+    addEventListener("beforeunload", confirmLeave);
+    return () => {
+      removeEventListener("beforeunload", confirmLeave);
+    };
+  }, []);
+
   const Question =
     data?.quiz.Question.sort((a, b) => a.priority - b.priority) || [];
 
@@ -104,29 +136,118 @@ export function DetailsSlugIdPage() {
   return data
     ? div(
         { class: "px-4" },
-        header(
-          { class: "mt-4" },
-          p(
+        (() => {
+          const headerClass = "mt-4";
+          const headerInner = h(
+            Fragment,
             null,
-            a(
-              {
-                class: "link link-secondary",
-                href: `/`
-              },
-              intl.formatMessage({ id: "Quiz list" })
-            )
-          ),
-          h1({ class: "font-semibold py-4 text-4xl" }, data.quiz.title),
-          data.quiz.description
-            ? p({ class: "mb-4" }, data.quiz.description)
-            : undefined,
-          p(
-            null,
-            data.quiz.creatorUsername,
-            " ",
-            new Date(data.quiz.createdAt).toLocaleDateString()
-          )
-        ),
+            p(
+              { class: edit ? undefined : "mb-4" },
+              a(
+                {
+                  class: "link link-secondary",
+                  href: `/`
+                },
+                intl.formatMessage({ id: "Quiz list" })
+              )
+            ),
+
+            edit
+              ? fieldset(
+                  { class: "fieldset" },
+                  label(
+                    { class: "fieldset-legend", for: "title" },
+                    intl.formatMessage({ id: "Title" })
+                  ),
+                  input({
+                    class: "input",
+                    defaultValue: data.quiz.title,
+                    id: "title",
+                    name: "title"
+                  })
+                )
+              : h1({ class: "font-semibold mb-4 text-4xl" }, data.quiz.title),
+
+            edit
+              ? fieldset(
+                  { class: "fieldset" },
+                  label(
+                    { class: "fieldset-legend", for: "description" },
+                    intl.formatMessage({ id: "Description" })
+                  ),
+                  input({
+                    class: "input",
+                    defaultValue: data.quiz.description,
+                    id: "description",
+                    name: "description"
+                  })
+                )
+              : data.quiz.description
+                ? p({ class: "mb-4" }, data.quiz.description)
+                : undefined,
+
+            p(
+              { class: edit ? "mt-2" : undefined },
+              data.quiz.creatorUsername,
+              " ",
+              new Date(data.quiz.createdAt).toLocaleDateString()
+            ),
+
+            !edit &&
+              !editQuestionId &&
+              p(
+                { class: "my-4" },
+                button(
+                  {
+                    class: "btn btn-secondary",
+                    onclick: () => {
+                      setPreviousEdit(edit);
+                      setEdit(true);
+                    },
+                    type: "button"
+                  },
+                  intl.formatMessage({ id: "Edit" })
+                )
+              ),
+
+            edit &&
+              p(
+                { class: "my-4" },
+                button(
+                  {
+                    class: classNames("btn btn-primary", editBusy && "busy")
+                  },
+                  intl.formatMessage({ id: "Save" })
+                ),
+                button(
+                  {
+                    class: classNames(
+                      "btn btn-secondary ml-2",
+                      editBusy && "disabled"
+                    ),
+                    onclick: () => {
+                      setPreviousEdit(edit);
+                      setEdit(false);
+                    },
+                    type: "button"
+                  },
+                  intl.formatMessage({ id: "Cancel" })
+                )
+              )
+          );
+
+          return edit
+            ? form(
+                {
+                  action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}`,
+                  class: headerClass,
+                  method: "POST",
+                  onSubmit: submitEdit
+                },
+                headerInner
+              )
+            : header({ class: headerClass }, headerInner);
+        })(),
 
         ol(
           {
@@ -139,7 +260,7 @@ export function DetailsSlugIdPage() {
               Fragment,
               null,
               h(QuestionHeader, {
-                edit: edit == question.id,
+                edit: editQuestionId == question.id,
                 image: question.Image || data.quiz.cover,
                 index,
                 onImageClick: setBigImage,
@@ -154,7 +275,7 @@ export function DetailsSlugIdPage() {
                 },
                 [
                   ...question.Choice.sort((a, b) => a.priority - b.priority),
-                  ...(edit == question.id
+                  ...(editQuestionId == question.id
                     ? Array.from({ length: 4 })
                         .map((_, index) => ({
                           answer: "",
@@ -171,8 +292,10 @@ export function DetailsSlugIdPage() {
                       h(Pick, {
                         answer: choice.answer,
                         correct:
-                          edit == question.id ? choice.correct : undefined,
-                        edit: edit == question.id,
+                          editQuestionId == question.id
+                            ? choice.correct
+                            : undefined,
+                        edit: editQuestionId == question.id,
                         index,
                         onclick: () => {
                           alert(choice.correct ? "✅" : "❌");
@@ -183,6 +306,7 @@ export function DetailsSlugIdPage() {
                   )
               ),
               !edit &&
+                !editQuestionId &&
                 p(
                   { class: "mt-4" },
                   button(
@@ -190,8 +314,8 @@ export function DetailsSlugIdPage() {
                       class: "btn btn-secondary",
                       id: "edit-" + question.id,
                       onclick: () => {
-                        setPreviousEdit(edit);
-                        setEdit(question.id);
+                        setPreviousEditQuestionId(editQuestionId);
+                        setEditQuestionId(question.id);
                       }
                     },
                     intl.formatMessage({ id: "Edit" })
@@ -209,14 +333,14 @@ export function DetailsSlugIdPage() {
                       intl.formatMessage({ id: "Move" })
                     )
                 ),
-              edit == question.id &&
+              editQuestionId == question.id &&
                 p(
                   { class: "mt-4" },
                   button(
                     {
                       class: classNames(
                         "btn btn-primary",
-                        editBusy && "disabled"
+                        editQuestionBusy && "disabled"
                       )
                     },
                     intl.formatMessage({ id: "Save" })
@@ -225,11 +349,11 @@ export function DetailsSlugIdPage() {
                     {
                       class: classNames(
                         "btn btn-secondary ml-2",
-                        editBusy && "disabled"
+                        editQuestionBusy && "disabled"
                       ),
                       onclick: () => {
-                        setPreviousEdit(edit);
-                        setEdit(undefined);
+                        setPreviousEditQuestionId(editQuestionId);
+                        setEditQuestionId(undefined);
                       },
                       type: "button"
                     },
@@ -247,13 +371,13 @@ export function DetailsSlugIdPage() {
                 key: question.id,
                 style: themeStyle({ theme: data.quiz.theme })
               },
-              edit == question.id
+              editQuestionId == question.id
                 ? form(
                     {
                       action: `/api/question/${encodeURIComponent(question.id)}`,
                       class: cardBody,
                       method: "POST",
-                      onsubmit: submitEdit
+                      onsubmit: submitQuestionEdit
                     },
                     cardBodyInner
                   )
@@ -261,19 +385,22 @@ export function DetailsSlugIdPage() {
             );
           })
         ),
-        form(
-          {
-            action: `/api/details/${params.slug}/${params.id}/host`,
-            method: "POST"
-          },
-          p(
-            { class: "mt-4" },
-            button(
-              { class: "btn btn-primary" },
-              intl.formatMessage({ id: "Host quiz" })
+
+        !edit &&
+          !editQuestionId &&
+          form(
+            {
+              action: `/api/details/${params.slug}/${params.id}/host`,
+              method: "POST"
+            },
+            p(
+              { class: "mt-4" },
+              button(
+                { class: "btn btn-primary" },
+                intl.formatMessage({ id: "Host quiz" })
+              )
             )
-          )
-        ),
+          ),
 
         h(BigImageDialog, { bigImage, setBigImage }),
 

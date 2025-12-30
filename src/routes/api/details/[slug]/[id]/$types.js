@@ -12,3 +12,11 @@ export const apiDetailsSlugIdGetOutput = object({
   params: apiDetailsSlugIdGetInput,
   quiz: dbSelectQuiz
 });
+
+export const apiDetailsSlugIdPostInput = object({
+  description: string(),
+  id: string(),
+  lang: string(),
+  slug: string(),
+  title: string()
+});
