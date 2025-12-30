@@ -47,7 +47,7 @@ export const apiQuestionIdAfterServer = {
           404
         );
       }
-      Question.splice(Question.indexOf(after), 0, question);
+      Question.splice(Question.indexOf(after) + 1, 0, question);
     } else {
       Question.unshift(question);
     }
