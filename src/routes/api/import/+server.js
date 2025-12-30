@@ -126,22 +126,24 @@ export const apiImportServer = {
     const { now, Quiz } = await dbSelect();
     let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
     if (!quizId) {
-      let { author, search } = input;
-      author = author.trim();
-      search = search.trim();
-      if (!search || search.length < 10) {
+      let { creatorUsername, title } = input;
+      creatorUsername = creatorUsername.trim();
+      title = title.trim();
+      if (!title || title.length < 10) {
         return Endpoint.text(
           intl.formatMessage({ id: "Please search or enter URL" }),
           400
         );
       }
       const { entities } = await kahoot("/rest/kahoots", {
-        params: { query: search },
+        params: { query: title },
         schema: object({ entities: array(object({ card: Card })) })
       });
-      const entity = author
+      const entity = creatorUsername
         ? entities.find(({ card: { creator_username } }) =>
-            creator_username.toLowerCase().includes(author.toLowerCase())
+            creator_username
+              .toLowerCase()
+              .includes(creatorUsername.toLowerCase())
           )
         : entities.at(0);
       if (!entity) {
@@ -222,12 +224,13 @@ export const apiImportServer = {
         url: cover
       });
     }
+    const creatorUsername = `@${encodeURIComponent(creator_username)}@kahoot.it`;
     await db
       .insert(QuizTable)
       .values({
         coverId: cover,
         createdAt: now,
-        creatorUsername: creator_username,
+        creatorUsername,
         description,
         id: quizId,
         slug,
@@ -237,7 +240,7 @@ export const apiImportServer = {
         set: {
           coverId: cover,
           createdAt: now,
-          creatorUsername: creator_username,
+          creatorUsername,
           description,
           slug,
           title

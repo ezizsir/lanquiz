@@ -63,6 +63,8 @@ Note: Import remains my main usage route.
 - The host can edit quiz titles, descriptions, questions, times and answers.
 - A confirmation prompt appears on page leave attempt if an unsaved edit is in progress.
 - The host can move a question after another one.
+- Setting an answer to empty delete it.
+- The host can create or delete local quizes without a corresponding import.
 
 ### Contributions welcome
 

@@ -1,8 +1,8 @@
 import { object, string } from "valibot";
 
 export const apiImportPostInput = object({
-  author: string(),
+  creatorUsername: string(),
   lang: string(),
   quizId: string(),
-  search: string()
+  title: string()
 });

@@ -53,7 +53,9 @@ export const QuizTable = sqliteTable("Quiz", {
   createdAt: integer("createdAt").notNull(),
   creatorUsername: text("creatorUsername").notNull(),
   description: text("description").notNull(),
-  id: text("id").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   slug: text("slug").notNull(),
   themeId: text("themeId"),
   title: text("title").notNull()

@@ -22,6 +22,7 @@ import {
 } from "./lib/query.js";
 import { queryApiRouteWithSamePath } from "./lib/use-api-route-with-same-path.js";
 import { HomePage } from "./routes/+page.js";
+import { CreatePage } from "./routes/create/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
 import { ErrorPage } from "./routes/error/+page.js";
 import { HostPinPage } from "./routes/host/[pin]/+page.js";
@@ -56,6 +57,7 @@ export function App({ dehydratedState, intl }) {
                 Router,
                 null,
                 h(Route, { component: HomePage, path: "/" }),
+                h(Route, { component: CreatePage, path: "/create" }),
                 h(Route, {
                   component: DetailsSlugIdPage,
                   path: "/details/:slug/:id"

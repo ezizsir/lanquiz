@@ -27,6 +27,7 @@ import { useIntl } from "../../../../lib/intl.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
 import {
+  questionCardTitle,
   QuestionHeader,
   questionImageOrFavicon
 } from "../../../../lib/question.js";
@@ -60,6 +61,33 @@ export function DetailsSlugIdPage() {
     }
   });
 
+  const { busy: deleteBusy, handleSubmit: submitDelete } = useEnhance({
+    refresh: () => {
+      location.href = "/";
+    }
+  });
+
+  const { busy: createQuestionBusy, handleSubmit: submitCreateQuestion } =
+    useEnhance({
+      refresh: () => {
+        function editButtons() {
+          return [...document.querySelectorAll("button")].filter(({ id }) =>
+            /^edit-/.test(id)
+          );
+        }
+        const initialEditCount = editButtons().length;
+        let timeout = 1000;
+        const interval = setInterval(() => {
+          const buttons = editButtons();
+          if (buttons.length > initialEditCount || timeout-- <= 0) {
+            buttons.at(-1)?.click();
+            clearInterval(interval);
+          }
+        }, 10);
+        refresh();
+      }
+    });
+
   const [editQuestionId, setEditQuestionId] = useState(
     /** @type {string | undefined} */ (undefined)
   );
@@ -73,7 +101,7 @@ export function DetailsSlugIdPage() {
       document.getElementById("edit-" + previousEditQuestionId)?.focus();
     }
   }, [editQuestionId, previousEditQuestionId]);
-  const { busy: editQuestionBusy, handleSubmit: submitQuestionEdit } =
+  const { busy: editQuestionBusy, handleSubmit: submitEditQuestion } =
     useEnhance({
       refresh: () => {
         setPreviousEditQuestionId(editQuestionId);
@@ -113,6 +141,17 @@ export function DetailsSlugIdPage() {
       dialog.close();
     }
   }, [move]);
+
+  const [remainingId, setRemainingId] = useState(
+    /** @type {string | undefined} */ (undefined)
+  );
+  const { busy: deleteQuestionBusy, handleSubmit: submitDeleteQuestion } =
+    useEnhance({
+      refresh: () => {
+        refresh();
+        document.getElementById("edit-" + remainingId)?.focus();
+      }
+    });
 
   useEffect(() => {
     /** @param {Event} event */
@@ -199,7 +238,7 @@ export function DetailsSlugIdPage() {
             !edit &&
               !editQuestionId &&
               p(
-                { class: "my-4" },
+                { class: "flex gap-2 my-4" },
                 button(
                   {
                     class: "btn btn-secondary",
@@ -210,6 +249,32 @@ export function DetailsSlugIdPage() {
                     type: "button"
                   },
                   intl.formatMessage({ id: "Edit" })
+                ),
+                form(
+                  {
+                    action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}/delete`,
+                    class: "inline",
+                    method: "POST",
+                    onsubmit: (
+                      /** @type {{ preventDefault(): void, target: HTMLFormElement }} */ event
+                    ) => {
+                      event.preventDefault();
+                      if (
+                        confirm(intl.formatMessage({ id: "Really delete?" }))
+                      ) {
+                        submitDelete(event);
+                      }
+                    }
+                  },
+                  button(
+                    {
+                      class: classNames(
+                        "btn btn-warning",
+                        deleteBusy && "disabled"
+                      )
+                    },
+                    intl.formatMessage({ id: "Delete" })
+                  )
                 )
               ),
 
@@ -255,7 +320,7 @@ export function DetailsSlugIdPage() {
         ol(
           {
             class:
-              "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 questions mt-4"
+              "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 questions mt-6"
           },
           Question.map((question, index) => {
             const cardBody = "card-body items-center text-center";
@@ -314,10 +379,10 @@ export function DetailsSlugIdPage() {
               !edit &&
                 !editQuestionId &&
                 p(
-                  { class: "mt-4" },
+                  { class: "flex flex-wrap gap-2 mt-4" },
                   button(
                     {
-                      class: "btn btn-secondary",
+                      class: "btn btn-primary",
                       id: "edit-" + question.id,
                       onclick: () => {
                         setPreviousEditQuestionId(editQuestionId);
@@ -329,7 +394,7 @@ export function DetailsSlugIdPage() {
                   Question.length > 1 &&
                     button(
                       {
-                        class: "btn btn-secondary ml-2",
+                        class: "btn btn-secondary",
                         id: "move-" + question.id,
                         onclick: () => {
                           setPreviousMove(move);
@@ -337,7 +402,42 @@ export function DetailsSlugIdPage() {
                         }
                       },
                       intl.formatMessage({ id: "Move" })
+                    ),
+                  form(
+                    {
+                      action: `/api/question/${encodeURIComponent(question.id)}/delete`,
+                      method: "POST",
+                      onsubmit: (
+                        /** @type {{ preventDefault(): void, target: HTMLFormElement }} */ event
+                      ) => {
+                        event.preventDefault();
+                        if (
+                          (question.question == "?" &&
+                            !question.Choice.length) ||
+                          confirm(intl.formatMessage({ id: "Really delete?" }))
+                        ) {
+                          let questionId;
+                          for (const previous of Question) {
+                            if (previous.id == question.id) {
+                              break;
+                            }
+                            questionId = previous.id;
+                          }
+                          setRemainingId(questionId);
+                          submitDeleteQuestion(event);
+                        }
+                      }
+                    },
+                    button(
+                      {
+                        class: classNames(
+                          "btn btn-warning",
+                          deleteQuestionBusy && "disabled"
+                        )
+                      },
+                      intl.formatMessage({ id: "Delete" })
                     )
+                  )
                 ),
               editQuestionId == question.id &&
                 p(
@@ -383,17 +483,43 @@ export function DetailsSlugIdPage() {
                       action: `/api/question/${encodeURIComponent(question.id)}`,
                       class: cardBody,
                       method: "POST",
-                      onsubmit: submitQuestionEdit
+                      onsubmit: submitEditQuestion
                     },
                     cardBodyInner
                   )
                 : div({ class: cardBody }, cardBodyInner)
             );
-          })
+          }),
+          li(
+            { class: "card bg-primary shadow-sm" },
+            form(
+              {
+                action: "/api/question",
+                class: "card-body justify-center text-center",
+                method: "POST",
+                onsubmit: submitCreateQuestion
+              },
+              input({ name: "quizId", type: "hidden", value: data.quiz.id }),
+              h2(
+                null,
+                button(
+                  {
+                    class: classNames(
+                      questionCardTitle({ thumbnail: true }),
+                      createQuestionBusy && "disabled",
+                      "border-none btn btn-primary shadow-none w-full"
+                    )
+                  },
+                  intl.formatMessage({ id: "Create question" })
+                )
+              )
+            )
+          )
         ),
 
         !edit &&
           !editQuestionId &&
+          Question.length > 0 &&
           form(
             {
               action: `/api/details/${params.slug}/${params.id}/host`,

@@ -21,19 +21,13 @@ export function ImportPage() {
     p(
       { class: "mb-4 mt-4" },
       a(
-        {
-          class: "link link-secondary",
-          href: `/`
-        },
+        { class: "link link-secondary", href: `/` },
         intl.formatMessage({ id: "Quiz list" })
       )
     ),
     h1({ class: "text-4xl" }, intl.formatMessage({ id: "Import" })),
     form(
-      {
-        action: `/api/import`,
-        method: "POST"
-      },
+      { action: "/api/import", method: "POST" },
       fieldset(
         { class: "fieldset" },
         label(
@@ -46,26 +40,26 @@ export function ImportPage() {
       fieldset(
         { class: "fieldset" },
         label(
-          { class: "fieldset-legend", for: "search" },
+          { class: "fieldset-legend", for: "title" },
           intl.formatMessage({ id: "Search" })
         ),
         input({
           class: "input",
-          id: "search",
-          name: "search",
+          id: "title",
+          name: "title",
           placeholder: "unitybeginner lesson14"
         })
       ),
       p(
         { class: "fieldset" },
         label(
-          { class: "fieldset-legend", for: "author" },
+          { class: "fieldset-legend", for: "creatorUsername" },
           intl.formatMessage({ id: "Author" })
         ),
         input({
           class: "input",
-          id: "author",
-          name: "author",
+          id: "creatorUsername",
+          name: "creatorUsername",
           placeholder: "nykula"
         })
       ),

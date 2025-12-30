@@ -12,9 +12,20 @@ import {
   img,
   input,
   label,
-  p
+  p,
+  span
 } from "./html.js";
 import { useIntl } from "./intl.js";
+
+/** @param {{ thumbnail?: boolean }} props */
+export function questionCardTitle({ thumbnail }) {
+  return classNames(
+    "card-title justify-center rounded",
+    thumbnail
+      ? "h-32 md:h-24 2xl:h-48 px-4"
+      : "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl p-4 w-full"
+  );
+}
 
 /** @param {{ askedAt?: number, edit?: boolean, image: (typeof import("./server/db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
@@ -89,13 +100,15 @@ export function QuestionHeader({
             name: "question"
           })
         )
-      : (thumbnail ? h2 : h1)({
-          class: classNames(
-            "block card-title bg-base-100 justify-center p-4 rounded shadow-sm",
-            !thumbnail && "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl w-full"
-          ),
-          dangerouslySetInnerHTML: { __html: question }
-        }),
+      : (thumbnail ? h2 : h1)(
+          {
+            class: classNames(
+              questionCardTitle({ thumbnail }),
+              "bg-base-100 shadow-sm"
+            )
+          },
+          span({ dangerouslySetInnerHTML: { __html: question } })
+        ),
 
     edit
       ? fieldset(

@@ -110,7 +110,8 @@ export class Endpoint {
                                       ([name]) => !parameters.includes(name)
                                     )
                                   )
-                                )
+                                ),
+                                { ignoreActions: ["trim"] }
                               )
                             }
                           }

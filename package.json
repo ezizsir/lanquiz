@@ -36,6 +36,7 @@
     "preact-iso": "^2.11.0",
     "preact-render-to-string": "^6.6.4",
     "sanitize-html": "^2.17.0",
+    "slug": "^11.0.1",
     "swagger-ui-express": "^5.0.1",
     "up-fetch": "^2.5.0",
     "valibot": "^1.2.0"
@@ -53,6 +54,7 @@
     "@types/lodash": "^4.17.21",
     "@types/node": "^24",
     "@types/sanitize-html": "^2.16.0",
+    "@types/slug": "^5.0.9",
     "@types/swagger-ui-express": "^4.1.8",
     "cross-env": "^10.1.0",
     "daisyui": "^5.5.14",

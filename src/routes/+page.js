@@ -27,15 +27,14 @@ export function HomePage() {
   const intl = useIntl();
   useTitle("Lanquiz");
 
+  const cardTitle =
+    "card-title justify-center h-32 md:h-24 2xl:h-48 p-4 rounded";
+
   return data
     ? div(
         null,
         form(
-          {
-            action: `/api/play`,
-            class: "p-4",
-            method: "POST"
-          },
+          { action: "/api/play", class: "p-4", method: "POST" },
           input({
             class: "input",
             id: "playId",
@@ -68,10 +67,10 @@ export function HomePage() {
 
         div(
           { class: "p-4" },
-          p(null, intl.formatMessage({ id: "or" })),
+          p({ class: "mb-2" }, intl.formatMessage({ id: "or" })),
           data.play
             ? p(
-                { class: "my-2" },
+                { class: "mb-2" },
                 intl.formatMessage({ id: "Continue play" }),
                 ": ",
                 a(
@@ -86,10 +85,7 @@ export function HomePage() {
           p(
             null,
             a(
-              {
-                class: "link link-secondary",
-                href: `/import`
-              },
+              { class: "link link-secondary", href: "/import" },
               intl.formatMessage({ id: "Import quiz" })
             )
           )
@@ -99,6 +95,19 @@ export function HomePage() {
             class:
               "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6 gap-4 pt-4 px-4"
           },
+          li(
+            { class: "card bg-primary shadow-sm" },
+            div(
+              { class: "card-body justify-center text-center" },
+              h2(
+                { class: cardTitle },
+                a(
+                  { class: "link text-primary-content", href: "/create" },
+                  intl.formatMessage({ id: "Create quiz" })
+                )
+              )
+            )
+          ),
           data.Quiz.sort((a, b) => b.createdAt - a.createdAt).map((quiz) =>
             li(
               {
@@ -133,10 +142,7 @@ export function HomePage() {
               div(
                 { class: "card-body text-center" },
                 h2(
-                  {
-                    class:
-                      "card-title bg-base-100 justify-center p-4 rounded shadow-sm"
-                  },
+                  { class: classNames(cardTitle, "bg-base-100 shadow-sm") },
                   a(
                     {
                       class: "link link-secondary",
@@ -145,7 +151,7 @@ export function HomePage() {
                     quiz.title
                   )
                 ),
-                p(null, quiz.creatorUsername)
+                p({ class: "mt-2" }, quiz.creatorUsername)
               )
             )
           )
