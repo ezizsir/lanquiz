@@ -226,6 +226,18 @@ export function DetailsSlugIdPage() {
               !editQuestionId &&
               p(
                 { class: "flex gap-2 my-4" },
+                Question.length > 0 &&
+                  form(
+                    {
+                      action: `/api/details/${params.slug}/${params.id}/host`,
+                      class: "inline",
+                      method: "POST"
+                    },
+                    button(
+                      { class: "btn btn-primary" },
+                      intl.formatMessage({ id: "Host quiz" })
+                    )
+                  ),
                 button(
                   {
                     class: "btn btn-secondary",
@@ -503,23 +515,6 @@ export function DetailsSlugIdPage() {
             )
           )
         ),
-
-        !edit &&
-          !editQuestionId &&
-          Question.length > 0 &&
-          form(
-            {
-              action: `/api/details/${params.slug}/${params.id}/host`,
-              method: "POST"
-            },
-            p(
-              { class: "mt-4" },
-              button(
-                { class: "btn btn-primary" },
-                intl.formatMessage({ id: "Host quiz" })
-              )
-            )
-          ),
 
         h(BigImageDialog, { bigImage, setBigImage }),
 
