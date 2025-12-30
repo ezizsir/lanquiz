@@ -153,19 +153,6 @@ export function DetailsSlugIdPage() {
       }
     });
 
-  useEffect(() => {
-    /** @param {Event} event */
-    function confirmLeave(event) {
-      if (document.querySelector("input")) {
-        event.preventDefault();
-      }
-    }
-    addEventListener("beforeunload", confirmLeave);
-    return () => {
-      removeEventListener("beforeunload", confirmLeave);
-    };
-  }, []);
-
   const Question =
     data?.quiz.Question.sort((a, b) => a.priority - b.priority) || [];
 
