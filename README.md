@@ -6,46 +6,74 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 
 ## Features
 
+### Multiple-choice quizzes
+
 - Import quizzes from [Kahoot](https://kahoot.com/) by URL, or by title plus author nickname.
 - A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
+- A question can have simple HTML formatting, sanitized on server during import.
+- True/false questions are supported.
+
+### Join by PIN
+
 - The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
 - If player closes tab, they can continue to play by entering the same PIN without losing progress.
 - Every user starts with a random emoji and a new editable nickname for each play.
 - Players can edit nicknames until the first question is asked.
 - The host waits until all users have joined, and asks the first question.
-- A questions can have simple HTML formatting, sanitized on server during import.
+
+### Time limit
+
 - Questions must be answered in time, usually below 1 minute.
 - The host and players see how much time is left.
+
+### Score with multipliers
+
 - After answering each question, players see the top-3 score and their current score.
 - Players don't see what place they're on unless they're in top-3.
 - The host's screen shows the top-3 score after each question.
 - The faster the player picks the correct answer, the more points they get.
 - Also more points for multiple correct answers in a row.
+- When all questions have been answered, users can enter their real names if they want.
+
+### Live refresh
+
 - New questions appear live, without manually refreshing the page.
 - When a new question appears, mobile screen scrolls to top.
 - Remaining questions are shuffled on each turn.
+
+### Learning from mistakes
+
 - Each player sees the correct answer after picking any or after a question is finished.
 - After each finished question, the host can explain the answer and ask the next question.
-- Collected points are shown between questions and after the finish.
-- When all questions have been answered, users can enter their real names if they want.
+
+### Themes and images
+
 - A quiz can have a background and a cover. A question can have an image with alt text.
 - Giphy sticker in question is imported as an image.
 - Clicking a small image opens a dialog with big image.
 - _TODO:_ Question image can be cropped.
 - Slides with one image and no answers are supported, they end after 10 seconds.
-- True/false questions are supported.
+
+### Editor
+
+Note: Import remains my main usage route.
+
 - The host can edit quiz titles, descriptions, questions, times and answers.
 - A confirmation prompt appears on page leave attempt if an unsaved edit is in progress.
 - The host can move a question after another one.
 
+### Contributions welcome
+
 Note: correct answers appear in JSON inside the source code. Changing this is not a goal because my quiz sources are public anyway. The point of playing the quizzes is to learn and have fun through timed competition, not to be evaluated.
 
-Testing has been manual so far, using a laptop and a tethered phone.
+Testing has been manual so far, using a laptop and a tethered phone. Each feature in the lists above should ideally be covered with an automated test using a one-off API server, Vitest and JSDOM.
 
 I don't think I'll have the spoons to implement mini-game modes, but I'm slightly curious about them because students really enjoy them when playing in Kahoot.
 
 Originally I wanted to implement Lanquiz using cargo-leptos or Dioxus, but setting them up on Windows is much more complicated than I need. I might revisit this in a few months. Or not.
+
+If you'd like to contribute, let's discuss in an issue what we're going to implement, whom it will help and how to maintain it. If you open an issue to ask for a feature, I encourage you to try implementing it yourself; I can answer your questions about app structure.
 
 ## Install
 
@@ -106,7 +134,7 @@ Lint the code and make sure it builds:
 npm run format && npm run build
 ```
 
-Publish the latest container for amd64 and arm64:
+(Reminder for myself) Publish the latest container for amd64 and arm64:
 
 ```sh
 apt install -y qemu-user-static
