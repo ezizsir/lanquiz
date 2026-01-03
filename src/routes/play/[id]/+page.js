@@ -239,7 +239,7 @@ export function PlayIdPage() {
                         question.expired || !question.unanswered
                           ? null
                           : questionImageOrFavicon({
-                              image: question.Image || data.quiz.cover,
+                              image: question.Image,
                               intl
                             }),
                       onImageClick: setBigImage,

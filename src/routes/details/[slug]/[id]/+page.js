@@ -328,10 +328,7 @@ export function DetailsSlugIdPage() {
               null,
               h(QuestionHeader, {
                 edit: editQuestionId == question.id,
-                image: questionImageOrFavicon({
-                  image: question.Image || data.quiz.cover,
-                  intl
-                }),
+                image: questionImageOrFavicon({ image: question.Image, intl }),
                 index,
                 onImageClick: setBigImage,
                 question: question.question,
