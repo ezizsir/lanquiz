@@ -1,4 +1,3 @@
-import shuffle from "lodash/shuffle.js";
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
@@ -36,7 +35,7 @@ export const apiHostPinAskServer = {
     const unasked = quiz.Question.filter(
       ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
     );
-    const question = shuffle(unasked).pop();
+    const question = unasked.pop();
     if (!question) {
       return Endpoint.text(
         intl.formatMessage({ id: "No more questions in quiz" }),

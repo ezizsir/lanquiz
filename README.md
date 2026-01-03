@@ -40,7 +40,6 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 
 - New questions appear live, without manually refreshing the page.
 - When a new question appears, mobile screen scrolls to top.
-- Remaining questions are shuffled on each turn.
 
 ### Learning from mistakes
 
