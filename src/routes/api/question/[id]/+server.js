@@ -25,14 +25,14 @@ export const apiQuestionIdServer = {
       typeof input.answer == "string"
         ? [["0", input.answer]]
         : Object.entries(input.answer)
-    ).map(([_, value]) => value);
+    ).map(([, value]) => value);
     const inputCorrect = (
       typeof input.correct == "string"
         ? [["0", input.correct]]
         : typeof input.correct == "object"
           ? Object.entries(input.correct)
           : []
-    ).map(([_, value]) => value);
+    ).map(([, value]) => value);
 
     const intl = await getIntl([input.lang]);
     const { Quiz } = await dbSelect();
