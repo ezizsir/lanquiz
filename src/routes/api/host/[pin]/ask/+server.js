@@ -35,7 +35,7 @@ export const apiHostPinAskServer = {
     const unasked = quiz.Question.filter(
       ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
     );
-    const question = unasked.pop();
+    const question = unasked.shift();
     if (!question) {
       return Endpoint.text(
         intl.formatMessage({ id: "No more questions in quiz" }),
