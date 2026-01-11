@@ -545,8 +545,8 @@ Server endpoint: `src/routes/api/choice/+server.js`:
 ```js
 // FIXME Add imports.
 
-export const apiChoicePostServer = {
-  get: Endpoint.build({
+export const apiChoiceServer = {
+  post: Endpoint.build({
     input: { schema: apiChoicePostInput },
     outputs: [
       { schema: string(), status: 302 },
@@ -615,7 +615,7 @@ Server endpoint: `src/routes/api/question/[id]/vote/+server.js`:
 // FIXME Add imports.
 
 export const apiQuestionIdVoteServer = {
-  get: Endpoint.build({
+  post: Endpoint.build({
     input: { schema: apiQuestionIdVotePostInput },
     outputs: [
       { schema: string(), status: 302 },
