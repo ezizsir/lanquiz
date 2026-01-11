@@ -121,8 +121,10 @@ export default defineConfig({
 Load migrations into your database:
 
 ```sh
-drizzle-kit push
+npx drizzle-kit push
 ```
+
+You can add this command as `db:push` script in your `package.json`.
 
 Export the database at `src/lib/server/db/index.js`:
 
