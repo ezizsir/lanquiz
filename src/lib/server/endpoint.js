@@ -10,9 +10,9 @@ import {
   ValiError
 } from "valibot";
 
-export class Endpoint {
+export const Endpoint = {
   /** @type {import("./endpoint-generic.js").EndpointBuild} */
-  static build({ input, outputs }) {
+  build({ input, outputs }) {
     return {
       handler(handler) {
         return {
@@ -73,10 +73,10 @@ export class Endpoint {
         };
       }
     };
-  }
+  },
 
   /** @param {{ routing: import("./endpoint-generic.js").EndpointRouting, serverUrl: string, title: string, version: string }} props */
-  static documentation({ routing, serverUrl, title, version }) {
+  documentation({ routing, serverUrl, title, version }) {
     return {
       info: { title, version },
       openapi: "3.1.0",
@@ -142,19 +142,19 @@ export class Endpoint {
       ),
       servers: [{ url: serverUrl }]
     };
-  }
+  },
 
   /** @type {import("./endpoint-generic.js").EndpointJson} */
-  static json(output) {
+  json(output) {
     return {
       contentType: /** @type {any} */ ("application/json"),
       output,
       status: 200
     };
-  }
+  },
 
   /** @type {import("./endpoint-generic.js").EndpointRedirect} */
-  static redirect(location, status, init) {
+  redirect(location, status, init) {
     return {
       contentType: /** @type {any} */ ("text/plain"),
       cookies: init?.cookies,
@@ -162,27 +162,27 @@ export class Endpoint {
       output: location,
       status
     };
-  }
+  },
 
   /**
    * @param {import("express").Express} app
    * @param {import("./endpoint-generic.js").EndpointRouting } routing
    */
-  static routing(app, routing) {
+  routing(app, routing) {
     for (const [path, methods] of Object.entries(routing)) {
       for (const [method, { handler }] of Object.entries(methods)) {
         app[parse(picklist(["get", "post"]), method)](path, handler);
       }
     }
     return { routing };
-  }
+  },
 
   /** @type {import("./endpoint-generic.js").EndpointText} */
-  static text(output, status) {
+  text(output, status) {
     return {
       contentType: /** @type {any} */ ("text/plain"),
       output,
       status
     };
   }
-}
+};

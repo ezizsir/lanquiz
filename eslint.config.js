@@ -12,7 +12,8 @@ const gitignorePath = fileURLToPath(new URL("./.gitignore", import.meta.url));
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
   js.configs.recommended,
-  ...ts.configs.recommended,
+  ...ts.configs.strict,
+  ...ts.configs.stylistic,
   perfectionist.configs["recommended-natural"],
   prettier,
   {

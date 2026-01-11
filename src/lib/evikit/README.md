@@ -751,7 +751,8 @@ My `eslint.config.js`:
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL("./.gitignore", import.meta.url))),
   js.configs.recommended,
-  ...ts.configs.recommended,
+  ...ts.configs.strict,
+  ...ts.configs.stylistic,
   perfectionist.configs["recommended-natural"],
   prettier,
   {

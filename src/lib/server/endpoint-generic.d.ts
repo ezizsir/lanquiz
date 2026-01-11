@@ -12,65 +12,59 @@ import {
   StringSchema
 } from "valibot";
 
-export interface EndpointBuild {
-  <
-    Accept extends KnownContentType,
-    Input extends ObjectEntries,
-    Status extends number,
-    ContentType extends KnownContentType,
-    Output extends ObjectEntries,
-    Outputs extends Array<{
-      contentType?: ContentType;
-      headers?: EndpointHeaders<ContentType>;
-      schema: ObjectSchema<Output, undefined> | StringSchema<undefined>;
-      status: Status;
-    }>
-  >({
-    input,
-    outputs
-  }: {
-    input: {
-      accept?: Accept;
-      schema: ObjectSchema<Input, undefined>;
-    };
-    outputs: Outputs;
-  }): {
-    handler(
-      handler: (req: {
-        input: InferOutput<ObjectSchema<Input, undefined>>;
-      }) => Promise<
-        EndpointOutput<
-          InferOutput<Outputs[number]["schema"]>,
-          Outputs[number]["status"],
-          Outputs[number]["contentType"]
-        >
-      >
-    ): {
-      handler: (request: Request, response: Response) => Promise<void>;
-      input: typeof input;
-      outputs: Outputs;
-    };
+export type EndpointBuild = <
+  Accept extends KnownContentType,
+  Input extends ObjectEntries,
+  Status extends number,
+  ContentType extends KnownContentType,
+  Output extends ObjectEntries,
+  Outputs extends {
+    contentType?: ContentType;
+    headers?: EndpointHeaders<ContentType>;
+    schema: ObjectSchema<Output, undefined> | StringSchema<undefined>;
+    status: Status;
+  }[]
+>({
+  input,
+  outputs
+}: {
+  input: {
+    accept?: Accept;
+    schema: ObjectSchema<Input, undefined>;
   };
-}
+  outputs: Outputs;
+}) => {
+  handler(
+    handler: (req: {
+      input: InferOutput<ObjectSchema<Input, undefined>>;
+    }) => Promise<
+      EndpointOutput<
+        InferOutput<Outputs[number]["schema"]>,
+        Outputs[number]["status"],
+        Outputs[number]["contentType"]
+      >
+    >
+  ): {
+    handler: (request: Request, response: Response) => Promise<void>;
+    input: typeof input;
+    outputs: Outputs;
+  };
+};
 
-export interface EndpointJson {
-  <Output>(output: Output): EndpointOutput<Output, 200, "application/json">;
-}
+export type EndpointJson = <Output>(
+  output: Output
+) => EndpointOutput<Output, 200, "application/json">;
 
-export interface EndpointRedirect {
-  <Status extends number>(
-    location: string,
-    status: Status,
-    init?: { cookies: EndpointCookies }
-  ): EndpointOutput<string, Status, "text/plain">;
-}
+export type EndpointRedirect = <Status extends number>(
+  location: string,
+  status: Status,
+  init?: { cookies: EndpointCookies }
+) => EndpointOutput<string, Status, "text/plain">;
 
-export interface EndpointText {
-  <Status extends number>(
-    text: string,
-    status: Status
-  ): EndpointOutput<string, Status, "text/plain">;
-}
+export type EndpointText = <Status extends number>(
+  text: string,
+  status: Status
+) => EndpointOutput<string, Status, "text/plain">;
 
 type Assign<T, U> = Omit<T, keyof U> & U;
 
@@ -78,7 +72,7 @@ type EndpointCookies = Record<string, { value: string }>;
 
 type EndpointHeaders<ContentType extends KnownContentType> = Assign<
   Record<string, string>,
-  { [K in "Content-Type" | "content-type"]?: ContentType }
+  Partial<Record<"Content-Type" | "content-type", ContentType>>
 >;
 
 interface EndpointOutput<
