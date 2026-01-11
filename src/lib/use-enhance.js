@@ -5,17 +5,18 @@ import { parse } from "valibot";
 export function useEnhance({ output, refresh }) {
   const [busy, setBusy] = useState(false);
 
-  /** @param {{ preventDefault: () => void, target: HTMLFormElement }} event */
+  /** @param {{ preventDefault: () => void, target: EventTarget | null }} event */
   async function handleSubmit(event) {
     event.preventDefault();
     if (busy) {
       return;
     }
     setBusy(true);
+    const form = /** @type {HTMLFormElement} */ (event.target);
     let result;
     try {
       const body = new URLSearchParams();
-      for (const input of [...event.target.querySelectorAll("input")]) {
+      for (const input of [...form.querySelectorAll("input")]) {
         if (
           !input.disabled &&
           ((input.type != "checkbox" && input.type != "radio") || input.checked)
@@ -23,22 +24,22 @@ export function useEnhance({ output, refresh }) {
           body.append(input.name, input.value);
         }
       }
-      for (const select of [...event.target.querySelectorAll("select")]) {
+      for (const select of [...form.querySelectorAll("select")]) {
         if (!select.disabled) {
           body.append(select.name, select.value);
         }
       }
-      for (const textarea of [...event.target.querySelectorAll("textarea")]) {
+      for (const textarea of [...form.querySelectorAll("textarea")]) {
         if (!textarea.disabled) {
           body.append(textarea.name, textarea.value);
         }
       }
-      const response = await fetch(event.target.action, {
+      const response = await fetch(form.action, {
         body: body.toString(),
         headers: {
           "Content-Type": "application/x-www-form-urlencoded; charset=utf-8"
         },
-        method: event.target.method,
+        method: form.method,
         redirect: "manual" // Do not follow, just run callback.
       });
       if (response.status >= 400) {

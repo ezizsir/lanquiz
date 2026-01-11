@@ -56,7 +56,7 @@ export function QuestionHeader({
             {
               href: image.src,
               /** @param {Event} event */
-              onclick: (event) => {
+              onClick: (event) => {
                 event.preventDefault();
                 if (onImageClick) {
                   onImageClick({

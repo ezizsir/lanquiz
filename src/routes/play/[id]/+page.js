@@ -128,7 +128,7 @@ export function PlayIdPage() {
                 action: `/api/play/${encodeURIComponent(params.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
-                onsubmit: user.handleSubmit
+                onSubmit: user.handleSubmit
               },
               div(
                 { class: "card-body" },
@@ -146,7 +146,7 @@ export function PlayIdPage() {
                       class: "input",
                       id: "nick",
                       name: "nick",
-                      value: data.user.nick
+                      value: data.user.nick || ""
                     })
                   ),
                   p(
@@ -157,7 +157,7 @@ export function PlayIdPage() {
                           "btn btn-primary mt-3",
                           user.busy && "btn-disabled"
                         ),
-                        onclick: () => {
+                        onClick: () => {
                           if (user.busy) return false;
                         }
                       },
@@ -175,7 +175,7 @@ export function PlayIdPage() {
                 action: `/api/play/${encodeURIComponent(params.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
-                onsubmit: user.handleSubmit
+                onSubmit: user.handleSubmit
               },
               div(
                 { class: "card-body" },
@@ -194,7 +194,7 @@ export function PlayIdPage() {
                       class: "input",
                       id: "name",
                       name: "name",
-                      value: data.user.name
+                      value: data.user.name || ""
                     }),
                     ` (${intl.formatMessage({ id: "If result is good" })})`
                   ),
@@ -206,7 +206,7 @@ export function PlayIdPage() {
                           "btn btn-primary mt-3",
                           user.busy && "btn-disabled"
                         ),
-                        onsubmit: () => {
+                        onSubmit: () => {
                           if (user.busy) return false;
                         }
                       },
@@ -259,7 +259,7 @@ export function PlayIdPage() {
                             {
                               action: `/api/play/${params.id}/pick`,
                               method: "POST",
-                              onsubmit: pick.handleSubmit
+                              onSubmit: pick.handleSubmit
                             },
                             input({
                               name: "choiceId",

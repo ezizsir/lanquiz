@@ -9,18 +9,19 @@ import {
   label,
   path,
   span,
-  svg
+  svg,
+  title
 } from "./html.js";
 import { useIntl } from "./intl.js";
 
-/** @param {{ answer: string, busy?: boolean, correct?: number, edit?: boolean, index: number, onclick?: () => void, thumbnail?: boolean }} props */
+/** @param {{ answer: string, busy?: boolean, correct?: number, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
 export function Pick({
   answer,
   busy,
   correct,
   edit,
   index,
-  onclick,
+  onClick,
   thumbnail
 }) {
   const intl = useIntl();
@@ -85,7 +86,7 @@ export function Pick({
         { class: "label", for: `correct${index}` },
         input({
           class: "checkbox checkbox-neutral",
-          defaultChecked: correct,
+          defaultChecked: !!correct,
           id: `correct${index}`,
           name: "correct",
           type: "checkbox",
@@ -109,9 +110,9 @@ export function Pick({
         "2xl:rounded-xl",
         "w-full"
       ),
-      onclick: () => {
+      onClick: () => {
         if (busy) return false;
-        if (onclick) onclick();
+        if (onClick) onClick();
       }
     },
     shape,
@@ -161,7 +162,6 @@ function Shape({ alt, children, thumbnail, viewBox }) {
     { class: thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl" },
     svg(
       {
-        alt: "diamond",
         class: "h-[1em] w-[1em]",
         fill: "currentColor",
         height: 16,
@@ -170,6 +170,7 @@ function Shape({ alt, children, thumbnail, viewBox }) {
         width: 16,
         xmlns: "http://www.w3.org/2000/svg"
       },
+      title(null, alt),
       children
     )
   );

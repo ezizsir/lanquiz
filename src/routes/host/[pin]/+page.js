@@ -71,7 +71,7 @@ export function HostPinPage() {
         {
           action: `/api/host/${encodeURIComponent(params.pin)}/ask`,
           method: "POST",
-          onsubmit: askPost.handleSubmit
+          onSubmit: askPost.handleSubmit
         },
         button(
           {
@@ -79,7 +79,7 @@ export function HostPinPage() {
               "btn btn-primary",
               askPost.busy && "btn-disabled"
             ),
-            onsubmit: () => {
+            onSubmit: () => {
               if (askPost.busy) return false;
             }
           },
@@ -202,7 +202,7 @@ export function HostPinPage() {
                                 ? choice.correct
                                 : undefined,
                             index,
-                            onclick: () => {
+                            onClick: () => {
                               alert(choice.correct ? "✅" : "❌");
                             }
                           })

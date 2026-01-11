@@ -241,7 +241,7 @@ export function DetailsSlugIdPage() {
                 button(
                   {
                     class: "btn btn-secondary",
-                    onclick: () => {
+                    onClick: () => {
                       setPreviousEdit(edit);
                       setEdit(true);
                     },
@@ -254,9 +254,7 @@ export function DetailsSlugIdPage() {
                     action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}/delete`,
                     class: "inline",
                     method: "POST",
-                    onsubmit: (
-                      /** @type {{ preventDefault(): void, target: HTMLFormElement }} */ event
-                    ) => {
+                    onSubmit: (event) => {
                       event.preventDefault();
                       if (
                         confirm(intl.formatMessage({ id: "Really delete?" }))
@@ -292,7 +290,7 @@ export function DetailsSlugIdPage() {
                       "btn btn-secondary ml-2",
                       editBusy && "disabled"
                     ),
-                    onclick: () => {
+                    onClick: () => {
                       setPreviousEdit(edit);
                       setEdit(false);
                     },
@@ -364,7 +362,7 @@ export function DetailsSlugIdPage() {
                             : undefined,
                         edit: editQuestionId == question.id,
                         index,
-                        onclick: () => {
+                        onClick: () => {
                           alert(choice.correct ? "✅" : "❌");
                         },
                         thumbnail: true
@@ -380,7 +378,7 @@ export function DetailsSlugIdPage() {
                     {
                       class: "btn btn-primary",
                       id: "edit-" + question.id,
-                      onclick: () => {
+                      onClick: () => {
                         setPreviousEditQuestionId(editQuestionId);
                         setEditQuestionId(question.id);
                       }
@@ -392,7 +390,7 @@ export function DetailsSlugIdPage() {
                       {
                         class: "btn btn-secondary",
                         id: "move-" + question.id,
-                        onclick: () => {
+                        onClick: () => {
                           setPreviousMove(move);
                           setMove(question.id);
                         }
@@ -403,9 +401,7 @@ export function DetailsSlugIdPage() {
                     {
                       action: `/api/question/${encodeURIComponent(question.id)}/delete`,
                       method: "POST",
-                      onsubmit: (
-                        /** @type {{ preventDefault(): void, target: HTMLFormElement }} */ event
-                      ) => {
+                      onSubmit: (event) => {
                         event.preventDefault();
                         if (
                           (question.question == "?" &&
@@ -453,7 +449,7 @@ export function DetailsSlugIdPage() {
                         "btn btn-secondary ml-2",
                         editQuestionBusy && "disabled"
                       ),
-                      onclick: () => {
+                      onClick: () => {
                         setPreviousEditQuestionId(editQuestionId);
                         setEditQuestionId(undefined);
                       },
@@ -479,7 +475,7 @@ export function DetailsSlugIdPage() {
                       action: `/api/question/${encodeURIComponent(question.id)}`,
                       class: cardBody,
                       method: "POST",
-                      onsubmit: submitEditQuestion
+                      onSubmit: submitEditQuestion
                     },
                     cardBodyInner
                   )
@@ -493,7 +489,7 @@ export function DetailsSlugIdPage() {
                 action: "/api/question",
                 class: "card-body justify-center text-center",
                 method: "POST",
-                onsubmit: submitCreateQuestion
+                onSubmit: submitCreateQuestion
               },
               input({ name: "quizId", type: "hidden", value: data.quiz.id }),
               h2(
@@ -519,7 +515,7 @@ export function DetailsSlugIdPage() {
           {
             class: "modal transition-none",
             id: "move",
-            onclose: () => {
+            onClose: () => {
               if (!moveBusy) {
                 setPreviousMove(move);
                 setMove(undefined);
@@ -543,7 +539,7 @@ export function DetailsSlugIdPage() {
                   {
                     action: `/api/question/${encodeURIComponent(moveQuestion.id)}/after`,
                     method: "POST",
-                    onsubmit: submitMove
+                    onSubmit: submitMove
                   },
                   h2(
                     { class: "pr-16 text-lg" },

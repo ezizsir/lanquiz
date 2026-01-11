@@ -28,4 +28,5 @@ export const path = HTMLElement("path");
 export const select = HTMLElement("select");
 export const span = HTMLElement("span");
 export const svg = HTMLElement("svg");
+export const title = HTMLElement("title");
 export const ul = HTMLElement("ul");

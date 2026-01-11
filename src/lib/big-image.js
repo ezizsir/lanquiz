@@ -17,7 +17,7 @@ export function BigImageDialog({ bigImage, setBigImage }) {
     }
   }, [bigImage]);
   return dialog(
-    { class: "modal", id: "big-image", onclose: () => setBigImage(undefined) },
+    { class: "modal", id: "big-image", onClose: () => setBigImage(undefined) },
     div(
       { class: "modal-box" },
       form(

@@ -470,7 +470,7 @@ export function QuestionIdPage() {
               {
                 action: `/api/question/${encodeURIComponent(data.question.id)}/vote`,
                 method: "POST",
-                onsubmit: vote.handleSubmit
+                onSubmit: vote.handleSubmit
               },
               ul(
                 { class: "choices" },
