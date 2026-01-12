@@ -1,4 +1,8 @@
 import { toJsonSchema } from "@valibot/to-json-schema";
+import cookieParser from "cookie-parser";
+import { urlencoded } from "express";
+import { Fragment, h } from "preact";
+import { renderToString } from "preact-render-to-string";
 import {
   object,
   optional,
@@ -9,6 +13,8 @@ import {
   union,
   ValiError
 } from "valibot";
+
+import { getIntl } from "./intl.js";
 
 export const Endpoint = {
   /** @type {import("./endpoint-generic.js").EndpointBuild} */
@@ -82,10 +88,11 @@ export const Endpoint = {
       openapi: "3.1.0",
       paths: Object.fromEntries(
         Object.entries(routing).map(([path, methods]) => [
-          path.replace(/:(\w+)/g, "{$1}"),
+          path.replace("/:lang", "").replace(/:(\w+)/g, "{$1}"),
           Object.fromEntries(
             Object.entries(methods).map(([method, { input, outputs }]) => {
               const parameters = path
+                .replace("/:lang", "")
                 .split("/")
                 .filter((component) => /^:/.test(component))
                 .map((component) => component.slice(1));
@@ -153,6 +160,73 @@ export const Endpoint = {
     };
   },
 
+  /** @param {{ app: import("express").Express, html: string, origin: string, port: number, prerender({ langs, url }: { langs: string[], url: string }): Promise<{ data: {}, head: { elements: Set<{ props: { [k: string]: string }, type: string }>, lang: string, title: string }, html: string }> }} props */
+  production({ app, html, origin, port, prerender }) {
+    app.get("*all", async (req, res) => {
+      try {
+        const rendered = await prerender({
+          langs: req.acceptsLanguages(),
+          url: req.originalUrl
+        });
+        res.status(
+          // https://indieweb.org/meta_http-equiv_status
+          Number(
+            [...rendered.head.elements.values()]
+              .find(
+                ({ props, type }) =>
+                  type == "meta" && props["http-equiv"] == "status"
+              )
+              ?.props.content.replace(/ .*/, "")
+          ) || 200
+        );
+        res.send(
+          html
+            .replace(/lang=".+?"/, () => `lang="${rendered.head.lang}"`)
+            .replace(/<title>.+<\/title>/, () =>
+              renderToString(h("title", null, rendered.head.title))
+            )
+            .replace(/<meta http-equiv="status" content=".+?">/, "")
+            .replace(
+              `<!--app-head-->`,
+              renderToString(
+                h(
+                  Fragment,
+                  null,
+                  [...rendered.head.elements.values()].map(({ props, type }) =>
+                    h(type, props)
+                  )
+                )
+              )
+            )
+            .replace(
+              /(<div id="app">)[\s\S]+<!--app-html-->/,
+              (_, div) =>
+                div +
+                rendered.html +
+                '<script type="application/json" id="preact-prerender-data">' +
+                JSON.stringify(rendered.data).replace(/\//g, "\\/") +
+                "</script>"
+            )
+        );
+      } catch (error) {
+        console.error(error);
+        res.sendStatus(500);
+      }
+    });
+
+    const server = app.listen(port, (error) => {
+      if (error) {
+        console.error(error);
+        process.exitCode = 1;
+      } else {
+        console.log(`Server started at ${origin}`);
+      }
+    });
+    process.on("SIGTERM", () => {
+      server.close();
+    });
+  },
+
   /** @type {import("./endpoint-generic.js").EndpointRedirect} */
   redirect(location, status, init) {
     return {
@@ -169,11 +243,27 @@ export const Endpoint = {
    * @param {import("./endpoint-generic.js").EndpointRouting } routing
    */
   routing(app, routing) {
+    app.use(cookieParser());
+    app.use(urlencoded());
+    app.use(async (req, _, next) => {
+      if (/^\/api($|\/)/.test(req.url)) {
+        try {
+          const intl = await getIntl(req.acceptsLanguages());
+          req.url = `/${encodeURIComponent(intl.locale)}${req.url == "/" ? "" : req.url}`;
+        } catch (error) {
+          if (error) {
+            return void next(error);
+          }
+        }
+      }
+      next();
+    });
     for (const [path, methods] of Object.entries(routing)) {
       for (const [method, { handler }] of Object.entries(methods)) {
-        app[parse(picklist(["get", "post"]), method)](path, handler);
+        app[parse(picklist(["get", "post"]), method)]("/:lang" + path, handler);
       }
     }
+    app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
     return { routing };
   },
 

@@ -2,7 +2,7 @@
 
 [Preact](https://preactjs.com/) SSR framework using [Express](https://expressjs.com/) and [Vite](https://vite.dev/). For small web apps hosted on a VPS or in local network.
 
-**FIXME** This is a **planned** API. It's implemented inside the [Lanquiz](https://codeberg.org/nykula/lanquiz) repo, but only partially, and isn't exported as a package yet.
+**FIXME** This is a **planned** API. It's implemented inside the [Lanquiz](https://codeberg.org/nykula/lanquiz) repo, but isn't exported as a package yet.
 
 Vite is a good foundation for building a server-rendered monolith SPA with an JSON API and client hydration. I made a few modules that help me build such an SPA on top of Node.js, Preact, Express and popular libraries from their ecosystems. An SPA built with EviKit can:
 
@@ -75,7 +75,8 @@ Our language will be standard modern JavaScript as supported by Node.js directly
 Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/server/db/schema.js`:
 
 ```js
-// FIXME Add imports.
+import { relations } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const QuestionTable = sqliteTable("Question", {
   createdAt: integer("createdAt").notNull(),
@@ -129,19 +130,21 @@ You can add this command as `db:push` script in your `package.json`.
 Export the database at `src/lib/server/db/index.js`:
 
 ```js
-// FIXME Add imports.
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+
+import * as schema from "./schema.js";
 
 export const db = drizzle(new Database("data/local.db"), { schema });
 ```
 
 ## Routing
 
-Configure languages you're going to support at `src/lib/accept.js`:
+Configure languages you're going to accept at `src/lib/accept.js`:
 
 ```js
-// FIXME Add imports.
+import acceptLanguage from "accept-language";
 
-// FIXME Extract acceptLanguages from Lanquiz.
 export function acceptLanguages() {
   acceptLanguage.languages(["en", "uk"]);
 }
@@ -150,17 +153,14 @@ export function acceptLanguages() {
 Code an error page at `src/routes/error/+page.js`:
 
 ```js
-// FIXME Add imports.
+import { a, h1, main, p, useIntl, useStatus } from "evikit";
 
 export function ErrorPage({ children, error }) {
-  // FIXME Extract useIntl from Lanquiz.
   const intl = useIntl();
-  // FIXME Extract useStatus from Lanquiz.
   const status = useStatus({ error });
   useMeta({ content: "noindex", name: "robots" });
   useTitle(status);
 
-  // FIXME Extract main, p, a, h1 etc from Lanquiz.
   return main(
     p(
       { class: "nav" },
@@ -175,22 +175,28 @@ export function ErrorPage({ children, error }) {
 Add an API router at `src/routes/api/router.js` (uncomment the routes one by one when we add them later):
 
 ```js
-// FIXME Add imports.
+import { Endpoint } from "evikit/server";
+import express from "express";
+import swaggerUi from "swagger-ui-express";
+
+import { acceptLanguage } from "../../lib/accept.js";
+// import { apiHomeServer } from "./+server.js";
+// import { apiChoiceServer } from "./choice/+server.js";
+// import { apiQuestionIdServer } from "./question/[id]/+server.js";
+// import { apiQuestionIdVoteServer } from "./question/[id]/vote/+server.js";
 
 acceptLanguages();
 
 export function apiRouter() {
   const app = express();
 
-  // FIXME Extract Endpoint.routing from Lanquiz.
   const { routing } = Endpoint.routing(app, {
     // "/api": apiHomeServer,
-    // "/api/question/[id]": apiQuestionIdServer,
-    // "/api/question/[id]/vote": apiQuestionIdVoteServer,
-    // "/api/choice": apiChoiceServer
+    // "/api/choice": apiChoiceServer,
+    // "/api/question/:id": apiQuestionIdServer,
+    // "/api/question/:id/vote": apiQuestionIdVoteServer
   });
 
-  // FIXME Extract Endpoint.documentation from Lanquiz.
   const documentation = Endpoint.documentation({
     routing,
     serverUrl: process.env.ORIGIN || "",
@@ -207,33 +213,31 @@ export function apiRouter() {
 Add a Preact router at `src/index.js` (uncomment the routes one-by-one when we add them later):
 
 ```js
-// FIXME Add imports.
+import { hydrate, ssr, SsrProvider } from "evikit";
+import { h } from "preact";
+import { Route } from "preact-iso";
+
+import { acceptLanguage } from "./lib/accept.js";
+// import { HomePage } from "./routes/+page.js";
+import { ErrorPage } from "./routes/error/+page.js";
+// import { QuestionPage } from "./routes/question/+page.js";
 
 acceptLanguages();
 
 export function App({ dehydratedState, intl }) {
   return h(
-    // FIXME Extract AppProvider from Lanquiz.
-    AppProvider(
-      { dehydratedState, intl },
-      h(
-        Router,
-        null,
-        // h(Route, { component: HomePage, path: "/" }),
-        // h(Route, { component: QuestionPage, path: "/question/:id" }),
-        h(Route, { component: ErrorPage, default: true })
-      )
-    )
+    SsrProvider,
+    { dehydratedState, intl },
+    // h(Route, { component: HomePage, path: "/" }),
+    // h(Route, { component: QuestionPage, path: "/question/:id" }),
+    h(Route, { component: ErrorPage, default: true })
   );
 }
 
 export async function prerender(data) {
-  // FIXME Extract ssr from Lanquiz.
-  const { data, head, html, links } = await ssr({ App });
-  return { data, head, html, links };
+  return await ssr({ App, data });
 }
 
-// FIXME Extract hydrate from Lanquiz.
 hydrate({ App, renderTarget: "#app" });
 ```
 
@@ -258,7 +262,10 @@ Make an HTML template `index.html`, leaving placeholders for server-rendered con
 Setup Vite at `vite.config.js`:
 
 ```js
-// FIXME Add imports.
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+
+import { apiRouter } from "./src/routes/api/router.js";
 
 export default defineConfig({
   build: { emptyOutDir: false },
@@ -291,18 +298,24 @@ You can add these commands as `dev` and `build` scripts to your `package.json`.
 Add production server at `index.js`:
 
 ```js
-// FIXME Add imports.
+import express from "express";
+import { Endpoint } from "evikit/server";
+import { readFile } from "node:fs/promises";
+
+import { prerender } from "./dist/index.js";
+import { apiRouter } from "./routes/api/router.js";
 
 const app = express();
 app.use(apiRouter());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 
-// FIXME Extract Endpoint.production from Lanquiz.
+const port = Number(process.env.PORT) || 5173;
 Endpoint.production({
   app,
-  html: await fs.readFile("./dist/index.html", "utf-8"),
+  html: await readFile("./dist/index.html", "utf-8"),
   origin: process.env.ORIGIN || `http://localhost:${port}`,
-  port: process.env.PORT || 5173
+  port,
+  prerender
 });
 ```
 
@@ -322,11 +335,14 @@ We want a home page that lists all questions. It will consist of a JSON API serv
 Declare API input and output types in `src/routes/api/$types.js`:
 
 ```js
-// FIXME Add imports.
+import { createSelectSchema } from "drizzle-valibot";
+import { array, object, string } from "valibot";
+
+import * as schema from "../../lib/server/db/schema.js";
 
 export const apiHomeGetInput = object({
   // `lang` comes from the accept-language header.
-  // Falls back to en if not found in your acceptLanguages.
+  // Falls back to "en" if not found in your acceptLanguages.
   lang: string()
 });
 
@@ -338,7 +354,9 @@ export const apiHomeGetOutput = object({
 Code the API server endpoint in `src/routes/api/+server.js`:
 
 ```js
-// FIXME Add imports.
+import { Endpoint } from "evikit/server";
+
+import { db } from "../../lib/server/db/index.js";
 
 export const apiHomeServer = {
   get: Endpoint.build({
@@ -346,7 +364,6 @@ export const apiHomeServer = {
     outputs: [{ schema: apiHomeGetOutput, status: 200 }]
   }).handler(async ({ input }) => {
     const Question = await db.query.QuestionTable.findMany();
-    // FIXME Extract Endpoint.json from Lanquiz.
     return Endpoint.json({ Question });
   })
 };
@@ -357,10 +374,12 @@ Uncomment the `/api` route in `src/routes/api/router.js`.
 Render a Preact page route: `src/routes/+page.js`:
 
 ```js
-// FIXME Add imports.
+import { a, h1, li, p, ul, useApiRouteWithSamePath, useIntl } from "evikit";
+import { useTitle } from "hoofd/preact";
+
+import { apiHomeGetOutput } from "./api/$types.js";
 
 export function HomePage() {
-  // FIXME Extract useApiRouteWithSamePath from Lanquiz.
   const { data } = useApiRouteWithSamePath({ schema: apiHomeGetOutput });
   const intl = useIntl();
   useTitle(intl.formatMessage({ id: "Questions" }));
@@ -396,7 +415,10 @@ Our question page will list one question with all its choices. It will give the 
 API input/output types: `src/routes/api/question/[id]/$types.js`:
 
 ```js
-// FIXME Add imports.
+import { createSelectSchema } from "drizzle-valibot";
+import { array, object, string } from "valibot";
+
+import * as schema from "../../../../lib/server/db/schema.js";
 
 export const apiQuestionIdGetInput = object({
   id: string(),
@@ -414,7 +436,11 @@ export const apiQuestionIdGetOutput = object({
 Server endpoint: `src/routes/api/question/[id]/+server.js`:
 
 ```js
-// FIXME Add imports.
+import { getIntl } from "evikit";
+import { Endpoint } from "evikit/server";
+import { string } from "valibot";
+
+import { db } from "../../../../lib/server/db/index.js";
 
 export const apiQuestionIdServer = {
   get: Endpoint.build({
@@ -424,14 +450,12 @@ export const apiQuestionIdServer = {
       { schema: string(), status: 404 }
     ]
   }).handler(async ({ input }) => {
-    // FIXME Extract getIntl from Lanquiz.
     const intl = await getIntl([input.lang]);
     const Question = await db.query.QuestionTable.findMany({
       with: { Choice: true }
     });
     const question = Question.find(({ id }) => id == input.id);
     if (!question) {
-      // FIXME Extract Endpoint.text from Lanquiz.
       return Endpoint.text(
         intl.formatMessage({ id: "Question does not exist" }),
         404
@@ -447,13 +471,27 @@ Uncomment the `/question/:id` route in `src/routes/api/router.js`.
 Preact page route: `src/routes/question/[id]/+page.js`:
 
 ```js
-// FIXME Add imports.
+import classNames from "classnames";
+import {
+  button,
+  form,
+  h1,
+  input,
+  label,
+  li,
+  main,
+  ul,
+  useApiRouteWithSamePath,
+  useEnhance,
+  useIntl
+} from "evikit";
+import { useTitle } from "hoofd/preact";
+import { h } from "preact";
 
 export function QuestionIdPage() {
   const { data, error, refresh } = useApiRouteWithSamePath({
     schema: apiHomeGetOutput
   });
-  // FIXME Extract useEnhance from Lanquiz.
   const vote = useEnhance({ refresh });
   const suggest = useEnhance({ refresh });
   const intl = useIntl();
@@ -500,7 +538,7 @@ export function QuestionIdPage() {
 
         form(
           { action: "/api/choice", method: "POST" },
-          h("input", {
+          input({
             name: "questionId",
             type: "hidden",
             value: data.question.id
@@ -531,7 +569,7 @@ Uncomment the `QuestionIdPage` route in `src/index.js`.
 Types: `src/routes/api/choice/$types.js`:
 
 ```js
-// FIXME Add imports.
+import { object, string } from "valibot";
 
 export const apiChoicePostInput = object({
   lang: string(),
@@ -543,7 +581,11 @@ export const apiChoicePostInput = object({
 Server endpoint: `src/routes/api/choice/+server.js`:
 
 ```js
-// FIXME Add imports.
+import { getIntl } from "evikit";
+import { Endpoint } from "evikit/server";
+import { object, string } from "valibot";
+
+import { db } from " ../../../lib/server/db/index.js";
 
 export const apiChoiceServer = {
   post: Endpoint.build({
@@ -577,7 +619,6 @@ export const apiChoiceServer = {
       .values({ questionId: question.id, text: input.text, votes: 1 })
       .returning();
 
-    // FIXME Extract Endpoint.redirect from Lanquiz.
     return Endpoint.redirect(
       `/question/${encodeURIComponent(question.id)}`,
       302,
@@ -599,7 +640,7 @@ Uncomment the `/api/choice` route in `src/routes/api/router.js`.
 Types: `src/routes/api/question/[id]/vote/$types.js`:
 
 ```js
-// FIXME Add imports.
+import { object, optional, string } from "valibot";
 
 export const apiQuestionIdVotePostInput = object({
   choiceId: string(),
@@ -612,7 +653,11 @@ export const apiQuestionIdVotePostInput = object({
 Server endpoint: `src/routes/api/question/[id]/vote/+server.js`:
 
 ```js
-// FIXME Add imports.
+import { getIntl } from "evikit";
+import { Endpoint } from "evikit/server";
+import { string } from "valibot";
+
+import { db } from "../../../../../lib/server/db/index.js";
 
 export const apiQuestionIdVoteServer = {
   post: Endpoint.build({
@@ -689,6 +734,26 @@ Add `lang/uk.json`:
 }
 ```
 
+Change `src/lib/accept.js` like this:
+
+```js
+import acceptLanguage from "accept-language";
+import { setMessages } from "evikit";
+
+import uk from "../../lang/uk.json" with { type: "json" };
+
+export function acceptLanguages() {
+  acceptLanguage.languages(["en", "uk"]);
+  setMessages(async (lang) =>
+    lang == "uk"
+      ? uk
+      : Object.fromEntries(Object.keys(uk).map((key) => [key, key]))
+  );
+}
+```
+
+You can do something more interesting and asynchronous in `setMessages`, e.g. fetch the most recent translation from a cloud translation API.
+
 ## Styling
 
 EviKit is decoupled from styling, it's up to you how to design your app. I've had good experience with [daisyUI](https://daisyui.com/). Let's see how to set it up.
@@ -700,7 +765,8 @@ npm i -D @tailwindcss/vite daisyui
 Add the Tailwind plugin at `vite.config.js`:
 
 ```js
-// FIXME Add imports.
+import tailwindcss from "@tailwindcss/vite";
+// ...
 
 export default defineConfig({
   // ...
@@ -784,3 +850,5 @@ You can add these commands as `format` and `lint` scripts in your `package.json`
 ## License
 
 SPDX-License-Identifier: MIT
+
+Note: Lanquiz as a whole is AGPL-3.0-or-later. MIT is only for the framework code.

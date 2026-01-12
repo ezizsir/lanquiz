@@ -1,9 +1,9 @@
 import Slug from "slug";
 import { string } from "valibot";
 
+import { Endpoint } from "../../../lib/evikit/endpoint.js";
 import { db } from "../../../lib/server/db/index.js";
 import { QuizTable } from "../../../lib/server/db/schema.js";
-import { Endpoint } from "../../../lib/server/endpoint.js";
 import { apiCreatePostInput } from "./$types.js";
 
 export const apiCreateServer = {

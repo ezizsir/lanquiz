@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 
-import { button, dialog, div, form, img } from "./html.js";
-import { useIntl } from "./intl.js";
+import { button, dialog, div, form, img } from "./evikit/html.js";
+import { useIntl } from "./evikit/intl.js";
 
 /** @param {{ bigImage: { alt: string, height: number, src: string, width: number } | undefined, setBigImage: (bigImage: undefined) => void }} props */
 export function BigImageDialog({ bigImage, setBigImage }) {

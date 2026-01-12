@@ -4,8 +4,19 @@ import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
-import { a, button, div, form, h1, li, ol, p } from "../../../lib/html.js";
-import { useIntl } from "../../../lib/intl.js";
+import {
+  a,
+  button,
+  div,
+  form,
+  h1,
+  li,
+  ol,
+  p
+} from "../../../lib/evikit/html.js";
+import { useIntl } from "../../../lib/evikit/intl.js";
+import { useApiRouteWithSamePath } from "../../../lib/evikit/use-api-route-with-same-path.js";
+import { useEnhance } from "../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import {
@@ -15,8 +26,6 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { useApiRouteWithSamePath } from "../../../lib/use-api-route-with-same-path.js";
-import { useEnhance } from "../../../lib/use-enhance.js";
 import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
 
 export function HostPinPage() {

@@ -1,29 +1,15 @@
 import { useMeta, useTitle } from "hoofd/preact";
-import { HttpError } from "http-errors";
-import { useEffect } from "preact/hooks";
 
-import { a, div, h1, p } from "../../lib/html.js";
-import { useIntl } from "../../lib/intl.js";
+import { a, div, h1, p } from "../../lib/evikit/html.js";
+import { useIntl } from "../../lib/evikit/intl.js";
+import { useStatus } from "../../lib/evikit/use-status.js";
 
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
   const intl = useIntl();
+  const status = useStatus({ error });
   useMeta({ content: "noindex", name: "robots" });
-
-  // https://indieweb.org/meta_http-equiv_status
-  const status = error
-    ? error instanceof HttpError
-      ? `${error.statusCode} ${error.message}`
-      : "500 Internal Server Error"
-    : "404 Not Found";
-  useMeta({ content: status, httpEquiv: "status" });
   useTitle(status);
-
-  useEffect(() => {
-    if (error) {
-      console.error(error);
-    }
-  }, [error]);
 
   return div(
     { class: "px-4" },

@@ -14,8 +14,8 @@ import {
   label,
   p,
   span
-} from "./html.js";
-import { useIntl } from "./intl.js";
+} from "./evikit/html.js";
+import { useIntl } from "./evikit/intl.js";
 
 /** @param {{ thumbnail?: boolean }} props */
 export function questionCardTitle({ thumbnail }) {

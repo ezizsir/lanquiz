@@ -1,10 +1,10 @@
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
-import { getIntl } from "../../../../../lib/intl.js";
+import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
+import { getIntl } from "../../../../../lib/evikit/intl.js";
 import { db, dbSelect } from "../../../../../lib/server/db/index.js";
 import { AskTable } from "../../../../../lib/server/db/schema.js";
-import { Endpoint } from "../../../../../lib/server/endpoint.js";
 import { apiHostPinAskPostInput } from "./$types.js";
 
 export const apiHostPinAskServer = {

@@ -1,10 +1,9 @@
-import cookieParser from "cookie-parser";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
 import pkg from "../../../package.json" with { type: "json" };
-import { getIntl } from "../../lib/intl.js";
-import { Endpoint } from "../../lib/server/endpoint.js";
+import { acceptLanguages } from "../../lib/accept.js";
+import { Endpoint } from "../../lib/evikit/endpoint.js";
 import { apiHomeServer } from "./+server.js";
 import { apiAllHostsServer } from "./all-hosts/+server.js";
 import { apiCreateServer } from "./create/+server.js";
@@ -23,44 +22,30 @@ import { apiQuestionIdServer } from "./question/[id]/+server.js";
 import { apiQuestionIdAfterServer } from "./question/[id]/after/+server.js";
 import { apiQuestionIdDeleteServer } from "./question/[id]/delete/+server.js";
 
+acceptLanguages();
+
 export function apiRouter() {
   const app = express();
-  app.use(cookieParser());
-  app.use(express.urlencoded());
-  app.use(async (req, _, next) => {
-    if (/^\/api($|\/)/.test(req.url)) {
-      try {
-        const intl = await getIntl(req.acceptsLanguages());
-        req.url = `/${encodeURIComponent(intl.locale)}${req.url == "/" ? "" : req.url}`;
-      } catch (error) {
-        if (error) {
-          return void next(error);
-        }
-      }
-    }
-    next();
-  });
 
   const { routing } = Endpoint.routing(app, {
-    "/:lang/api": apiHomeServer,
-    "/:lang/api/all-hosts": apiAllHostsServer,
-    "/:lang/api/create": apiCreateServer,
-    "/:lang/api/details/:slug/:id": apiDetailsSlugIdServer,
-    "/:lang/api/details/:slug/:id/delete": apiDetailsSlugIdDeleteServer,
-    "/:lang/api/details/:slug/:id/host": apiDetailsSlugIdHostServer,
-    "/:lang/api/host/:pin": apiHostPinServer,
-    "/:lang/api/host/:pin/ask": apiHostPinAskServer,
-    "/:lang/api/import": apiImportServer,
-    "/:lang/api/play": apiPlayServer,
-    "/:lang/api/play/:id": apiPlayIdServer,
-    "/:lang/api/play/:id/pick": apiPlayIdPickServer,
-    "/:lang/api/play/:id/user": apiPlayIdUserServer,
-    "/:lang/api/question": apiQuestionServer,
-    "/:lang/api/question/:id": apiQuestionIdServer,
-    "/:lang/api/question/:id/after": apiQuestionIdAfterServer,
-    "/:lang/api/question/:id/delete": apiQuestionIdDeleteServer
+    "/api": apiHomeServer,
+    "/api/all-hosts": apiAllHostsServer,
+    "/api/create": apiCreateServer,
+    "/api/details/:slug/:id": apiDetailsSlugIdServer,
+    "/api/details/:slug/:id/delete": apiDetailsSlugIdDeleteServer,
+    "/api/details/:slug/:id/host": apiDetailsSlugIdHostServer,
+    "/api/host/:pin": apiHostPinServer,
+    "/api/host/:pin/ask": apiHostPinAskServer,
+    "/api/import": apiImportServer,
+    "/api/play": apiPlayServer,
+    "/api/play/:id": apiPlayIdServer,
+    "/api/play/:id/pick": apiPlayIdPickServer,
+    "/api/play/:id/user": apiPlayIdUserServer,
+    "/api/question": apiQuestionServer,
+    "/api/question/:id": apiQuestionIdServer,
+    "/api/question/:id/after": apiQuestionIdAfterServer,
+    "/api/question/:id/delete": apiQuestionIdDeleteServer
   });
-  app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
 
   const documentation = Endpoint.documentation({
     routing,

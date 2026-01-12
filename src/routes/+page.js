@@ -14,12 +14,12 @@ import {
   li,
   ol,
   p
-} from "../lib/html.js";
-import { useIntl } from "../lib/intl.js";
+} from "../lib/evikit/html.js";
+import { useIntl } from "../lib/evikit/intl.js";
+import { useApiRouteWithSamePath } from "../lib/evikit/use-api-route-with-same-path.js";
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
-import { useApiRouteWithSamePath } from "../lib/use-api-route-with-same-path.js";
 import { apiHomeGetOutput } from "./api/$types.js";
 
 export function HomePage() {

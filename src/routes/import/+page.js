@@ -10,8 +10,8 @@ import {
   input,
   label,
   p
-} from "../../lib/html.js";
-import { useIntl } from "../../lib/intl.js";
+} from "../../lib/evikit/html.js";
+import { useIntl } from "../../lib/evikit/intl.js";
 
 export function ImportPage() {
   const intl = useIntl();

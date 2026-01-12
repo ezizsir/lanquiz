@@ -11,8 +11,8 @@ import {
   span,
   svg,
   title
-} from "./html.js";
-import { useIntl } from "./intl.js";
+} from "./evikit/html.js";
+import { useIntl } from "./evikit/intl.js";
 
 /** @param {{ answer: string, busy?: boolean, correct?: number, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
 export function Pick({

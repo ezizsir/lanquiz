@@ -3,20 +3,18 @@ import acceptLanguage from "accept-language";
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
 
-import uk from "../../lang/uk.json" with { type: "json" };
-
-acceptLanguage.languages(["en", "uk"]);
+/** @type {(lang: string) => Promise<Record<string, string>>} */
+let messages = () => Promise.resolve({});
 
 /** @param {readonly string[]} langs */
 export async function getIntl(langs = []) {
   const lang = acceptLanguage.get(langs.join(", ")) || "en";
-  return createIntl({
-    locale: lang,
-    messages:
-      lang == "uk"
-        ? uk
-        : Object.fromEntries(Object.keys(uk).map((key) => [key, key]))
-  });
+  return createIntl({ locale: lang, messages: await messages(lang) });
+}
+
+/** @param {typeof messages} xs */
+export function setMessages(xs) {
+  messages = xs;
 }
 
 const RawIntl = createContext(
