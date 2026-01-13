@@ -5,7 +5,7 @@ import {
   dbSelectQuestion,
   dbSelectQuiz,
   dbSelectUser
-} from "../../../../lib/server/db/$types.js";
+} from "../../../../lib/server/db/types.js";
 
 export const apiPlayIdGetInput = object({ id: string(), lang: string() });
 

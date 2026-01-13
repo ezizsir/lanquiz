@@ -4,7 +4,7 @@ import { string } from "valibot";
 import { Endpoint } from "../../../lib/evikit/endpoint.js";
 import { db } from "../../../lib/server/db/index.js";
 import { QuizTable } from "../../../lib/server/db/schema.js";
-import { apiCreatePostInput } from "./$types.js";
+import { apiCreatePostInput } from "./types.js";
 
 export const apiCreateServer = {
   post: Endpoint.build({

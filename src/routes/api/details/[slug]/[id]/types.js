@@ -1,6 +1,6 @@
 import { object, string } from "valibot";
 
-import { dbSelectQuiz } from "../../../../../lib/server/db/$types.js";
+import { dbSelectQuiz } from "../../../../../lib/server/db/types.js";
 
 export const apiDetailsSlugIdGetInput = object({
   id: string(),

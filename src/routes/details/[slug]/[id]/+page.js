@@ -34,7 +34,7 @@ import {
   questionImageOrFavicon
 } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
-import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/$types.js";
+import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/types.js";
 import { ErrorPage } from "../../../error/+page.js";
 
 export function DetailsSlugIdPage() {

@@ -332,7 +332,7 @@ npx cross-env NODE_ENV=production node --env-file=.env index.js
 
 We want a home page that lists all questions. It will consist of a JSON API server endpoint and an isomorphic route.
 
-Declare API input and output types in `src/routes/api/$types.js`:
+Declare API input and output types in `src/routes/api/types.js`:
 
 ```js
 import { createSelectSchema } from "drizzle-valibot";
@@ -377,7 +377,7 @@ Render a Preact page route: `src/routes/+page.js`:
 import { a, h1, li, p, ul, useApiRouteWithSamePath, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 
-import { apiHomeGetOutput } from "./api/$types.js";
+import { apiHomeGetOutput } from "./api/types.js";
 
 export function HomePage() {
   const { data } = useApiRouteWithSamePath({ schema: apiHomeGetOutput });
@@ -412,7 +412,7 @@ Uncomment the `HomePage` route in `src/index.js`.
 
 Our question page will list one question with all its choices. It will give the user a form to vote for one of the existing choices. There will be another form for suggesting your own choice.
 
-API input/output types: `src/routes/api/question/[id]/$types.js`:
+API input/output types: `src/routes/api/question/[id]/types.js`:
 
 ```js
 import { createSelectSchema } from "drizzle-valibot";
@@ -566,7 +566,7 @@ Uncomment the `QuestionIdPage` route in `src/index.js`.
 
 ### Suggest own option
 
-Types: `src/routes/api/choice/$types.js`:
+Types: `src/routes/api/choice/types.js`:
 
 ```js
 import { object, string } from "valibot";
@@ -637,7 +637,7 @@ Uncomment the `/api/choice` route in `src/routes/api/router.js`.
 
 ### Vote for choice
 
-Types: `src/routes/api/question/[id]/vote/$types.js`:
+Types: `src/routes/api/question/[id]/vote/types.js`:
 
 ```js
 import { object, optional, string } from "valibot";

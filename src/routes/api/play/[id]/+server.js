@@ -4,7 +4,7 @@ import { string } from "valibot";
 import { Endpoint } from "../../../../lib/evikit/endpoint.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
 import { dbSelect } from "../../../../lib/server/db/index.js";
-import { apiPlayIdGetInput, apiPlayIdGetOutput } from "./$types.js";
+import { apiPlayIdGetInput, apiPlayIdGetOutput } from "./types.js";
 
 export const apiPlayIdServer = {
   get: Endpoint.build({

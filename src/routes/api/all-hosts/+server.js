@@ -3,7 +3,7 @@ import { dbSelect } from "../../../lib/server/db/index.js";
 import {
   apiAllHostsServerGetInput,
   apiAllHostsServerGetOutput
-} from "./$types.js";
+} from "./types.js";
 
 export const apiAllHostsServer = {
   get: Endpoint.build({

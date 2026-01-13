@@ -9,7 +9,7 @@ import {
   apiDetailsSlugIdGetInput,
   apiDetailsSlugIdGetOutput,
   apiDetailsSlugIdPostInput
-} from "./$types.js";
+} from "./types.js";
 
 export const apiDetailsSlugIdServer = {
   get: Endpoint.build({

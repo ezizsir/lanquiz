@@ -26,7 +26,7 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { apiHostPinGetOutput } from "../../api/host/[pin]/$types.js";
+import { apiHostPinGetOutput } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
   const { data, params, refresh } = useApiRouteWithSamePath({

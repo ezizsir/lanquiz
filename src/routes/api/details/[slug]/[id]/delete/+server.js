@@ -5,7 +5,7 @@ import { Endpoint } from "../../../../../../lib/evikit/endpoint.js";
 import { getIntl } from "../../../../../../lib/evikit/intl.js";
 import { db, dbSelect } from "../../../../../../lib/server/db/index.js";
 import { QuizTable } from "../../../../../../lib/server/db/schema.js";
-import { apiDetailsSlugIdDeleteInput } from "./$types.js";
+import { apiDetailsSlugIdDeleteInput } from "./types.js";
 
 export const apiDetailsSlugIdDeleteServer = {
   post: Endpoint.build({

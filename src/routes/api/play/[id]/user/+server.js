@@ -6,7 +6,7 @@ import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
 import { db, dbSelect } from "../../../../../lib/server/db/index.js";
 import { UserTable } from "../../../../../lib/server/db/schema.js";
-import { apiPlayIdUserPostInput } from "./$types.js";
+import { apiPlayIdUserPostInput } from "./types.js";
 
 export const apiPlayIdUserServer = {
   post: Endpoint.build({

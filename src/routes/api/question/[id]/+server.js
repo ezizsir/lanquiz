@@ -8,7 +8,7 @@ import {
   ChoiceTable,
   QuestionTable
 } from "../../../../lib/server/db/schema.js";
-import { apiQuestionIdInput } from "./$types.js";
+import { apiQuestionIdInput } from "./types.js";
 
 export const apiQuestionIdServer = {
   post: Endpoint.build({

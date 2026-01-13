@@ -29,7 +29,7 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { apiPlayIdGetOutput } from "../../api/play/[id]/$types.js";
+import { apiPlayIdGetOutput } from "../../api/play/[id]/types.js";
 import { ErrorPage } from "../../error/+page.js";
 
 export function PlayIdPage() {

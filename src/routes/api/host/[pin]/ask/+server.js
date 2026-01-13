@@ -5,7 +5,7 @@ import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
 import { db, dbSelect } from "../../../../../lib/server/db/index.js";
 import { AskTable } from "../../../../../lib/server/db/schema.js";
-import { apiHostPinAskPostInput } from "./$types.js";
+import { apiHostPinAskPostInput } from "./types.js";
 
 export const apiHostPinAskServer = {
   post: Endpoint.build({

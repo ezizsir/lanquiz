@@ -31,7 +31,7 @@ import {
   QuestionTable,
   QuizTable
 } from "../../../lib/server/db/schema.js";
-import { apiImportPostInput } from "./$types.js";
+import { apiImportPostInput } from "./types.js";
 
 const allowedTags = ["b", "i"];
 

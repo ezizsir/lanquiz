@@ -4,7 +4,7 @@ import { Endpoint } from "../../../lib/evikit/endpoint.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
 import { db, dbSelect } from "../../../lib/server/db/index.js";
 import { QuestionTable } from "../../../lib/server/db/schema.js";
-import { apiQuestionPostInput } from "./$types.js";
+import { apiQuestionPostInput } from "./types.js";
 
 export const apiQuestionServer = {
   post: Endpoint.build({
