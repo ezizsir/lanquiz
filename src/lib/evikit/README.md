@@ -32,7 +32,7 @@ npm init -y
 
 # Routing and validation.
 npm i classnames express hoofd preact preact-iso valibot
-npm i -D vite
+npm i -D cross-env vite vite-bundle-analyzer
 
 # Database.
 npm i better-sqlite3 drizzle-orm drizzle-valibot
@@ -264,10 +264,12 @@ Setup Vite at `vite.config.js`:
 ```js
 import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
+import { analyzer } from "vite-bundle-analyzer";
 
 import { apiRouter } from "./src/routes/api/router.js";
 
 export default defineConfig({
+  analyzer({ analyzerMode: "static" }),
   build: { emptyOutDir: false },
   plugins: [
     {
@@ -288,18 +290,18 @@ The following commands should work now:
 npx vite dev
 
 # Build server and client for production.
-tsc
-vite build --ssr src/index.js
-vite build
+npx tsc
+npx vite build --ssr src/index.js
+npx vite build
 ```
 
-You can add these commands as `dev` and `build` scripts to your `package.json`.
+You can add these commands (without npx) as `dev` and `build` scripts to your `package.json`.
 
 Add production server at `index.js`:
 
 ```js
-import express from "express";
 import { Endpoint } from "evikit/server";
+import express from "express";
 import { readFile } from "node:fs/promises";
 
 import { prerender } from "./dist/index.js";
@@ -319,13 +321,28 @@ Endpoint.production({
 });
 ```
 
+Configure port in `.env`:
+
+```ini
+ORIGIN=http://localhost:8000
+PORT=8000
+```
+
 Run it:
 
 ```sh
-npm i -D cross-env
-echo ORIGIN=http://localhost:8000 >>.env
-echo PORT=8000 >>.env
 npx cross-env NODE_ENV=production node --env-file=.env index.js
+```
+
+You can add this command (without npx) as `preview` script to your `package.json`.
+
+To see what your biggest dependencies are, analyze bundle size stats at http://localhost:8000/stats.html.
+
+When you host your app on a domain and add a reverse proxy with HTTPS, such as Apache with [mod_md](https://httpd.apache.org/docs/2.4/mod/mod_md.html) enabled, change `ORIGIN` to your public address but keep your local `PORT` the same in `.env`:
+
+```ini
+ORIGIN=https://example.org
+PORT=8000
 ```
 
 ## Home page
@@ -834,18 +851,18 @@ export default defineConfig(
 Formatting command:
 
 ```sh
-prettier --write .
-eslint --fix .
+npx prettier --write .
+npx eslint --fix .
 ```
 
 Just check:
 
 ```sh
-prettier --check .
-eslint .
+npx prettier --check .
+npx eslint .
 ```
 
-You can add these commands as `format` and `lint` scripts in your `package.json`.
+You can add these commands without (npx) as `format` and `lint` scripts in your `package.json`.
 
 ## License
 

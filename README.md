@@ -135,6 +135,8 @@ Lint the code and make sure it builds:
 npm run format && npm run build
 ```
 
+Analyze bundle size in `dist/stats.html`.
+
 (Reminder for myself) Publish the latest container for amd64 and arm64:
 
 ```sh
