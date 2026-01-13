@@ -183,7 +183,7 @@ import { acceptLanguage } from "../../lib/accept.js";
 // import { apiHomeServer } from "./+server.js";
 // import { apiChoiceServer } from "./choice/+server.js";
 // import { apiQuestionIdServer } from "./question/[id]/+server.js";
-// import { apiQuestionIdVoteServer } from "./question/[id]/vote/+server.js";
+// import { apiVoteServer } from "./vote/+server.js";
 
 acceptLanguages();
 
@@ -194,7 +194,7 @@ export function apiRouter() {
     // "/api": apiHomeServer,
     // "/api/choice": apiChoiceServer,
     // "/api/question/:id": apiQuestionIdServer,
-    // "/api/question/:id/vote": apiQuestionIdVoteServer
+    // "/api/vote": apiVoteServer
   });
 
   const documentation = Endpoint.documentation({
@@ -525,7 +525,7 @@ export function QuestionIdPage() {
         data.question.Choice.length
           ? form(
               {
-                action: `/api/question/${encodeURIComponent(data.question.id)}/vote`,
+                action: "/api/vote",
                 method: "POST",
                 onSubmit: vote.handleSubmit
               },
@@ -654,20 +654,19 @@ Uncomment the `/api/choice` route in `src/routes/api/router.js`.
 
 ### Vote for choice
 
-Types: `src/routes/api/question/[id]/vote/types.js`:
+Types: `src/routes/api/vote/types.js`:
 
 ```js
 import { object, optional, string } from "valibot";
 
 export const apiQuestionIdVotePostInput = object({
   choiceId: string(),
-  id: string(),
   lang: string(),
   ownSuggestionId: optional(string()) // Coming from cookie.
 });
 ```
 
-Server endpoint: `src/routes/api/question/[id]/vote/+server.js`:
+Server endpoint: `src/routes/api/vote/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
@@ -676,13 +675,12 @@ import { string } from "valibot";
 
 import { db } from "../../../../../lib/server/db/index.js";
 
-export const apiQuestionIdVoteServer = {
+export const apiVoteServer = {
   post: Endpoint.build({
     input: { schema: apiQuestionIdVotePostInput },
     outputs: [
       { schema: string(), status: 302 },
-      { schema: string(), status: 400 },
-      { schema: string(), status: 404 }
+      { schema: string(), status: 400 }
     ]
   }).handler(async ({ input }) => {
     const intl = await getIntl([input.lang]);
@@ -696,19 +694,8 @@ export const apiQuestionIdVoteServer = {
       );
     }
 
-    const Question = await db.query.QuestionTable.findMany({
-      with: { Choice: true }
-    });
-
-    const question = Question.find(({ id }) => id == input.id);
-    if (!question) {
-      return Endpoint.text(
-        intl.formatMessage({ id: "Question does not exist" }),
-        404
-      );
-    }
-
-    const choice = question.Choice.find(({ id }) => id == input.choiceId);
+    const Choice = await db.query.ChoiceTable.findMany();
+    const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
       return Endpoint.text(
         intl.formatMessage({ id: "You didn't select a choice" }),
@@ -729,7 +716,7 @@ export const apiQuestionIdVoteServer = {
 };
 ```
 
-Uncomment the `/api/question/:id/vote` route in `src/routes/api/router.js`.
+Uncomment the `/api/vote` route in `src/routes/api/router.js`.
 
 ## Localization
 
