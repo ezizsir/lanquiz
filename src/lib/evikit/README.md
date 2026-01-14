@@ -17,9 +17,34 @@ Vite is a good foundation for building a server-rendered monolith SPA with an JS
 - Generate API documentation with a Swagger overview
 - _TODO_ Multipart forms
 
-I aim at packaging these modules into a library you can import and reuse. Let's see how to build a basic poll application using this framework. The application will be a site that lets people view polls, suggest their options and vote.
-
 _TODO_ Add more simple language docs near code, don't overwhelm readers.
+
+## Documentation
+
+Let's see how to build a basic poll application using this framework. The application will be a site that lets people view polls, suggest their options and vote.
+
+Our language will be standard modern JavaScript as supported by Node.js directly. This means no JSX or other extensions, except node_modules resolution.
+
+- [Create project](#create-project)
+- [Database schema](#database-schema)
+- [Routing](#routing)
+  - [Language negotiation](#language-negotiation)
+  - [Error page](#error-page)
+  - [API router](#api-router)
+  - [Page router](#page-router)
+  - [HTML entry point](#html-entry-point)
+  - [Development server](#development-server)
+  - [Production server](#production-server)
+  - [HTTPS origin](#https-origin)
+- [Application logic](#application-logic)
+  - [Data fetching](#data-fetching)
+  - [Forms](#forms)
+- [Translation](#translation)
+- [Styling](#styling)
+- **FIXME** [Testing](#testing)
+- [Linting](#linting)
+
+### Create project
 
 First, install dependencies:
 
@@ -45,7 +70,7 @@ npm i swagger-ui-express
 npm i -D @types/better-sqlite3 @types/express @types/node typescript
 ```
 
-Our language will be standard modern JavaScript as supported by Node.js directly (no JSX or other extensions), with strict JSDoc type checking using TypeScript at `tsconfig.json`:
+Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`:
 
 ```json
 {
@@ -70,7 +95,9 @@ Our language will be standard modern JavaScript as supported by Node.js directly
 }
 ```
 
-## Schema
+**TODO** Change to `npx tsc --init --allowJs --checkJs --noEmit --esModuleInterop`?
+
+### Database schema
 
 Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/server/db/schema.js`:
 
@@ -138,7 +165,9 @@ import * as schema from "./schema.js";
 export const db = drizzle(new Database("data/local.db"), { schema });
 ```
 
-## Routing
+### Routing
+
+#### Language negotiation
 
 Configure languages you're going to accept at `src/lib/accept.js`:
 
@@ -149,6 +178,8 @@ export function acceptLanguages() {
   acceptLanguage.languages(["en", "uk"]);
 }
 ```
+
+#### Error page
 
 Code an error page at `src/routes/error/+page.js`:
 
@@ -172,6 +203,10 @@ export function ErrorPage({ children, error }) {
 }
 ```
 
+#### API router
+
+**TODO** Rename apiRouter to api, api/router.js to api/index.js?
+
 Add an API router at `src/routes/api/router.js` (uncomment the routes one by one when we add them later):
 
 ```js
@@ -179,6 +214,7 @@ import { Endpoint } from "evikit/server";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
+import pkg from "../../../package.json" with { type: "json" };
 import { acceptLanguage } from "../../lib/accept.js";
 // import { apiHomeServer } from "./+server.js";
 // import { apiChoiceServer } from "./choice/+server.js";
@@ -209,6 +245,10 @@ export function apiRouter() {
   return app;
 }
 ```
+
+#### Page router
+
+**TODO** Rename SsrProvider to PageRouter?
 
 Add a Preact router at `src/index.js` (uncomment the routes one-by-one when we add them later):
 
@@ -241,6 +281,8 @@ export async function prerender(data) {
 hydrate({ App, renderTarget: "#app" });
 ```
 
+#### HTML entry point
+
 Make an HTML template `index.html`, leaving placeholders for server-rendered content:
 
 ```html
@@ -258,6 +300,8 @@ Make an HTML template `index.html`, leaving placeholders for server-rendered con
   </body>
 </html>
 ```
+
+#### Development server
 
 Setup Vite at `vite.config.js`:
 
@@ -296,6 +340,8 @@ npx vite build
 ```
 
 You can add these commands (without npx) as `dev` and `build` scripts to your `package.json`.
+
+#### Production server
 
 Add production server at `index.js`:
 
@@ -338,6 +384,8 @@ You can add this command (without npx) as `preview` script to your `package.json
 
 To see what your biggest dependencies are, analyze bundle size stats at http://localhost:8000/stats.html.
 
+#### HTTPS origin
+
 When you host your app on a domain and add a reverse proxy with HTTPS, such as Apache with [mod_md](https://httpd.apache.org/docs/2.4/mod/mod_md.html) enabled, change `ORIGIN` to your public address but keep your local `PORT` the same in `.env`:
 
 ```ini
@@ -345,7 +393,9 @@ ORIGIN=https://example.org
 PORT=8000
 ```
 
-## Home page
+### Application logic
+
+#### Data fetching
 
 We want a home page that lists all questions. It will consist of a JSON API server endpoint and an isomorphic route.
 
@@ -367,6 +417,8 @@ export const apiHomeGetOutput = object({
   Question: array(createSelectSchema(schema.QuestionTable))
 });
 ```
+
+**TODO** Rename Endpoint.build to Server.endpoint?
 
 Code the API server endpoint in `src/routes/api/+server.js`:
 
@@ -425,7 +477,7 @@ export function HomePage() {
 
 Uncomment the `HomePage` route in `src/index.js`.
 
-## Question page
+#### Forms
 
 Our question page will list one question with all its choices. It will give the user a form to vote for one of the existing choices. There will be another form for suggesting your own choice.
 
@@ -489,99 +541,37 @@ Preact page route: `src/routes/question/[id]/+page.js`:
 
 ```js
 import classNames from "classnames";
-import {
-  button,
-  form,
-  h1,
-  input,
-  label,
-  li,
-  main,
-  ul,
-  useApiRouteWithSamePath,
-  useEnhance,
-  useIntl
-} from "evikit";
+import { h1, main, useApiRouteWithSamePath, useEnhance, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
 export function QuestionIdPage() {
   const { data, error, refresh } = useApiRouteWithSamePath({
-    schema: apiHomeGetOutput
+    schema: apiQuestionIdGetOutput
   });
   const vote = useEnhance({ refresh });
   const suggest = useEnhance({ refresh });
   const intl = useIntl();
-  useTitle(data?.question.title || intl.formatMessage({ id: "Loading..." }));
+  const title = data?.question.text || intl.formatMessage({ id: "Loading..." });
+  useTitle(title);
 
   if (!data && error) {
     return h(ErrorPage, { error });
   }
 
-  return data
-    ? main(
-        h1({ class: "title" }, data.question.text),
+  return main(
+    h1({ class: "title" }, title)
 
-        data.question.Choice.length
-          ? form(
-              {
-                action: "/api/vote",
-                method: "POST",
-                onSubmit: vote.handleSubmit
-              },
-              ul(
-                { class: "choices" },
-                data.question.Choice.map((choice) =>
-                  li(
-                    { key: choice.id },
-                    input({
-                      id: "choiceId-" + choice.id,
-                      name: "choiceId",
-                      type: "radio"
-                    }),
-                    label({ for: "choiceId-" + choice.id }, choice.text)
-                  )
-                )
-              ),
-              p(
-                { class: "action" },
-                button(
-                  { class: classNames("btn", vote.busy && "btn-disabled") },
-                  intl.formatMessage({ id: "Vote" })
-                )
-              )
-            )
-          : undefined,
+    // VOTE_FORM: replace with form view from the "Vote for choice" section.
 
-        form(
-          { action: "/api/choice", method: "POST" },
-          input({
-            name: "questionId",
-            type: "hidden",
-            value: data.question.id
-          }),
-          h2({ class: "heading" }, intl.formatMessage({ id: "Own choice" })),
-          p(
-            { class: "fieldset" },
-            label({ for: "text" }, intl.formatMessage({ id: "Text" })),
-            input({ id: "text", name: "text" })
-          ),
-          p(
-            { class: "action" },
-            button(
-              { class: classNames("btn", suggest.busy && "btn-disabled") },
-              intl.formatMessage({ id: "Suggest" })
-            )
-          )
-        )
-      )
-    : h1({ class: "loading" }, intl.formatMessage({ id: "Loading..." }));
+    // SUGGEST_FORM: replace with form view from the "Suggest own option" section.
+  );
 }
 ```
 
 Uncomment the `QuestionIdPage` route in `src/index.js`.
 
-### Suggest own option
+##### Suggest own option
 
 Types: `src/routes/api/choice/types.js`:
 
@@ -609,18 +599,10 @@ export const apiChoiceServer = {
     input: { schema: apiChoicePostInput },
     outputs: [
       { schema: string(), status: 302 },
-      { schema: string(), status: 400 },
-      { schema: string(), status: 404 }
+      { schema: string(), status: 400 }
     ]
   }).handler(async ({ input }) => {
     const intl = await getIntl([input.lang]);
-
-    if (!input.text) {
-      return Endpoint.text(
-        intl.formatMessage({ id: "You didn't enter text" }),
-        400
-      );
-    }
 
     const Question = await db.query.QuestionTable.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
@@ -652,7 +634,30 @@ export const apiChoiceServer = {
 
 Uncomment the `/api/choice` route in `src/routes/api/router.js`.
 
-### Vote for choice
+Code a form view in place of `SUGGEST_FORM` in `src/routes/question/[id]/+page.js`:
+
+```js
+import { button, form, h2, input, label } from "evikit";
+
+// ...
+
+form(
+  { action: "/api/choice", method: "POST" },
+  input({ name: "questionId", type: "hidden", value: data?.question.id }),
+  h2({ class: "heading" }, intl.formatMessage({ id: "Own choice" })),
+  p(
+    { class: "fieldset" },
+    label({ for: "text" }, intl.formatMessage({ id: "Text" })),
+    input({ id: "text", name: "text" })
+  ),
+  button(
+    { class: classNames("btn", suggest.busy && "btn-disabled") },
+    intl.formatMessage({ id: "Suggest" })
+  )
+);
+```
+
+##### Vote for choice
 
 Types: `src/routes/api/vote/types.js`:
 
@@ -718,7 +723,33 @@ export const apiVoteServer = {
 
 Uncomment the `/api/vote` route in `src/routes/api/router.js`.
 
-## Localization
+Code a form view in place of `VOTE_FORM` in `src/routes/question/[id]/+page.js`:
+
+```js
+import { button, form, input, label, li, ul } from "evikit";
+
+// ...
+
+form(
+  { action: "/api/vote", method: "POST", onSubmit: vote.handleSubmit },
+  ul(
+    { class: "choices" },
+    data?.question.Choice.map((choice) =>
+      li(
+        { key: choice.id },
+        input({ id: choice.id, name: "choiceId", type: "radio" }),
+        label({ for: choice.id }, choice.text)
+      )
+    )
+  ),
+  button(
+    { class: classNames("btn", vote.busy && "btn-disabled") },
+    intl.formatMessage({ id: "Vote" })
+  )
+);
+```
+
+### Translation
 
 Add `lang/uk.json`:
 
@@ -758,7 +789,7 @@ export function acceptLanguages() {
 
 You can do something more interesting and asynchronous in `setMessages`, e.g. fetch the most recent translation from a cloud translation API.
 
-## Styling
+### Styling
 
 EviKit is decoupled from styling, it's up to you how to design your app. I've had good experience with [daisyUI](https://daisyui.com/). Let's see how to set it up.
 
@@ -804,11 +835,11 @@ Change your `index.html` like this:
 
 Style your app however you like.
 
-## Testing
+### Testing
 
 **FIXME** A practical integration test for EviKit itself is [Lanquiz](https://codeberg.org/nykula/lanquiz), an app to host quizzes in LAN from a laptop, which is built on top of EviKit. But I haven't had time to write tests for Lanquiz yet. I'm pretty sure I'll use [jsdom](https://github.com/jsdom/jsdom). Probably wrap it all with [Vitest](https://vitest.dev/), though I've had positive experience with [Mocha](https://mochajs.org/) before.
 
-## Linting
+### Linting
 
 To automatically rearrange my whitespace and properties so that I don't have to, and to find potential mistakes, I use [ESLint](https://eslint.org/) with [Perfectionist](https://github.com/azat-io/eslint-plugin-perfectionist) plugin, [Prettier](https://github.com/prettier/prettier) and [typescript-eslint](https://typescript-eslint.io/):
 

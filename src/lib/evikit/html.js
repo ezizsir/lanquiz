@@ -21,6 +21,7 @@ export const img = HTMLElement("img");
 export const input = HTMLElement("input");
 export const label = HTMLElement("label");
 export const li = HTMLElement("li");
+export const main = HTMLElement("main");
 export const ol = HTMLElement("ol");
 export const option = HTMLElement("option");
 export const p = HTMLElement("p");
