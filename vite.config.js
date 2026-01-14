@@ -6,7 +6,6 @@ import { analyzer } from "vite-bundle-analyzer";
 import { api } from "./src/api.js";
 
 export default defineConfig({
-  build: { emptyOutDir: false },
   plugins: [
     analyzer({ analyzerMode: "static" }),
     {

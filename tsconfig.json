@@ -15,6 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["*.js", "src/**/*"],
-  "exclude": ["index.js"]
+  "include": ["*.js", "src/**/*"]
 }

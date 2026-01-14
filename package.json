@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "tsc && vite build --ssr src/index.js && vite build",
-    "preview": "cross-env NODE_ENV=production node --env-file=.env index.js",
+    "build": "tsc && vite build",
+    "start": "cross-env NODE_ENV=production node --env-file=.env index.js",
     "format": "prettier --write . && eslint --fix .",
     "lint": "prettier --check . && eslint .",
     "db:push": "drizzle-kit push",
@@ -48,6 +48,7 @@
     "@preact/preset-vite": "^2.10.2",
     "@tailwindcss/vite": "^4.1.18",
     "@types/better-sqlite3": "^7.6.13",
+    "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/http-errors": "^2.0.5",

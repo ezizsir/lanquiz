@@ -109,7 +109,7 @@ If you want to use the container without `compose`, the latest version is availa
 npm install
 npm run build
 npm run db:push -- --force
-npm run preview
+npm start
 ```
 
 If you use Termux, instead of `npm install`, try:

@@ -1,12 +1,9 @@
-// @ts-check
-// Not included in tsconfig.json because depends on dist.
-
 import compression from "compression";
 import express from "express";
 import { readFile } from "node:fs/promises";
 
-import { prerender } from "./dist/index.js";
 import { api } from "./src/api.js";
+import { prerender } from "./src/index.js";
 import { Server } from "./src/lib/evikit/server.js";
 
 const app = express();

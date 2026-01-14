@@ -90,8 +90,7 @@ Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["*.js", "src/**/*"],
-  "exclude": ["index.js"]
+  "include": ["*.js", "src/**/*"]
 }
 ```
 
@@ -309,9 +308,8 @@ import { analyzer } from "vite-bundle-analyzer";
 import { api } from "./src/api.js";
 
 export default defineConfig({
-  analyzer({ analyzerMode: "static" }),
-  build: { emptyOutDir: false },
   plugins: [
+    analyzer({ analyzerMode: "static" }),
     {
       configureServer(server) {
         server.middlewares.use(api());
@@ -331,7 +329,6 @@ npx vite dev
 
 # Build server and client for production.
 npx tsc
-npx vite build --ssr src/index.js
 npx vite build
 ```
 
@@ -346,8 +343,8 @@ import { Server } from "evikit/server";
 import express from "express";
 import { readFile } from "node:fs/promises";
 
-import { prerender } from "./dist/index.js";
 import { api } from "./src/api.js";
+import { prerender } from "./src/index.js";
 
 const app = express();
 app.use(api());
@@ -376,7 +373,7 @@ Run it:
 npx cross-env NODE_ENV=production node --env-file=.env index.js
 ```
 
-You can add this command (without npx) as `preview` script to your `package.json`.
+You can add this command (without npx) as `start` script to your `package.json`.
 
 To see what your biggest dependencies are, analyze bundle size stats at http://localhost:8000/stats.html.
 
