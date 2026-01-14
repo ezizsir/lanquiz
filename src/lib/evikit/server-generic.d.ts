@@ -84,7 +84,7 @@ type ServerHeaders<ContentType extends KnownContentType> = Assign<
 
 interface ServerOutput<Output, Status extends number> {
   contentType: ContentType;
-  cookies?: ServerCookies;
+  cookies?: ServerCookies | undefined;
   headers?: ServerHeaders<ContentType>;
   output: Output;
   status: Status;

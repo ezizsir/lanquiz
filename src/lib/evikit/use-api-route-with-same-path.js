@@ -14,7 +14,7 @@ export function queryApiRouteWithSamePath({ host, lang, path, schema }) {
       const response = await fetch(
         (host || "") +
           path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"),
-        { headers: lang ? { "Accept-Language": lang } : undefined }
+        { headers: lang ? { "Accept-Language": lang } : {} }
       );
       if (response.status >= 400) {
         throw createHttpError(response.status, await response.text());

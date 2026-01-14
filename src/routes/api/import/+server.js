@@ -279,7 +279,7 @@ export const ImportServer = {
           url: image
         });
       }
-      if (media && media.length) {
+      if (media && media.length && media[0]) {
         await cacheImage({
           alt,
           createdAt: now,
@@ -287,23 +287,24 @@ export const ImportServer = {
           url: media[0].url
         });
       }
-      const [{ id: questionId }] = await db
+      const [insert] = await db
         .insert(QuestionTable)
         .values({
-          imageId: media?.length ? media[0].url : image,
+          imageId: media?.length && media[0] ? media[0].url : image,
           priority: questionPriority++,
           question: alt,
           quizId: quizId,
           time
         })
         .returning();
+      ok(insert);
       let choicePriority = 0;
       for (const { answer, correct } of choices || []) {
         await db.insert(ChoiceTable).values({
           answer: sanitizeHtml(answer, { allowedAttributes, allowedTags }),
           correct: Number(correct),
           priority: choicePriority++,
-          questionId
+          questionId: insert.id
         });
       }
     }

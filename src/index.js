@@ -19,7 +19,7 @@ export async function prerender(data) {
   return ssr({ App, data });
 }
 
-/** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
+/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: { queries: any[] } | undefined, intl?: import("@formatjs/intl").IntlShape<string> | undefined }} props */
 function App({ dehydratedState, intl }) {
   return div(
     null,

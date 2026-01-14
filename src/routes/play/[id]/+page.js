@@ -33,7 +33,7 @@ import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { PlayIdGet } from "../../api/play/[id]/types.js";
 
 export function PlayIdPage() {
-  const { data, error, params, refresh } = useApiRouteWithSamePath(PlayIdGet);
+  const { data, error, refresh } = useApiRouteWithSamePath(PlayIdGet);
   const pick = useEnhance({ refresh });
   const user = useEnhance({ refresh });
   const intl = useIntl();
@@ -91,7 +91,7 @@ export function PlayIdPage() {
     return h(ErrorPage, { error });
   }
 
-  return data
+  return data && play
     ? div(
         {
           class: classNames(
@@ -123,7 +123,7 @@ export function PlayIdPage() {
         data.unasked.length == data.quiz.Question.length
           ? form(
               {
-                action: `/api/play/${encodeURIComponent(params.id)}/user`,
+                action: `/api/play/${encodeURIComponent(play.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
                 onSubmit: user.handleSubmit
@@ -154,10 +154,7 @@ export function PlayIdPage() {
                         class: classNames(
                           "btn btn-primary mt-3",
                           user.busy && "btn-disabled"
-                        ),
-                        onClick: () => {
-                          if (user.busy) return false;
-                        }
+                        )
                       },
                       intl.formatMessage({ id: "Save" })
                     )
@@ -170,7 +167,7 @@ export function PlayIdPage() {
         data.unasked.length != data.quiz.Question.length && finished
           ? form(
               {
-                action: `/api/play/${encodeURIComponent(params.id)}/user`,
+                action: `/api/play/${encodeURIComponent(play.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
                 onSubmit: user.handleSubmit
@@ -203,10 +200,7 @@ export function PlayIdPage() {
                         class: classNames(
                           "btn btn-primary mt-3",
                           user.busy && "btn-disabled"
-                        ),
-                        onSubmit: () => {
-                          if (user.busy) return false;
-                        }
+                        )
                       },
                       intl.formatMessage({ id: "Save" })
                     )
@@ -255,7 +249,7 @@ export function PlayIdPage() {
                           { key: choice.id },
                           form(
                             {
-                              action: `/api/play/${params.id}/pick`,
+                              action: `/api/play/${encodeURIComponent(play.id)}/pick`,
                               method: "POST",
                               onSubmit: pick.handleSubmit
                             },

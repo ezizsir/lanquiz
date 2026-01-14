@@ -29,7 +29,7 @@ import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
-  const { data, params, refresh } = useApiRouteWithSamePath(HostPinGet);
+  const { data, refresh } = useApiRouteWithSamePath(HostPinGet);
   const askPost = useEnhance({ refresh });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
@@ -76,19 +76,13 @@ export function HostPinPage() {
   const next = data
     ? form(
         {
-          action: `/api/host/${encodeURIComponent(params.pin)}/ask`,
+          action: `/api/host/${encodeURIComponent(data.host.pin)}/ask`,
           method: "POST",
           onSubmit: askPost.handleSubmit
         },
         button(
           {
-            class: classNames(
-              "btn btn-primary",
-              askPost.busy && "btn-disabled"
-            ),
-            onSubmit: () => {
-              if (askPost.busy) return false;
-            }
+            class: classNames("btn btn-primary", askPost.busy && "btn-disabled")
           },
           data.unasked.length == data.quiz.Question.length
             ? intl.formatMessage({ id: "Start quiz" })

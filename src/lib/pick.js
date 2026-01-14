@@ -14,7 +14,7 @@ import {
 } from "./evikit/html.js";
 import { useIntl } from "./evikit/intl.js";
 
-/** @param {{ answer: string, busy?: boolean, correct?: number, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
+/** @param {{ answer: string, busy?: boolean, correct: number | undefined, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
 export function Pick({
   answer,
   busy,
@@ -111,8 +111,7 @@ export function Pick({
         "w-full"
       ),
       onClick: () => {
-        if (busy) return false;
-        if (onClick) onClick();
+        if (!busy && onClick) onClick();
       }
     },
     shape,
@@ -156,7 +155,7 @@ export function Pick({
   );
 }
 
-/** @param {{ alt: string, children?: import("preact").ComponentChildren, thumbnail?: boolean, viewBox: string }} props */
+/** @param {{ alt: string, children?: import("preact").ComponentChildren, thumbnail: boolean | undefined, viewBox: string }} props */
 function Shape({ alt, children, thumbnail, viewBox }) {
   return span(
     { class: thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl" },

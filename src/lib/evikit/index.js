@@ -45,7 +45,7 @@ export function hydrate({ App, renderTarget }) {
   }
 }
 
-/** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
+/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: { queries: any[] } | undefined, intl?: import("@formatjs/intl").IntlShape<string> | undefined }} props */
 export function Router({ children, dehydratedState, intl }) {
   const [queryClient] = useState(
     () =>
@@ -71,7 +71,7 @@ export function Router({ children, dehydratedState, intl }) {
   );
 }
 
-/** @param {{ App: (props: {}) => import("preact").VNode, data: { langs?: string[], url: string } }} props */
+/** @param {{ App: (props: { children?: import("preact").ComponentChildren, dehydratedState?: { queries: any[] } | undefined, intl?: import("@formatjs/intl").IntlShape<string> | undefined }) => import("preact").VNode, data: { langs?: string[], url: string } }} props */
 export async function ssr({ App, data }) {
   const intl = await getIntl(data.langs);
 
@@ -80,7 +80,7 @@ export async function ssr({ App, data }) {
   });
   await queryClient.prefetchQuery(
     queryApiRouteWithSamePath({
-      host: process.env.ORIGIN || "http://localhost:5173",
+      host: process.env["ORIGIN"] || "http://localhost:5173",
       lang: intl.locale,
       path: data.url
     })

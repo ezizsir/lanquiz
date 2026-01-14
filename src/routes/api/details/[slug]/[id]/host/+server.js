@@ -1,3 +1,5 @@
+import { ok } from "node:assert/strict";
+
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
 import { HostTable } from "../../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../../lib/evikit/intl.js";
@@ -15,10 +17,11 @@ export const DetailsSlugIdHostServer = {
     if (!Quiz.some(({ id }) => id == input.id)) {
       return text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
-    const [{ pin }] = await db
+    const [host] = await db
       .insert(HostTable)
       .values({ createdAt: now, quizId: input.id })
       .returning();
-    return redirect(`/host/${encodeURIComponent(pin)}`, 302);
+    ok(host);
+    return redirect(`/host/${encodeURIComponent(host.pin)}`, 302);
   })
 };

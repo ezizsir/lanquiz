@@ -27,7 +27,7 @@ acceptLanguages();
 export function api() {
   const app = express();
   const { openapi } = router(
-    { app, pkg, serverUrl: process.env.ORIGIN || "" },
+    { app, pkg },
     {
       "/api": HomeServer,
       "/api/all-hosts": AllHostsServer,

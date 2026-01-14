@@ -72,29 +72,9 @@ npm i -D @types/better-sqlite3 @types/express @types/node typescript
 
 Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`:
 
-```json
-{
-  "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "module": "nodenext",
-    "skipLibCheck": true,
-    "sourceMap": true,
-    "strict": true,
-    "moduleResolution": "nodenext",
-    "noImplicitAny": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true
-  },
-  "include": ["*.js", "src/**/*"]
-}
+```sh
+npx tsc --init --outDir dist --allowJs --checkJs --noEmit --esModuleInterop
 ```
-
-**TODO** Change to `npx tsc --init --allowJs --checkJs --noEmit --esModuleInterop`?
 
 ### Database schema
 
@@ -223,7 +203,7 @@ acceptLanguages();
 export function api() {
   const app = express();
   const { openapi } = router(
-    { app, pkg, serverUrl: process.env.ORIGIN || "" },
+    { app, pkg },
     {
       // "/api": HomeServer,
       // "/api/choice": ChoiceServer,
@@ -563,6 +543,7 @@ Server endpoint: `src/routes/api/choice/+server.js`:
 ```js
 import { getIntl } from "evikit";
 import { Server } from "evikit/server";
+import { ok } from "node:assert/strict";
 import { object, string } from "valibot";
 
 import { db } from " ../../../lib/db/index.js";
@@ -578,15 +559,16 @@ export const ChoiceServer = {
       return text(intl.formatMessage({ id: "Question does not exist" }), 400);
     }
 
-    const [{ id }] = await db
+    const [choice] = await db
       .insert(ChoiceTable)
       .values({ questionId: question.id, text: input.text, votes: 1 })
       .returning();
+    ok(choice);
 
     return redirect(`/question/${encodeURIComponent(question.id)}`, 302, {
       cookies: {
         // Note: just an example. Use cookies sparingly, e.g. for session id.
-        ownSuggestionId: id
+        ownSuggestionId: choice.id
       }
     });
   })

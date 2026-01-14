@@ -104,7 +104,7 @@ export function production({ app, prerender }, html) {
               ({ props, type }) =>
                 type == "meta" && props["http-equiv"] == "status"
             )
-            ?.props.content.replace(/ .*/, "")
+            ?.props["content"]?.replace(/ .*/, "")
         ) || 200
       );
       res.send(
@@ -142,14 +142,14 @@ export function production({ app, prerender }, html) {
     }
   });
 
-  const port = Number(process.env.PORT) || 5173;
+  const port = Number(process.env["PORT"]) || 5173;
   const server = app.listen(port, (error) => {
     if (error) {
       console.error(error);
       process.exitCode = 1;
     } else {
       console.log(
-        `Server started at ${process.env.ORIGIN || `http://localhost:${port}`}`
+        `Server started at ${process.env["ORIGIN"] || `http://localhost:${port}`}`
       );
     }
   });
@@ -170,10 +170,10 @@ export function redirect(location, status, init) {
 }
 
 /**
- * @param {{ app: import("express").Express, pkg: { name: string, version: string }, serverUrl: string }} app
+ * @param {{ app: import("express").Express, pkg: { name: string, version: string } }} app
  * @param {import("./server-generic.js").PathMethodServer } pathMethodServer
  */
-export function router({ app, pkg, serverUrl }, pathMethodServer) {
+export function router({ app, pkg }, pathMethodServer) {
   app.use(cookieParser());
   app.use(urlencoded());
   app.use(async (req, _, next) => {
@@ -259,7 +259,7 @@ export function router({ app, pkg, serverUrl }, pathMethodServer) {
         )
       ])
     ),
-    servers: [{ url: serverUrl }]
+    servers: [{ url: process.env["ORIGIN"] || "" }]
   };
   app.get("/openapi.json", (_, res) => res.json(openapi));
 

@@ -30,7 +30,7 @@ export const PlayServer = {
       }
       return redirect(`/play/${encodeURIComponent(input.playId)}`, 302);
     }
-    const [{ id: userId }] = await db
+    const [user] = await db
       .insert(UserTable)
       .values({
         createdAt: now,
@@ -55,12 +55,14 @@ export const PlayServer = {
         ]).shift()
       })
       .returning();
-    const [{ id: playId }] = await db
+    ok(user);
+    const [play] = await db
       .insert(PlayTable)
-      .values({ createdAt: now, hostPin: host.pin, userId })
+      .values({ createdAt: now, hostPin: host.pin, userId: user.id })
       .returning();
-    return redirect(`/play/${encodeURIComponent(playId)}`, 302, {
-      cookies: { playId: { value: playId } }
+    ok(play);
+    return redirect(`/play/${encodeURIComponent(play.id)}`, 302, {
+      cookies: { playId: { value: play.id } }
     });
   })
 };

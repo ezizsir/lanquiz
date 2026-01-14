@@ -17,7 +17,7 @@ import {
 } from "./evikit/html.js";
 import { useIntl } from "./evikit/intl.js";
 
-/** @param {{ thumbnail?: boolean }} props */
+/** @param {{ thumbnail: boolean | undefined }} props */
 export function questionCardTitle({ thumbnail }) {
   return classNames(
     "card-title justify-center rounded",
@@ -27,7 +27,7 @@ export function questionCardTitle({ thumbnail }) {
   );
 }
 
-/** @param {{ askedAt?: number, edit?: boolean, image: (typeof import("./db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (typeof import("./db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
   askedAt,
   edit,

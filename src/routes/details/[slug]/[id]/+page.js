@@ -38,8 +38,7 @@ import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
 import { DetailsSlugIdGet } from "../../../api/details/[slug]/[id]/types.js";
 
 export function DetailsSlugIdPage() {
-  const { data, error, params, refresh } =
-    useApiRouteWithSamePath(DetailsSlugIdGet);
+  const { data, error, refresh } = useApiRouteWithSamePath(DetailsSlugIdGet);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 
@@ -228,7 +227,7 @@ export function DetailsSlugIdPage() {
                 Question.length > 0 &&
                   form(
                     {
-                      action: `/api/details/${params.slug}/${params.id}/host`,
+                      action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
                       class: "inline",
                       method: "POST"
                     },

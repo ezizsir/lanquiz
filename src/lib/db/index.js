@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import orderBy from "lodash/orderBy.js";
+import { ok } from "node:assert/strict";
 
 import * as schema from "./schema.js";
 
@@ -60,7 +61,11 @@ export async function dbSelect() {
           },
           { streak: 0, sum: 0 }
         ),
-        user: User.filter(({ id }) => id == play.userId)[0]
+        user: (() => {
+          const user = User.find(({ id }) => id == play.userId);
+          ok(user);
+          return user;
+        })()
       })).sort((a, b) => b.score.sum - a.score.sum),
       question: orderBy(
         quiz.Question.map((question) => ({

@@ -1,3 +1,4 @@
+import { ok } from "node:assert/strict";
 import Slug from "slug";
 
 import { db } from "../../../lib/db/index.js";
@@ -8,7 +9,7 @@ import { CreatePost } from "./types.js";
 export const CreateServer = {
   post: endpoint(CreatePost, async ({ input }) => {
     const slug = Slug(input.title, { locale: input.lang, lower: true });
-    const [{ id }] = await db
+    const [quiz] = await db
       .insert(QuizTable)
       .values({
         createdAt: Date.now(),
@@ -18,8 +19,9 @@ export const CreateServer = {
         title: input.title
       })
       .returning();
+    ok(quiz);
     return redirect(
-      `/details/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`,
+      `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );
   })
