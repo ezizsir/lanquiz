@@ -12,6 +12,21 @@ import {
   StringSchema
 } from "valibot";
 
+export type PathMethodServer = Record<
+  string,
+  Record<
+    string,
+    {
+      handler: (request: Request, response: Response) => Promise<void>;
+      input: ObjectSchema<ObjectEntries, undefined>;
+      outputs: Record<
+        number,
+        ObjectSchema<ObjectEntries, undefined> | StringSchema<undefined>
+      >;
+    }
+  >
+>;
+
 export type ServerEndpoint = <
   Input extends ObjectEntries,
   Status extends number,
@@ -82,18 +97,3 @@ interface ServerResponseInit<
   headers?: ServerHeaders<ContentType>;
   status: Status;
 }
-
-type ServerRouter = Record<
-  string,
-  Record<
-    string,
-    {
-      handler: (request: Request, response: Response) => Promise<void>;
-      input: ObjectSchema<ObjectEntries, undefined>;
-      outputs: Record<
-        number,
-        ObjectSchema<ObjectEntries, undefined> | StringSchema<undefined>
-      >;
-    }
-  >
->;

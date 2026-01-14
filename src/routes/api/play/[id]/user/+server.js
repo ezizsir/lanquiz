@@ -4,11 +4,11 @@ import { ok } from "node:assert/strict";
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { UserTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
-import { Server } from "../../../../../lib/evikit/server.js";
+import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { PlayIdUserPost } from "./types.js";
 
 export const PlayIdUserServer = {
-  post: Server.endpoint(PlayIdUserPost, async ({ input }) => {
+  post: endpoint(PlayIdUserPost, async ({ input }) => {
     const { lang, name, nick } = input;
     const intl = await getIntl([lang]);
     const { Quiz, User } = await dbSelect();
@@ -16,7 +16,7 @@ export const PlayIdUserServer = {
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
     if (!quiz) {
-      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 400);
+      return text(intl.formatMessage({ id: "Quiz not found" }), 400);
     }
     const host = quiz.Host.find(({ Play }) =>
       Play.some(({ id }) => id == input.id)
@@ -32,6 +32,6 @@ export const PlayIdUserServer = {
     if (name) {
       await db.update(UserTable).set({ name }).where(eq(UserTable.id, user.id));
     }
-    return Server.redirect(`/play/${encodeURIComponent(play.id)}`, 302);
+    return redirect(`/play/${encodeURIComponent(play.id)}`, 302);
   })
 };

@@ -3,7 +3,7 @@ import swaggerUi from "swagger-ui-express";
 
 import pkg from "../package.json" with { type: "json" };
 import { acceptLanguages } from "./lib/accept.js";
-import { Server } from "./lib/evikit/server.js";
+import { router } from "./lib/evikit/server.js";
 import { HomeServer } from "./routes/api/+server.js";
 import { AllHostsServer } from "./routes/api/all-hosts/+server.js";
 import { CreateServer } from "./routes/api/create/+server.js";
@@ -26,35 +26,28 @@ acceptLanguages();
 
 export function api() {
   const app = express();
-
-  const { router } = Server.router(app, {
-    "/api": HomeServer,
-    "/api/all-hosts": AllHostsServer,
-    "/api/create": CreateServer,
-    "/api/details/:slug/:id": DetailsSlugIdServer,
-    "/api/details/:slug/:id/delete": DetailsSlugIdDeleteServer,
-    "/api/details/:slug/:id/host": DetailsSlugIdHostServer,
-    "/api/host/:pin": HostPinServer,
-    "/api/host/:pin/ask": HostPinAskServer,
-    "/api/import": ImportServer,
-    "/api/play": PlayServer,
-    "/api/play/:id": PlayIdServer,
-    "/api/play/:id/pick": PlayIdPickServer,
-    "/api/play/:id/user": PlayIdUserServer,
-    "/api/question": QuestionServer,
-    "/api/question/:id": QuestionIdServer,
-    "/api/question/:id/after": QuestionIdAfterServer,
-    "/api/question/:id/delete": QuestionIdDeleteServer
-  });
-
-  const documentation = Server.documentation({
-    router,
-    serverUrl: process.env.ORIGIN || "",
-    title: pkg.name,
-    version: pkg.version
-  });
-  app.get("/openapi.json", (_, res) => res.json(documentation));
-  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(documentation));
-
+  const { openapi } = router(
+    { app, pkg, serverUrl: process.env.ORIGIN || "" },
+    {
+      "/api": HomeServer,
+      "/api/all-hosts": AllHostsServer,
+      "/api/create": CreateServer,
+      "/api/details/:slug/:id": DetailsSlugIdServer,
+      "/api/details/:slug/:id/delete": DetailsSlugIdDeleteServer,
+      "/api/details/:slug/:id/host": DetailsSlugIdHostServer,
+      "/api/host/:pin": HostPinServer,
+      "/api/host/:pin/ask": HostPinAskServer,
+      "/api/import": ImportServer,
+      "/api/play": PlayServer,
+      "/api/play/:id": PlayIdServer,
+      "/api/play/:id/pick": PlayIdPickServer,
+      "/api/play/:id/user": PlayIdUserServer,
+      "/api/question": QuestionServer,
+      "/api/question/:id": QuestionIdServer,
+      "/api/question/:id/after": QuestionIdAfterServer,
+      "/api/question/:id/delete": QuestionIdDeleteServer
+    }
+  );
+  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(openapi));
   return app;
 }

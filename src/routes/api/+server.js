@@ -1,9 +1,9 @@
 import { dbSelect } from "../../lib/db/index.js";
-import { Server } from "../../lib/evikit/server.js";
+import { endpoint, json } from "../../lib/evikit/server.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {
-  get: Server.endpoint(HomeGet, async ({ input: { playId } }) => {
+  get: endpoint(HomeGet, async ({ input: { playId } }) => {
     const { now, Quiz } = await dbSelect();
     const play = Quiz.flatMap(({ Host, title }) =>
       Host.flatMap(({ Play }) =>
@@ -16,6 +16,6 @@ export const HomeServer = {
     )
       .filter(Boolean)
       .at(0);
-    return Server.json({ play, Quiz });
+    return json({ play, Quiz });
   })
 };

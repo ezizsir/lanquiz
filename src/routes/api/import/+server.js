@@ -30,7 +30,7 @@ import {
   QuizTable
 } from "../../../lib/db/schema.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
-import { Server } from "../../../lib/evikit/server.js";
+import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { ImportPost } from "./types.js";
 
 const allowedTags = ["b", "i"];
@@ -108,7 +108,7 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
 }
 
 export const ImportServer = {
-  post: Server.endpoint(ImportPost, async ({ input }) => {
+  post: endpoint(ImportPost, async ({ input }) => {
     const host = "https://create.kahoot.it";
     const cdn = "https://images-cdn.kahoot.it";
     const kahoot = up(fetch, () => ({ baseUrl: host }));
@@ -121,7 +121,7 @@ export const ImportServer = {
       creatorUsername = creatorUsername.trim();
       title = title.trim();
       if (!title || title.length < 10) {
-        return Server.text(
+        return text(
           intl.formatMessage({ id: "Please search or enter URL" }),
           400
         );
@@ -138,7 +138,7 @@ export const ImportServer = {
           )
         : entities.at(0);
       if (!entity) {
-        return Server.text(intl.formatMessage({ id: "Quiz not found" }), 400);
+        return text(intl.formatMessage({ id: "Quiz not found" }), 400);
       }
       quizId = entity.card.uuid;
     }
@@ -183,9 +183,9 @@ export const ImportServer = {
       );
     } catch (e) {
       if (isResponseError(e) && e.status == 400) {
-        return Server.text(intl.formatMessage({ id: "Unsupported URL" }), 400);
+        return text(intl.formatMessage({ id: "Unsupported URL" }), 400);
       } else if (isValidationError(e)) {
-        return Server.text(
+        return text(
           intl.formatMessage({ id: "Quiz has unsupported features" }),
           400
         );
@@ -337,7 +337,7 @@ export const ImportServer = {
         .where(eq(QuizTable.id, quizId));
     }
 
-    return Server.redirect(
+    return redirect(
       `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`,
       302
     );

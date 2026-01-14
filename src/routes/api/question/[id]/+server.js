@@ -3,11 +3,11 @@ import { eq } from "drizzle-orm";
 import { db, dbSelect } from "../../../../lib/db/index.js";
 import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
-import { Server } from "../../../../lib/evikit/server.js";
+import { endpoint, redirect, text } from "../../../../lib/evikit/server.js";
 import { QuestionIdPost } from "./types.js";
 
 export const QuestionIdServer = {
-  post: Server.endpoint(QuestionIdPost, async ({ input }) => {
+  post: endpoint(QuestionIdPost, async ({ input }) => {
     const inputAnswer = (
       typeof input.answer == "string"
         ? [["0", input.answer]]
@@ -31,7 +31,7 @@ export const QuestionIdServer = {
       .filter(Boolean)
       .at(0);
     if (!found) {
-      return Server.text(intl.formatMessage({ id: "Question not found" }), 404);
+      return text(intl.formatMessage({ id: "Question not found" }), 404);
     }
     const { question, quiz } = found;
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
@@ -70,7 +70,7 @@ export const QuestionIdServer = {
       await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
     }
 
-    return Server.redirect(
+    return redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );

@@ -222,23 +222,16 @@ acceptLanguages();
 
 export function api() {
   const app = express();
-
-  const { router } = Server.router(app, {
-    // "/api": HomeServer,
-    // "/api/choice": ChoiceServer,
-    // "/api/question/:id": QuestionIdServer,
-    // "/api/vote": VoteServer
-  });
-
-  const documentation = Server.documentation({
-    router,
-    serverUrl: process.env.ORIGIN || "",
-    title: pkg.name,
-    version: pkg.version
-  });
-  app.get("/openapi.json", (_, res) => res.json(documentation));
-  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(documentation));
-
+  const { openapi } = router(
+    { app, pkg, serverUrl: process.env.ORIGIN || "" },
+    {
+      // "/api": HomeServer,
+      // "/api/choice": ChoiceServer,
+      // "/api/question/:id": QuestionIdServer,
+      // "/api/vote": VoteServer
+    }
+  );
+  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(openapi));
   return app;
 }
 ```
@@ -349,15 +342,7 @@ import { prerender } from "./src/index.js";
 const app = express();
 app.use(api());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
-
-const port = Number(process.env.PORT) || 5173;
-Server.production({
-  app,
-  html: await readFile("./dist/index.html", "utf-8"),
-  origin: process.env.ORIGIN || `http://localhost:${port}`,
-  port,
-  prerender
-});
+production({ app, prerender }, await readFile("./dist/index.html", "utf-8"));
 ```
 
 Configure port in `.env`:
@@ -423,9 +408,9 @@ import { db } from "../../lib/db/index.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {
-  get: Server.endpoint(HomeGet, async ({ input }) => {
+  get: endpoint(HomeGet, async ({ input }) => {
     const Question = await db.query.QuestionTable.findMany();
-    return Server.json({ Question });
+    return json({ Question });
   })
 };
 ```
@@ -506,19 +491,16 @@ import { db } from "../../../../lib/db/index.js";
 import { QuestionIdGet } from "./types.js";
 
 export const QuestionIdServer = {
-  get: Server.endpoint(QuestionIdGet, async ({ input }) => {
+  get: endpoint(QuestionIdGet, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const Question = await db.query.QuestionTable.findMany({
       with: { Choice: true }
     });
     const question = Question.find(({ id }) => id == input.id);
     if (!question) {
-      return Server.text(
-        intl.formatMessage({ id: "Question does not exist" }),
-        404
-      );
+      return text(intl.formatMessage({ id: "Question does not exist" }), 404);
     }
-    return Server.json({ question });
+    return json({ question });
   })
 };
 ```
@@ -587,16 +569,13 @@ import { db } from " ../../../lib/db/index.js";
 import { ChoicePost } from "./types.js";
 
 export const ChoiceServer = {
-  post: Server.endpoint(ChoicePost, async ({ input }) => {
+  post: endpoint(ChoicePost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
 
     const Question = await db.query.QuestionTable.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
     if (!question) {
-      return Server.text(
-        intl.formatMessage({ id: "Question does not exist" }),
-        400
-      );
+      return text(intl.formatMessage({ id: "Question does not exist" }), 400);
     }
 
     const [{ id }] = await db
@@ -604,16 +583,12 @@ export const ChoiceServer = {
       .values({ questionId: question.id, text: input.text, votes: 1 })
       .returning();
 
-    return Server.redirect(
-      `/question/${encodeURIComponent(question.id)}`,
-      302,
-      {
-        cookies: {
-          // Note: just an example. Use cookies sparingly, e.g. for session id.
-          ownSuggestionId: id
-        }
+    return redirect(`/question/${encodeURIComponent(question.id)}`, 302, {
+      cookies: {
+        // Note: just an example. Use cookies sparingly, e.g. for session id.
+        ownSuggestionId: id
       }
-    );
+    });
   })
 };
 ```
@@ -671,11 +646,11 @@ import { db } from "../../../lib/db/index.js";
 import { QuestionIdVotePost } from "./types.js";
 
 export const VoteServer = {
-  post: Server.endpoint(QuestionIdVotePost, async ({ input }) => {
+  post: endpoint(QuestionIdVotePost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
 
     if (input.choiceId == input.ownSuggestionId) {
-      return Server.text(
+      return text(
         intl.formatMessage({
           id: "You suggested this choice, it already has your vote"
         }),
@@ -686,7 +661,7 @@ export const VoteServer = {
     const Choice = await db.query.ChoiceTable.findMany();
     const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
-      return Server.text(
+      return text(
         intl.formatMessage({ id: "You didn't select a choice" }),
         400
       );
@@ -697,7 +672,7 @@ export const VoteServer = {
       .set({ votes: choice.votes + 1 })
       .where(eq(ChoiceTable.id, choice.id));
 
-    return Server.redirect(`/question/${encodeURIComponent(question.id)}`, 302);
+    return redirect(`/question/${encodeURIComponent(question.id)}`, 302);
   })
 };
 ```

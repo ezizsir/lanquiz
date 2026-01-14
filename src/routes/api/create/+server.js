@@ -2,11 +2,11 @@ import Slug from "slug";
 
 import { db } from "../../../lib/db/index.js";
 import { QuizTable } from "../../../lib/db/schema.js";
-import { Server } from "../../../lib/evikit/server.js";
+import { endpoint, redirect } from "../../../lib/evikit/server.js";
 import { CreatePost } from "./types.js";
 
 export const CreateServer = {
-  post: Server.endpoint(CreatePost, async ({ input }) => {
+  post: endpoint(CreatePost, async ({ input }) => {
     const slug = Slug(input.title, { locale: input.lang, lower: true });
     const [{ id }] = await db
       .insert(QuizTable)
@@ -18,7 +18,7 @@ export const CreateServer = {
         title: input.title
       })
       .returning();
-    return Server.redirect(
+    return redirect(
       `/details/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`,
       302
     );
