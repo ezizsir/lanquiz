@@ -1,22 +1,11 @@
-import { string } from "valibot";
-
 import { db, dbSelect } from "../../../lib/db/index.js";
 import { QuestionTable } from "../../../lib/db/schema.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
 import { Server } from "../../../lib/evikit/server.js";
-import { QuestionPostInput } from "./types.js";
+import { QuestionPost } from "./types.js";
 
 export const QuestionServer = {
-  post: Server.endpoint({
-    input: {
-      accept: "application/x-www-form-urlencoded",
-      schema: QuestionPostInput
-    },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 400 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(QuestionPost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.quizId);

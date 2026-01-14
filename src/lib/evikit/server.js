@@ -49,7 +49,7 @@ export const Server = {
                               schema: toJsonSchema(
                                 object(
                                   Object.fromEntries(
-                                    Object.entries(input.schema.entries).filter(
+                                    Object.entries(input.entries).filter(
                                       ([name]) => !parameters.includes(name)
                                     )
                                   )
@@ -62,16 +62,16 @@ export const Server = {
                       }
                     : undefined),
                   responses: Object.fromEntries(
-                    outputs.map(({ schema, status }) => [
+                    Object.entries(outputs).map(([status, schema]) => [
                       status,
                       {
                         content: {
                           ["application/json"]: { schema: toJsonSchema(schema) }
                         },
                         description:
-                          status == 200
+                          status == "200"
                             ? "OK"
-                            : status == 302
+                            : status == "302"
                               ? "Found"
                               : "Bad Request"
                       }
@@ -88,66 +88,62 @@ export const Server = {
   },
 
   /** @type {import("./server-generic.js").ServerEndpoint} */
-  endpoint({ input, outputs }) {
+  endpoint({ input, outputs }, handler) {
     return {
-      handler(handler) {
-        return {
-          handler: async (request, response) => {
-            let contentType, cookies, headers, output, status;
-            try {
-              ({ contentType, cookies, headers, output, status } = parse(
-                union(
-                  outputs.map(({ schema, status }) =>
-                    object({
-                      contentType: optional(string()),
-                      cookies: optional(
-                        record(string(), object({ value: string() }))
-                      ),
-                      headers: optional(record(string(), string())),
-                      output: schema,
-                      status: picklist([status])
-                    })
-                  )
-                ),
-                await handler({
-                  input: parse(input.schema, {
-                    ...request.cookies,
-                    ...request.params,
-                    ...request.body
-                  })
+      handler: async (request, response) => {
+        let contentType, cookies, headers, output, status;
+        try {
+          ({ contentType, cookies, headers, output, status } = parse(
+            union(
+              Object.entries(outputs).map(([status, schema]) =>
+                object({
+                  contentType: optional(string()),
+                  cookies: optional(
+                    record(string(), object({ value: string() }))
+                  ),
+                  headers: optional(record(string(), string())),
+                  output: schema,
+                  status: picklist([Number(status)])
                 })
-              ));
-              response.status(status);
-              if (headers) {
-                for (const [name, value] of Object.entries(headers)) {
-                  if (name.toLowerCase() != "content-type") {
-                    response.setHeader(name, value);
-                  }
-                }
+              )
+            ),
+            await handler({
+              input: parse(input, {
+                ...request.cookies,
+                ...request.params,
+                ...request.body
+              })
+            })
+          ));
+          response.status(Number(status));
+          if (headers) {
+            for (const [name, value] of Object.entries(headers)) {
+              if (name.toLowerCase() != "content-type") {
+                response.setHeader(name, value);
               }
-              if (cookies) {
-                for (const [name, { value }] of Object.entries(cookies)) {
-                  response.cookie(name, value);
-                }
-              }
-              if (contentType == "application/json") {
-                response.json(output);
-              } else {
-                response.setHeader("content-type", contentType || "text/plain");
-                response.send(output);
-              }
-            } catch (/** @type {any} */ error) {
-              console.error(error);
-              response
-                .status(error instanceof ValiError ? 400 : 500)
-                .setHeader("content-type", "text/plain")
-                .send(error.message);
             }
-          },
-          input,
-          outputs
-        };
-      }
+          }
+          if (cookies) {
+            for (const [name, { value }] of Object.entries(cookies)) {
+              response.cookie(name, value);
+            }
+          }
+          if (contentType == "application/json") {
+            response.json(output);
+          } else {
+            response.setHeader("content-type", contentType || "text/plain");
+            response.send(output);
+          }
+        } catch (/** @type {any} */ error) {
+          console.error(error);
+          response
+            .status(error instanceof ValiError ? 400 : 500)
+            .setHeader("content-type", "text/plain")
+            .send(error.message);
+        }
+      },
+      input,
+      outputs
     };
   },
 

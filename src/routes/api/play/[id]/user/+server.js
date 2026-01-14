@@ -1,24 +1,14 @@
 import { eq } from "drizzle-orm";
 import { ok } from "node:assert/strict";
-import { string } from "valibot";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { UserTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
 import { Server } from "../../../../../lib/evikit/server.js";
-import { PlayIdUserPostInput } from "./types.js";
+import { PlayIdUserPost } from "./types.js";
 
 export const PlayIdUserServer = {
-  post: Server.endpoint({
-    input: {
-      accept: "application/x-www-form-urlencoded",
-      schema: PlayIdUserPostInput
-    },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 400 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(PlayIdUserPost, async ({ input }) => {
     const { lang, name, nick } = input;
     const intl = await getIntl([lang]);
     const { Quiz, User } = await dbSelect();

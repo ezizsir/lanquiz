@@ -30,12 +30,10 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { PlayIdGetOutput } from "../../api/play/[id]/types.js";
+import { PlayIdGet } from "../../api/play/[id]/types.js";
 
 export function PlayIdPage() {
-  const { data, error, params, refresh } = useApiRouteWithSamePath({
-    schema: PlayIdGetOutput
-  });
+  const { data, error, params, refresh } = useApiRouteWithSamePath(PlayIdGet);
   const pick = useEnhance({ refresh });
   const user = useEnhance({ refresh });
   const intl = useIntl();

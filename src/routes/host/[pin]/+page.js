@@ -26,12 +26,10 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { HostPinGetOutput } from "../../api/host/[pin]/types.js";
+import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
-  const { data, params, refresh } = useApiRouteWithSamePath({
-    schema: HostPinGetOutput
-  });
+  const { data, params, refresh } = useApiRouteWithSamePath(HostPinGet);
   const askPost = useEnhance({ refresh });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();

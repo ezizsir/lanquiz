@@ -35,12 +35,11 @@ import {
   questionImageOrFavicon
 } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
-import { DetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/types.js";
+import { DetailsSlugIdGet } from "../../../api/details/[slug]/[id]/types.js";
 
 export function DetailsSlugIdPage() {
-  const { data, error, params, refresh } = useApiRouteWithSamePath({
-    schema: DetailsSlugIdGetOutput
-  });
+  const { data, error, params, refresh } =
+    useApiRouteWithSamePath(DetailsSlugIdGet);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 

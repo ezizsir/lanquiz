@@ -1,24 +1,13 @@
 import { eq } from "drizzle-orm";
-import { string } from "valibot";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { QuizTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
 import { Server } from "../../../../../lib/evikit/server.js";
-import {
-  DetailsSlugIdGetInput,
-  DetailsSlugIdGetOutput,
-  DetailsSlugIdPostInput
-} from "./types.js";
+import { DetailsSlugIdGet, DetailsSlugIdPost } from "./types.js";
 
 export const DetailsSlugIdServer = {
-  get: Server.endpoint({
-    input: { schema: DetailsSlugIdGetInput },
-    outputs: [
-      { schema: DetailsSlugIdGetOutput, status: 200 },
-      { schema: string(), status: 404 }
-    ]
-  }).handler(async ({ input }) => {
+  get: Server.endpoint(DetailsSlugIdGet, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
@@ -28,16 +17,7 @@ export const DetailsSlugIdServer = {
     return Server.json({ params: input, quiz });
   }),
 
-  post: Server.endpoint({
-    input: {
-      accept: "application/x-www-form-urlencoded",
-      schema: DetailsSlugIdPostInput
-    },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 404 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(DetailsSlugIdPost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);

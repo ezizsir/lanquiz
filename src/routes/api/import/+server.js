@@ -31,7 +31,7 @@ import {
 } from "../../../lib/db/schema.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
 import { Server } from "../../../lib/evikit/server.js";
-import { ImportPostInput } from "./types.js";
+import { ImportPost } from "./types.js";
 
 const allowedTags = ["b", "i"];
 
@@ -108,16 +108,7 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
 }
 
 export const ImportServer = {
-  post: Server.endpoint({
-    input: {
-      accept: "application/x-www-form-urlencoded",
-      schema: ImportPostInput
-    },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 400 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(ImportPost, async ({ input }) => {
     const host = "https://create.kahoot.it";
     const cdn = "https://images-cdn.kahoot.it";
     const kahoot = up(fetch, () => ({ baseUrl: host }));

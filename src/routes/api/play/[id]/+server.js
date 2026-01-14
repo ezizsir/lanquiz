@@ -1,19 +1,12 @@
 import { ok } from "node:assert/strict";
-import { string } from "valibot";
 
 import { dbSelect } from "../../../../lib/db/index.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
 import { Server } from "../../../../lib/evikit/server.js";
-import { PlayIdGetInput, PlayIdGetOutput } from "./types.js";
+import { PlayIdGet } from "./types.js";
 
 export const PlayIdServer = {
-  get: Server.endpoint({
-    input: { schema: PlayIdGetInput },
-    outputs: [
-      { schema: PlayIdGetOutput, status: 200 },
-      { schema: string(), status: 404 }
-    ]
-  }).handler(async ({ input }) => {
+  get: Server.endpoint(PlayIdGet, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const { Quiz, User } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>

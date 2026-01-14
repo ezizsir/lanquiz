@@ -13,58 +13,45 @@ import {
 } from "valibot";
 
 export type ServerEndpoint = <
-  Accept extends KnownContentType,
   Input extends ObjectEntries,
   Status extends number,
-  ContentType extends KnownContentType,
   Output extends ObjectEntries,
-  Outputs extends {
-    contentType?: ContentType;
-    headers?: ServerHeaders<ContentType>;
-    schema: ObjectSchema<Output, undefined> | StringSchema<undefined>;
-    status: Status;
-  }[]
->({
-  input,
-  outputs
-}: {
-  input: {
-    accept?: Accept;
-    schema: ObjectSchema<Input, undefined>;
-  };
-  outputs: Outputs;
-}) => {
-  handler(
-    handler: (req: {
-      input: InferOutput<ObjectSchema<Input, undefined>>;
-    }) => Promise<
-      ServerOutput<
-        InferOutput<Outputs[number]["schema"]>,
-        Outputs[number]["status"],
-        Outputs[number]["contentType"]
-      >
-    >
-  ): {
-    handler: (request: Request, response: Response) => Promise<void>;
-    input: typeof input;
+  Outputs extends Record<
+    Status,
+    ObjectSchema<Output, undefined> | StringSchema<undefined>
+  >,
+  RouteType extends {
+    input: ObjectSchema<Input, undefined>;
     outputs: Outputs;
-  };
+  }
+>(
+  routeType: RouteType,
+  handler: (req: {
+    input: InferOutput<RouteType["input"]>;
+  }) => Promise<
+    ServerOutput<
+      InferOutput<RouteType["outputs"][keyof RouteType["outputs"]]>,
+      keyof RouteType["outputs"]
+    >
+  >
+) => {
+  handler: (request: Request, response: Response) => Promise<void>;
+  input: typeof input;
+  outputs: Outputs;
 };
 
-export type ServerJson = <Output>(
-  output: Output
-) => ServerOutput<Output, 200, "application/json">;
+export type ServerJson = <Output>(output: Output) => ServerOutput<Output, 200>;
 
 export type ServerRedirect = <Status extends number>(
   location: string,
   status: Status,
   init?: { cookies: ServerCookies }
-) => ServerOutput<string, Status, "text/plain">;
+) => ServerOutput<string, Status>;
 
 export type ServerText = <Status extends number>(
   text: string,
   status: Status
-) => ServerOutput<string, Status, "text/plain">;
+) => ServerOutput<string, Status>;
 
 type Assign<T, U> = Omit<T, keyof U> & U;
 
@@ -80,11 +67,7 @@ type ServerHeaders<ContentType extends KnownContentType> = Assign<
   Partial<Record<"Content-Type" | "content-type", ContentType>>
 >;
 
-interface ServerOutput<
-  Output,
-  Status extends number,
-  ContentType extends KnownContentType | null
-> {
+interface ServerOutput<Output, Status extends number> {
   contentType: ContentType;
   cookies?: ServerCookies;
   headers?: ServerHeaders<ContentType>;
@@ -106,13 +89,11 @@ type ServerRouter = Record<
     string,
     {
       handler: (request: Request, response: Response) => Promise<void>;
-      input: { schema: ObjectSchema<ObjectEntries, undefined> };
-      outputs: {
-        schema:
-          | ObjectSchema<ObjectEntries, undefined>
-          | StringSchema<undefined>;
-        status: number;
-      }[];
+      input: ObjectSchema<ObjectEntries, undefined>;
+      outputs: Record<
+        number,
+        ObjectSchema<ObjectEntries, undefined> | StringSchema<undefined>
+      >;
     }
   >
 >;

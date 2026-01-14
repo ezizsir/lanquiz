@@ -27,11 +27,14 @@ export function queryApiRouteWithSamePath({ host, lang, path, schema }) {
 }
 
 /** @type {import("./use-api-route-with-same-path-template.js").UseApiRouteWithSamePathTemplate} */
-export function useApiRouteWithSamePath({ schema }) {
+export function useApiRouteWithSamePath(routeType) {
   const { params, path } = useRoute();
   const queryClient = useQueryClient();
 
-  const { queryFn, queryKey } = queryApiRouteWithSamePath({ path, schema });
+  const { queryFn, queryKey } = queryApiRouteWithSamePath({
+    path,
+    schema: routeType.outputs[200]
+  });
   const { data, error } = useQuery({ queryFn, queryKey });
 
   return {

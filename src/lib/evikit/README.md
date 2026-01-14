@@ -400,15 +400,18 @@ import { array, object, string } from "valibot";
 
 import * as schema from "../../lib/db/schema.js";
 
-export const HomeGetInput = object({
-  // `lang` comes from the accept-language header.
-  // Falls back to "en" if not found in your acceptLanguages.
-  lang: string()
-});
-
-export const HomeGetOutput = object({
-  Question: array(createSelectSchema(schema.QuestionTable))
-});
+export const HomeGet = {
+  input: object({
+    // `lang` comes from the accept-language header.
+    // Falls back to "en" if not found in your acceptLanguages.
+    lang: string()
+  }),
+  outputs: {
+    200: object({
+      Question: array(createSelectSchema(schema.QuestionTable))
+    })
+  }
+};
 ```
 
 Code the API server endpoint in `src/routes/api/+server.js`:
@@ -417,12 +420,10 @@ Code the API server endpoint in `src/routes/api/+server.js`:
 import { Server } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
+import { HomeGet } from "./types.js";
 
 export const HomeServer = {
-  get: Server.endpoint({
-    input: { schema: HomeGetInput },
-    outputs: [{ schema: HomeGetOutput, status: 200 }]
-  }).handler(async ({ input }) => {
+  get: Server.endpoint(HomeGet, async ({ input }) => {
     const Question = await db.query.QuestionTable.findMany();
     return Server.json({ Question });
   })
@@ -437,10 +438,10 @@ Render a Preact page route: `src/routes/+page.js`:
 import { a, h1, li, p, ul, useApiRouteWithSamePath, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 
-import { HomeGetOutput } from "./api/types.js";
+import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath({ schema: HomeGetOutput });
+  const { data } = useApiRouteWithSamePath(HomeGet);
   const intl = useIntl();
   useTitle(intl.formatMessage({ id: "Questions" }));
 
@@ -480,17 +481,18 @@ import { array, object, string } from "valibot";
 
 import * as schema from "../../../../lib/db/schema.js";
 
-export const QuestionIdGetInput = object({
-  id: string(),
-  lang: string()
-});
-
-export const QuestionIdGetOutput = object({
-  question: object({
-    ...createSelectSchema(schema.QuestionTable).entries,
-    Choice: array(createSelectSchema(schema.ChoiceTable))
-  })
-});
+export const QuestionIdGet = {
+  input: object({ id: string(), lang: string() }),
+  outputs: {
+    200: object({
+      question: object({
+        ...createSelectSchema(schema.QuestionTable).entries,
+        Choice: array(createSelectSchema(schema.ChoiceTable))
+      })
+    }),
+    404: string()
+  }
+};
 ```
 
 Server endpoint: `src/routes/api/question/[id]/+server.js`:
@@ -501,15 +503,10 @@ import { Server } from "evikit/server";
 import { string } from "valibot";
 
 import { db } from "../../../../lib/db/index.js";
+import { QuestionIdGet } from "./types.js";
 
 export const QuestionIdServer = {
-  get: Server.endpoint({
-    input: { schema: QuestionIdGetInput },
-    outputs: [
-      { schema: QuestionIdGetOutput, status: 200 },
-      { schema: string(), status: 404 }
-    ]
-  }).handler(async ({ input }) => {
+  get: Server.endpoint(QuestionIdGet, async ({ input }) => {
     const intl = await getIntl([input.lang]);
     const Question = await db.query.QuestionTable.findMany({
       with: { Choice: true }
@@ -536,10 +533,10 @@ import { h1, main, useApiRouteWithSamePath, useEnhance, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
+import { QuestionIdGet } from "../../api/question/[id]/types.js";
+
 export function QuestionIdPage() {
-  const { data, error, refresh } = useApiRouteWithSamePath({
-    schema: QuestionIdGetOutput
-  });
+  const { data, error, refresh } = useApiRouteWithSamePath(QuestionIdGet);
   const vote = useEnhance({ refresh });
   const suggest = useEnhance({ refresh });
   const intl = useIntl();
@@ -569,11 +566,14 @@ Types: `src/routes/api/choice/types.js`:
 ```js
 import { object, string } from "valibot";
 
-export const ChoicePostInput = object({
-  lang: string(),
-  questionId: string(),
-  text: string()
-});
+export const ChoicePost = {
+  input: object({
+    lang: string(),
+    questionId: string(),
+    text: string()
+  })
+  outputs: { 302: string(), 400: string() }
+};
 ```
 
 Server endpoint: `src/routes/api/choice/+server.js`:
@@ -584,15 +584,10 @@ import { Server } from "evikit/server";
 import { object, string } from "valibot";
 
 import { db } from " ../../../lib/db/index.js";
+import { ChoicePost } from "./types.js";
 
 export const ChoiceServer = {
-  post: Server.endpoint({
-    input: { schema: ChoicePostInput },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 400 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(ChoicePost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
 
     const Question = await db.query.QuestionTable.findMany();
@@ -655,11 +650,14 @@ Types: `src/routes/api/vote/types.js`:
 ```js
 import { object, optional, string } from "valibot";
 
-export const QuestionIdVotePostInput = object({
-  choiceId: string(),
-  lang: string(),
-  ownSuggestionId: optional(string()) // Coming from cookie.
-});
+export const QuestionIdVotePost = {
+  input: object({
+    choiceId: string(),
+    lang: string(),
+    ownSuggestionId: optional(string()) // Coming from cookie.
+  }),
+  outputs: { 302: string(), 400: string() }
+};
 ```
 
 Server endpoint: `src/routes/api/vote/+server.js`:
@@ -669,16 +667,11 @@ import { getIntl } from "evikit";
 import { Server } from "evikit/server";
 import { string } from "valibot";
 
-import { db } from "../../../../../lib/db/index.js";
+import { db } from "../../../lib/db/index.js";
+import { QuestionIdVotePost } from "./types.js";
 
 export const VoteServer = {
-  post: Server.endpoint({
-    input: { schema: QuestionIdVotePostInput },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 400 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(QuestionIdVotePost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
 
     if (input.choiceId == input.ownSuggestionId) {

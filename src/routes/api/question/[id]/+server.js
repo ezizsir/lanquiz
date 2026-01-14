@@ -1,23 +1,13 @@
 import { eq } from "drizzle-orm";
-import { string } from "valibot";
 
 import { db, dbSelect } from "../../../../lib/db/index.js";
 import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
 import { Server } from "../../../../lib/evikit/server.js";
-import { QuestionIdInput } from "./types.js";
+import { QuestionIdPost } from "./types.js";
 
 export const QuestionIdServer = {
-  post: Server.endpoint({
-    input: {
-      accept: "application/x-www-form-urlencoded",
-      schema: QuestionIdInput
-    },
-    outputs: [
-      { schema: string(), status: 302 },
-      { schema: string(), status: 404 }
-    ]
-  }).handler(async ({ input }) => {
+  post: Server.endpoint(QuestionIdPost, async ({ input }) => {
     const inputAnswer = (
       typeof input.answer == "string"
         ? [["0", input.answer]]
