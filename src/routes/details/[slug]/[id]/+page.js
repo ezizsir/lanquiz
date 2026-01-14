@@ -35,12 +35,17 @@ import {
   questionImageOrFavicon
 } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
+import { DetailsSlugIdHostPost } from "../../../api/details/[slug]/[id]/host/types.js";
 import { DetailsSlugIdGet } from "../../../api/details/[slug]/[id]/types.js";
 
 export function DetailsSlugIdPage() {
   const { data, error, refresh } = useApiRouteWithSamePath(DetailsSlugIdGet);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
+
+  const hostPost = useEnhance({
+    output: DetailsSlugIdHostPost.outputs[302]
+  });
 
   const [edit, setEdit] = useState(false);
   const [previousEdit, setPreviousEdit] = useState(false);
@@ -229,10 +234,16 @@ export function DetailsSlugIdPage() {
                     {
                       action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
                       class: "inline",
-                      method: "POST"
+                      method: "POST",
+                      onSubmit: hostPost.handleSubmit
                     },
                     button(
-                      { class: "btn btn-primary" },
+                      {
+                        class: classNames(
+                          "btn btn-primary",
+                          hostPost.busy && "btn-disabled"
+                        )
+                      },
                       intl.formatMessage({ id: "Host quiz" })
                     )
                   ),

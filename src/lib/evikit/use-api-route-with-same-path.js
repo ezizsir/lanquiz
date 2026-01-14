@@ -1,18 +1,18 @@
 import createHttpError from "http-errors";
-import { useRoute } from "preact-iso";
+import { useLocation, useRoute } from "preact-iso";
 import { parse } from "valibot";
 
 import { useQuery, useQueryClient } from "./query.js";
 
-/** @param {{ host?: string, lang?: string, path: string, schema?: any }} props */
-export function queryApiRouteWithSamePath({ host, lang, path, schema }) {
+/** @param {{ lang?: string, origin: string | undefined, path: string, schema?: any }} props */
+export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
   const queryKey =
     path == "/" ? ["home"] : path.split("/").slice(1).map(decodeURIComponent);
 
   return {
     queryFn: async () => {
       const response = await fetch(
-        (host || "") +
+        (origin || "") +
           path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"),
         { headers: lang ? { "Accept-Language": lang } : {} }
       );
@@ -30,8 +30,10 @@ export function queryApiRouteWithSamePath({ host, lang, path, schema }) {
 export function useApiRouteWithSamePath(routeType) {
   const { params, path } = useRoute();
   const queryClient = useQueryClient();
+  const { url } = useLocation();
 
   const { queryFn, queryKey } = queryApiRouteWithSamePath({
+    origin: url[0] == "/" ? undefined : new URL(url).origin,
     path,
     schema: routeType.outputs[200]
   });

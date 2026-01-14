@@ -17,13 +17,16 @@ import {
 } from "../lib/evikit/html.js";
 import { useIntl } from "../lib/evikit/intl.js";
 import { useApiRouteWithSamePath } from "../lib/evikit/use-api-route-with-same-path.js";
+import { useEnhance } from "../lib/evikit/use-enhance.js";
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
+import { PlayPost } from "./api/play/types.js";
 import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
   const { data } = useApiRouteWithSamePath(HomeGet);
+  const playPost = useEnhance({ output: PlayPost.outputs[302] });
   const intl = useIntl();
   useTitle("Lanquiz");
 
@@ -34,7 +37,12 @@ export function HomePage() {
     ? div(
         null,
         form(
-          { action: "/api/play", class: "p-4", method: "POST" },
+          {
+            action: "/api/play",
+            class: "p-4",
+            method: "POST",
+            onSubmit: playPost.handleSubmit
+          },
           input({
             class: "input",
             id: "playId",
@@ -59,7 +67,12 @@ export function HomePage() {
             { class: "mt-3" },
             h(
               "button",
-              { class: "btn btn-primary" },
+              {
+                class: classNames(
+                  "btn btn-primary",
+                  playPost.busy && "btn-disabled"
+                )
+              },
               intl.formatMessage({ id: "Play quiz" })
             )
           )

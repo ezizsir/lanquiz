@@ -44,10 +44,25 @@ export function endpoint({ input, outputs }, handler) {
             })
           })
         ));
-        response.status(Number(status));
+        const location = headers
+          ? Object.entries(headers).find(
+              ([name]) => name.toLowerCase() == "location"
+            )?.[1]
+          : undefined;
+        const opaqueRedirectWorkaround =
+          request.header("accept") == "application/json" && location
+            ? { location, status }
+            : undefined;
+        if (!opaqueRedirectWorkaround) {
+          response.status(status);
+        }
         if (headers) {
           for (const [name, value] of Object.entries(headers)) {
-            if (name.toLowerCase() != "content-type") {
+            const lower = name.toLowerCase();
+            if (
+              lower != "content-type" &&
+              (lower != "location" || !opaqueRedirectWorkaround)
+            ) {
               response.setHeader(name, value);
             }
           }
@@ -59,6 +74,8 @@ export function endpoint({ input, outputs }, handler) {
         }
         if (contentType == "application/json") {
           response.json(output);
+        } else if (opaqueRedirectWorkaround) {
+          response.json({ opaqueRedirectWorkaround });
         } else {
           response.setHeader("content-type", contentType || "text/plain");
           response.send(output);

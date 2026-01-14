@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
+import { useLocation } from "preact-iso";
 import { useEffect } from "preact/hooks";
 
 import { ErrorPage } from "../../+error.js";
@@ -38,6 +39,7 @@ export function PlayIdPage() {
   const user = useEnhance({ refresh });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
+  const { url } = useLocation();
 
   useEffect(() => {
     let length = 0;
@@ -47,7 +49,9 @@ export function PlayIdPage() {
         isFetching = true;
         let text;
         try {
-          text = await (await fetch(`/api/all-hosts`)).text();
+          text = await (
+            await fetch(`${new URL(url).origin}/api/all-hosts`)
+          ).text();
         } finally {
           isFetching = false;
         }
@@ -78,7 +82,7 @@ export function PlayIdPage() {
   );
 
   useEffect(() => {
-    scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [question?.id]);
 
   useTitle(

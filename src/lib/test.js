@@ -1,0 +1,50 @@
+import { cleanup } from "@testing-library/preact";
+import { JSDOM } from "jsdom";
+import { ok } from "node:assert/strict";
+import { createServer } from "node:http";
+import { after, mock } from "node:test";
+
+/** @param {string} url */
+export function jsdom(url) {
+  const { window } = new JSDOM("", { url });
+  const alert = mock.fn();
+  const setHref = mock.fn();
+  const location = new Proxy(window.location, {
+    set: (target, property, value) => {
+      if (property == "href") {
+        setHref(value);
+      } else {
+        Object.assign(target, { [property]: value });
+      }
+      return true;
+    }
+  });
+  Object.assign(window, { alert, location });
+  Object.assign(globalThis, {
+    addEventListener: window.addEventListener,
+    alert,
+    document: window.document,
+    location,
+    removeEventListener: window.removeEventListener,
+    scrollTo: window.scrollTo,
+    window
+  });
+  after(async () => {
+    await cleanup();
+  });
+  return { alert, setHref };
+}
+
+/** @param {{ api(): import("express").Express }} props */
+export async function temporary({ api }) {
+  const server = createServer(api());
+  await new Promise((resolve) => {
+    server.listen(resolve);
+  });
+  after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+  });
+  const address = server.address();
+  ok(address && typeof address != "string");
+  return { origin: `http://localhost:${address.port}` };
+}

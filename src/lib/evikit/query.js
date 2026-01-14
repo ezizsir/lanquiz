@@ -19,8 +19,6 @@ import { useContext, useEffect, useState } from "preact/hooks";
 const QueryHash = (key) => key.map(encodeURIComponent).join("/");
 
 export class QueryClient {
-  defaultOptions = { queries: { staleTime: Number.MAX_VALUE } };
-
   state =
     /** @type {{ queries: Queries, setQueries: (map: (queries: Queries) => Queries) => void }} */ ({
       queries: [],

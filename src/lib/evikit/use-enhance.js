@@ -1,3 +1,4 @@
+import createHttpError from "http-errors";
 import { useState } from "preact/hooks";
 import { parse } from "valibot";
 
@@ -37,7 +38,8 @@ export function useEnhance({ output, refresh }) {
       const response = await fetch(form.action, {
         body: body.toString(),
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=utf-8"
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded"
         },
         method: form.method,
         redirect: "manual" // Do not follow, just run callback.
@@ -46,11 +48,22 @@ export function useEnhance({ output, refresh }) {
         throw new Error(await response.text());
       }
       if (output) {
-        result = parse(output, await response.json());
+        const json = await response.json();
+        if (json.opaqueRedirectWorkaround) {
+          throw createHttpError(
+            json.opaqueRedirectWorkaround.status,
+            json.opaqueRedirectWorkaround.location
+          );
+        }
+        result = parse(output, json);
       }
     } catch (error) {
-      console.error(error);
-      alert(error instanceof Error ? error.message : "😥");
+      if (createHttpError.isHttpError(error) && error.statusCode == 302) {
+        location.href = error.message;
+      } else {
+        console.error(error);
+        alert(error instanceof Error ? error.message : "😥");
+      }
       return;
     } finally {
       setTimeout(() => {

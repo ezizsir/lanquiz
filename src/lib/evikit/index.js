@@ -80,8 +80,8 @@ export async function ssr({ App, data }) {
   });
   await queryClient.prefetchQuery(
     queryApiRouteWithSamePath({
-      host: process.env["ORIGIN"] || "http://localhost:5173",
       lang: intl.locale,
+      origin: process.env["ORIGIN"] || "http://localhost:5173",
       path: data.url
     })
   );

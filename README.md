@@ -137,6 +137,12 @@ npm run format && npm run build
 
 Analyze bundle size in `dist/stats.html`.
 
+Run tests:
+
+```sh
+npm test
+```
+
 (Reminder for myself) Publish the latest container for amd64 and arm64:
 
 ```sh

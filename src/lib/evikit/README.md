@@ -780,7 +780,7 @@ Style your app however you like.
 
 ### Testing
 
-**FIXME** A practical integration test for EviKit itself is [Lanquiz](https://codeberg.org/nykula/lanquiz), an app to host quizzes in LAN from a laptop, which is built on top of EviKit. But I haven't had time to write tests for Lanquiz yet. I'm pretty sure I'll use [jsdom](https://github.com/jsdom/jsdom). Probably wrap it all with [Vitest](https://vitest.dev/), though I've had positive experience with [Mocha](https://mochajs.org/) before.
+**FIXME** A practical integration test for EviKit itself is [Lanquiz](https://codeberg.org/nykula/lanquiz), an app to host quizzes in LAN from a laptop, which is built on top of EviKit. But I haven't had time to write tests for Lanquiz yet. I'm pretty sure I'll use [jsdom](https://github.com/jsdom/jsdom) and [node:test](https://nodejs.org/api/test.html).
 
 ### Linting
 
