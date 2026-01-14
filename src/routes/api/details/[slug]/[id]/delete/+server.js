@@ -1,17 +1,17 @@
 import { eq } from "drizzle-orm";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../../../lib/db/index.js";
+import { QuizTable } from "../../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../../../lib/server/db/index.js";
-import { QuizTable } from "../../../../../../lib/server/db/schema.js";
-import { apiDetailsSlugIdDeleteInput } from "./types.js";
+import { Server } from "../../../../../../lib/evikit/server.js";
+import { DetailsSlugIdDeleteInput } from "./types.js";
 
-export const apiDetailsSlugIdDeleteServer = {
-  post: Endpoint.build({
+export const DetailsSlugIdDeleteServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiDetailsSlugIdDeleteInput
+      schema: DetailsSlugIdDeleteInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -23,11 +23,11 @@ export const apiDetailsSlugIdDeleteServer = {
 
     const quiz = Quiz.find((quiz) => quiz.id == input.id);
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
 
     await db.delete(QuizTable).where(eq(QuizTable.id, quiz.id));
 
-    return Endpoint.redirect("/", 302);
+    return Server.redirect("/", 302);
   })
 };

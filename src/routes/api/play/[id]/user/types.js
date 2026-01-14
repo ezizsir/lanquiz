@@ -1,6 +1,6 @@
 import { object, optional, string } from "valibot";
 
-export const apiPlayIdUserPostInput = object({
+export const PlayIdUserPostInput = object({
   id: string(),
   lang: string(),
   name: optional(string()),

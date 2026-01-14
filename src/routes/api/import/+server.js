@@ -17,9 +17,7 @@ import {
   string
 } from "valibot";
 
-import { Endpoint } from "../../../lib/evikit/endpoint.js";
-import { getIntl } from "../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../lib/server/db/index.js";
+import { db, dbSelect } from "../../../lib/db/index.js";
 import {
   AskTable,
   ChoiceTable,
@@ -30,8 +28,10 @@ import {
   PlayTable,
   QuestionTable,
   QuizTable
-} from "../../../lib/server/db/schema.js";
-import { apiImportPostInput } from "./types.js";
+} from "../../../lib/db/schema.js";
+import { getIntl } from "../../../lib/evikit/intl.js";
+import { Server } from "../../../lib/evikit/server.js";
+import { ImportPostInput } from "./types.js";
 
 const allowedTags = ["b", "i"];
 
@@ -107,11 +107,11 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
   }
 }
 
-export const apiImportServer = {
-  post: Endpoint.build({
+export const ImportServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiImportPostInput
+      schema: ImportPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -130,7 +130,7 @@ export const apiImportServer = {
       creatorUsername = creatorUsername.trim();
       title = title.trim();
       if (!title || title.length < 10) {
-        return Endpoint.text(
+        return Server.text(
           intl.formatMessage({ id: "Please search or enter URL" }),
           400
         );
@@ -147,7 +147,7 @@ export const apiImportServer = {
           )
         : entities.at(0);
       if (!entity) {
-        return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 400);
+        return Server.text(intl.formatMessage({ id: "Quiz not found" }), 400);
       }
       quizId = entity.card.uuid;
     }
@@ -192,12 +192,9 @@ export const apiImportServer = {
       );
     } catch (e) {
       if (isResponseError(e) && e.status == 400) {
-        return Endpoint.text(
-          intl.formatMessage({ id: "Unsupported URL" }),
-          400
-        );
+        return Server.text(intl.formatMessage({ id: "Unsupported URL" }), 400);
       } else if (isValidationError(e)) {
-        return Endpoint.text(
+        return Server.text(
           intl.formatMessage({ id: "Quiz has unsupported features" }),
           400
         );
@@ -349,7 +346,7 @@ export const apiImportServer = {
         .where(eq(QuizTable.id, quizId));
     }
 
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(slug)}/${encodeURIComponent(quizId)}`,
       302
     );

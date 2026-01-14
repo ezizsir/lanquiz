@@ -1,6 +1,6 @@
 import { object, string } from "valibot";
 
-export const apiQuestionIdDeleteInput = object({
+export const QuestionIdDeleteInput = object({
   id: string(),
   lang: string()
 });

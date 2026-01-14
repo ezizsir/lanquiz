@@ -27,7 +27,7 @@ Our language will be standard modern JavaScript as supported by Node.js directly
 
 - [Create project](#create-project)
 - [Database schema](#database-schema)
-- [Routing](#routing)
+- [Routing](#router)
   - [Language negotiation](#language-negotiation)
   - [Error page](#error-page)
   - [API router](#api-router)
@@ -99,7 +99,7 @@ Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`
 
 ### Database schema
 
-Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/server/db/schema.js`:
+Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/db/schema.js`:
 
 ```js
 import { relations } from "drizzle-orm";
@@ -140,7 +140,7 @@ Configure automatic migrations at `drizzle.config.js`:
 export default defineConfig({
   dbCredentials: { url: "data/local.db" },
   dialect: "sqlite",
-  schema: "./src/lib/server/db/schema.js",
+  schema: "./src/lib/db/schema.js",
   strict: true,
   verbose: true
 });
@@ -154,7 +154,7 @@ npx drizzle-kit push
 
 You can add this command as `db:push` script in your `package.json`.
 
-Export the database at `src/lib/server/db/index.js`:
+Export the database at `src/lib/db/index.js`:
 
 ```js
 import Database from "better-sqlite3";
@@ -181,7 +181,7 @@ export function acceptLanguages() {
 
 #### Error page
 
-Code an error page at `src/routes/error/+page.js`:
+Code an error page at `src/routes/+error.js`:
 
 ```js
 import { a, h1, main, p, useIntl, useStatus } from "evikit";
@@ -205,36 +205,34 @@ export function ErrorPage({ children, error }) {
 
 #### API router
 
-**TODO** Rename apiRouter to api, api/router.js to api/index.js?
-
-Add an API router at `src/routes/api/router.js` (uncomment the routes one by one when we add them later):
+Add an API router at `src/api.js` (uncomment the routes one by one when we add them later):
 
 ```js
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
-import pkg from "../../../package.json" with { type: "json" };
-import { acceptLanguage } from "../../lib/accept.js";
-// import { apiHomeServer } from "./+server.js";
-// import { apiChoiceServer } from "./choice/+server.js";
-// import { apiQuestionIdServer } from "./question/[id]/+server.js";
-// import { apiVoteServer } from "./vote/+server.js";
+import pkg from "../package.json" with { type: "json" };
+import { acceptLanguages } from "./lib/accept.js";
+// import { HomeServer } from "./routes/api/+server.js";
+// import { ChoiceServer } from "./routes/api/choice/+server.js";
+// import { QuestionIdServer } from "./routes/api/question/[id]/+server.js";
+// import { VoteServer } from "./routes/api/vote/+server.js";
 
 acceptLanguages();
 
-export function apiRouter() {
+export function api() {
   const app = express();
 
-  const { routing } = Endpoint.routing(app, {
-    // "/api": apiHomeServer,
-    // "/api/choice": apiChoiceServer,
-    // "/api/question/:id": apiQuestionIdServer,
-    // "/api/vote": apiVoteServer
+  const { router } = Server.router(app, {
+    // "/api": HomeServer,
+    // "/api/choice": ChoiceServer,
+    // "/api/question/:id": QuestionIdServer,
+    // "/api/vote": VoteServer
   });
 
-  const documentation = Endpoint.documentation({
-    routing,
+  const documentation = Server.documentation({
+    router,
     serverUrl: process.env.ORIGIN || "",
     title: pkg.name,
     version: pkg.version
@@ -248,28 +246,26 @@ export function apiRouter() {
 
 #### Page router
 
-**TODO** Rename SsrProvider to PageRouter?
-
 Add a Preact router at `src/index.js` (uncomment the routes one-by-one when we add them later):
 
 ```js
-import { hydrate, ssr, SsrProvider } from "evikit";
+import { hydrate, Router, ssr } from "evikit";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { acceptLanguage } from "./lib/accept.js";
+import { acceptLanguages } from "./lib/accept.js";
+import { ErrorPage } from "./routes/+error.js";
 // import { HomePage } from "./routes/+page.js";
-import { ErrorPage } from "./routes/error/+page.js";
-// import { QuestionPage } from "./routes/question/+page.js";
+// import { QuestionIdPage } from "./routes/question/+page.js";
 
 acceptLanguages();
 
-export function App({ dehydratedState, intl }) {
+function App({ dehydratedState, intl }) {
   return h(
-    SsrProvider,
+    Router,
     { dehydratedState, intl },
     // h(Route, { component: HomePage, path: "/" }),
-    // h(Route, { component: QuestionPage, path: "/question/:id" }),
+    // h(Route, { component: QuestionIdPage, path: "/question/:id" }),
     h(Route, { component: ErrorPage, default: true })
   );
 }
@@ -310,7 +306,7 @@ import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
 import { analyzer } from "vite-bundle-analyzer";
 
-import { apiRouter } from "./src/routes/api/router.js";
+import { api } from "./src/api.js";
 
 export default defineConfig({
   analyzer({ analyzerMode: "static" }),
@@ -318,7 +314,7 @@ export default defineConfig({
   plugins: [
     {
       configureServer(server) {
-        server.middlewares.use(apiRouter());
+        server.middlewares.use(api());
       },
       name: "configure-server"
     },
@@ -346,19 +342,19 @@ You can add these commands (without npx) as `dev` and `build` scripts to your `p
 Add production server at `index.js`:
 
 ```js
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 import express from "express";
 import { readFile } from "node:fs/promises";
 
 import { prerender } from "./dist/index.js";
-import { apiRouter } from "./routes/api/router.js";
+import { api } from "./src/api.js";
 
 const app = express();
-app.use(apiRouter());
+app.use(api());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 
 const port = Number(process.env.PORT) || 5173;
-Endpoint.production({
+Server.production({
   app,
   html: await readFile("./dist/index.html", "utf-8"),
   origin: process.env.ORIGIN || `http://localhost:${port}`,
@@ -405,40 +401,38 @@ Declare API input and output types in `src/routes/api/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import * as schema from "../../lib/server/db/schema.js";
+import * as schema from "../../lib/db/schema.js";
 
-export const apiHomeGetInput = object({
+export const HomeGetInput = object({
   // `lang` comes from the accept-language header.
   // Falls back to "en" if not found in your acceptLanguages.
   lang: string()
 });
 
-export const apiHomeGetOutput = object({
+export const HomeGetOutput = object({
   Question: array(createSelectSchema(schema.QuestionTable))
 });
 ```
 
-**TODO** Rename Endpoint.build to Server.endpoint?
-
 Code the API server endpoint in `src/routes/api/+server.js`:
 
 ```js
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 
-import { db } from "../../lib/server/db/index.js";
+import { db } from "../../lib/db/index.js";
 
-export const apiHomeServer = {
-  get: Endpoint.build({
-    input: { schema: apiHomeGetInput },
-    outputs: [{ schema: apiHomeGetOutput, status: 200 }]
+export const HomeServer = {
+  get: Server.endpoint({
+    input: { schema: HomeGetInput },
+    outputs: [{ schema: HomeGetOutput, status: 200 }]
   }).handler(async ({ input }) => {
     const Question = await db.query.QuestionTable.findMany();
-    return Endpoint.json({ Question });
+    return Server.json({ Question });
   })
 };
 ```
 
-Uncomment the `/api` route in `src/routes/api/router.js`.
+Uncomment the `/api` route in `src/api.js`.
 
 Render a Preact page route: `src/routes/+page.js`:
 
@@ -446,10 +440,10 @@ Render a Preact page route: `src/routes/+page.js`:
 import { a, h1, li, p, ul, useApiRouteWithSamePath, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 
-import { apiHomeGetOutput } from "./api/types.js";
+import { HomeGetOutput } from "./api/types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath({ schema: apiHomeGetOutput });
+  const { data } = useApiRouteWithSamePath({ schema: HomeGetOutput });
   const intl = useIntl();
   useTitle(intl.formatMessage({ id: "Questions" }));
 
@@ -487,14 +481,14 @@ API input/output types: `src/routes/api/question/[id]/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import * as schema from "../../../../lib/server/db/schema.js";
+import * as schema from "../../../../lib/db/schema.js";
 
-export const apiQuestionIdGetInput = object({
+export const QuestionIdGetInput = object({
   id: string(),
   lang: string()
 });
 
-export const apiQuestionIdGetOutput = object({
+export const QuestionIdGetOutput = object({
   question: object({
     ...createSelectSchema(schema.QuestionTable).entries,
     Choice: array(createSelectSchema(schema.ChoiceTable))
@@ -506,16 +500,16 @@ Server endpoint: `src/routes/api/question/[id]/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 import { string } from "valibot";
 
-import { db } from "../../../../lib/server/db/index.js";
+import { db } from "../../../../lib/db/index.js";
 
-export const apiQuestionIdServer = {
-  get: Endpoint.build({
-    input: { schema: apiQuestionIdGetInput },
+export const QuestionIdServer = {
+  get: Server.endpoint({
+    input: { schema: QuestionIdGetInput },
     outputs: [
-      { schema: apiQuestionIdGetOutput, status: 200 },
+      { schema: QuestionIdGetOutput, status: 200 },
       { schema: string(), status: 404 }
     ]
   }).handler(async ({ input }) => {
@@ -525,17 +519,17 @@ export const apiQuestionIdServer = {
     });
     const question = Question.find(({ id }) => id == input.id);
     if (!question) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "Question does not exist" }),
         404
       );
     }
-    return Endpoint.json({ question });
+    return Server.json({ question });
   })
 };
 ```
 
-Uncomment the `/question/:id` route in `src/routes/api/router.js`.
+Uncomment the `/question/:id` route in `src/api.js`.
 
 Preact page route: `src/routes/question/[id]/+page.js`:
 
@@ -547,7 +541,7 @@ import { h } from "preact";
 
 export function QuestionIdPage() {
   const { data, error, refresh } = useApiRouteWithSamePath({
-    schema: apiQuestionIdGetOutput
+    schema: QuestionIdGetOutput
   });
   const vote = useEnhance({ refresh });
   const suggest = useEnhance({ refresh });
@@ -578,7 +572,7 @@ Types: `src/routes/api/choice/types.js`:
 ```js
 import { object, string } from "valibot";
 
-export const apiChoicePostInput = object({
+export const ChoicePostInput = object({
   lang: string(),
   questionId: string(),
   text: string()
@@ -589,14 +583,14 @@ Server endpoint: `src/routes/api/choice/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 import { object, string } from "valibot";
 
-import { db } from " ../../../lib/server/db/index.js";
+import { db } from " ../../../lib/db/index.js";
 
-export const apiChoiceServer = {
-  post: Endpoint.build({
-    input: { schema: apiChoicePostInput },
+export const ChoiceServer = {
+  post: Server.endpoint({
+    input: { schema: ChoicePostInput },
     outputs: [
       { schema: string(), status: 302 },
       { schema: string(), status: 400 }
@@ -607,7 +601,7 @@ export const apiChoiceServer = {
     const Question = await db.query.QuestionTable.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
     if (!question) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "Question does not exist" }),
         400
       );
@@ -618,7 +612,7 @@ export const apiChoiceServer = {
       .values({ questionId: question.id, text: input.text, votes: 1 })
       .returning();
 
-    return Endpoint.redirect(
+    return Server.redirect(
       `/question/${encodeURIComponent(question.id)}`,
       302,
       {
@@ -632,7 +626,7 @@ export const apiChoiceServer = {
 };
 ```
 
-Uncomment the `/api/choice` route in `src/routes/api/router.js`.
+Uncomment the `/api/choice` route in `src/api.js`.
 
 Code a form view in place of `SUGGEST_FORM` in `src/routes/question/[id]/+page.js`:
 
@@ -664,7 +658,7 @@ Types: `src/routes/api/vote/types.js`:
 ```js
 import { object, optional, string } from "valibot";
 
-export const apiQuestionIdVotePostInput = object({
+export const QuestionIdVotePostInput = object({
   choiceId: string(),
   lang: string(),
   ownSuggestionId: optional(string()) // Coming from cookie.
@@ -675,14 +669,14 @@ Server endpoint: `src/routes/api/vote/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Endpoint } from "evikit/server";
+import { Server } from "evikit/server";
 import { string } from "valibot";
 
-import { db } from "../../../../../lib/server/db/index.js";
+import { db } from "../../../../../lib/db/index.js";
 
-export const apiVoteServer = {
-  post: Endpoint.build({
-    input: { schema: apiQuestionIdVotePostInput },
+export const VoteServer = {
+  post: Server.endpoint({
+    input: { schema: QuestionIdVotePostInput },
     outputs: [
       { schema: string(), status: 302 },
       { schema: string(), status: 400 }
@@ -691,7 +685,7 @@ export const apiVoteServer = {
     const intl = await getIntl([input.lang]);
 
     if (input.choiceId == input.ownSuggestionId) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({
           id: "You suggested this choice, it already has your vote"
         }),
@@ -702,7 +696,7 @@ export const apiVoteServer = {
     const Choice = await db.query.ChoiceTable.findMany();
     const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "You didn't select a choice" }),
         400
       );
@@ -713,15 +707,12 @@ export const apiVoteServer = {
       .set({ votes: choice.votes + 1 })
       .where(eq(ChoiceTable.id, choice.id));
 
-    return Endpoint.redirect(
-      `/question/${encodeURIComponent(question.id)}`,
-      302
-    );
+    return Server.redirect(`/question/${encodeURIComponent(question.id)}`, 302);
   })
 };
 ```
 
-Uncomment the `/api/vote` route in `src/routes/api/router.js`.
+Uncomment the `/api/vote` route in `src/api.js`.
 
 Code a form view in place of `VOTE_FORM` in `src/routes/question/[id]/+page.js`:
 

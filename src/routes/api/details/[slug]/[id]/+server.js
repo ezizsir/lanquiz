@@ -1,21 +1,21 @@
 import { eq } from "drizzle-orm";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { QuizTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../../lib/server/db/index.js";
-import { QuizTable } from "../../../../../lib/server/db/schema.js";
+import { Server } from "../../../../../lib/evikit/server.js";
 import {
-  apiDetailsSlugIdGetInput,
-  apiDetailsSlugIdGetOutput,
-  apiDetailsSlugIdPostInput
+  DetailsSlugIdGetInput,
+  DetailsSlugIdGetOutput,
+  DetailsSlugIdPostInput
 } from "./types.js";
 
-export const apiDetailsSlugIdServer = {
-  get: Endpoint.build({
-    input: { schema: apiDetailsSlugIdGetInput },
+export const DetailsSlugIdServer = {
+  get: Server.endpoint({
+    input: { schema: DetailsSlugIdGetInput },
     outputs: [
-      { schema: apiDetailsSlugIdGetOutput, status: 200 },
+      { schema: DetailsSlugIdGetOutput, status: 200 },
       { schema: string(), status: 404 }
     ]
   }).handler(async ({ input }) => {
@@ -23,15 +23,15 @@ export const apiDetailsSlugIdServer = {
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
-    return Endpoint.json({ params: input, quiz });
+    return Server.json({ params: input, quiz });
   }),
 
-  post: Endpoint.build({
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiDetailsSlugIdPostInput
+      schema: DetailsSlugIdPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -42,7 +42,7 @@ export const apiDetailsSlugIdServer = {
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
 
     await db
@@ -50,7 +50,7 @@ export const apiDetailsSlugIdServer = {
       .set({ description: input.description, title: input.title })
       .where(eq(QuizTable.id, input.id));
 
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );

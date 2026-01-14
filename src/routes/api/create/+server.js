@@ -1,16 +1,16 @@
 import Slug from "slug";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../lib/evikit/endpoint.js";
-import { db } from "../../../lib/server/db/index.js";
-import { QuizTable } from "../../../lib/server/db/schema.js";
-import { apiCreatePostInput } from "./types.js";
+import { db } from "../../../lib/db/index.js";
+import { QuizTable } from "../../../lib/db/schema.js";
+import { Server } from "../../../lib/evikit/server.js";
+import { CreatePostInput } from "./types.js";
 
-export const apiCreateServer = {
-  post: Endpoint.build({
+export const CreateServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiCreatePostInput
+      schema: CreatePostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -28,7 +28,7 @@ export const apiCreateServer = {
         title: input.title
       })
       .returning();
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`,
       302
     );

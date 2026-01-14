@@ -4,9 +4,9 @@ import { h } from "preact";
 import {
   ErrorBoundary,
   hydrate as iso,
+  Router as IsoRouter,
   LocationProvider,
-  prerender,
-  Router
+  prerender
 } from "preact-iso";
 import { locationStub } from "preact-iso/prerender";
 import { useState } from "preact/hooks";
@@ -43,6 +43,32 @@ export function hydrate({ App, renderTarget }) {
       );
     })();
   }
+}
+
+/** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
+export function Router({ children, dehydratedState, intl }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000 } } })
+  );
+
+  return h(
+    RawIntlProvider,
+    { value: /** @type {any} */ (intl) },
+    h(
+      QueryClientProvider,
+      { client: queryClient },
+      h(
+        Hydrate,
+        { state: dehydratedState },
+        h(
+          LocationProvider,
+          null,
+          h(ErrorBoundary, null, h(IsoRouter, null, children))
+        )
+      )
+    )
+  );
 }
 
 /** @param {{ App: (props: {}) => import("preact").VNode, data: { langs?: string[], url: string } }} props */
@@ -90,30 +116,4 @@ export async function ssr({ App, data }) {
     html,
     links
   };
-}
-
-/** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
-export function SsrProvider({ children, dehydratedState, intl }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000 } } })
-  );
-
-  return h(
-    RawIntlProvider,
-    { value: /** @type {any} */ (intl) },
-    h(
-      QueryClientProvider,
-      { client: queryClient },
-      h(
-        Hydrate,
-        { state: dehydratedState },
-        h(
-          LocationProvider,
-          null,
-          h(ErrorBoundary, null, h(Router, null, children))
-        )
-      )
-    )
-  );
 }

@@ -2,17 +2,17 @@ import shuffle from "lodash/shuffle.js";
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../lib/db/index.js";
+import { PlayTable, UserTable } from "../../../lib/db/schema.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../lib/server/db/index.js";
-import { PlayTable, UserTable } from "../../../lib/server/db/schema.js";
-import { apiPlayPostInput } from "./types.js";
+import { Server } from "../../../lib/evikit/server.js";
+import { PlayPostInput } from "./types.js";
 
-export const apiPlayServer = {
-  post: Endpoint.build({
+export const PlayServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiPlayPostInput
+      schema: PlayPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -26,7 +26,7 @@ export const apiPlayServer = {
       Host.some(({ pin }) => pin == Number(hostPin))
     );
     if (!quiz) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "Quiz not found by PIN" }),
         400
       );
@@ -36,15 +36,12 @@ export const apiPlayServer = {
     if (input.playId) {
       const ongoing = host.Play.find(({ id }) => id == input.playId);
       if (!ongoing) {
-        return Endpoint.text(
+        return Server.text(
           intl.formatMessage({ id: "Ongoing play not found by PIN" }),
           400
         );
       }
-      return Endpoint.redirect(
-        `/play/${encodeURIComponent(input.playId)}`,
-        302
-      );
+      return Server.redirect(`/play/${encodeURIComponent(input.playId)}`, 302);
     }
     const [{ id: userId }] = await db
       .insert(UserTable)
@@ -75,7 +72,7 @@ export const apiPlayServer = {
       .insert(PlayTable)
       .values({ createdAt: now, hostPin: host.pin, userId })
       .returning();
-    return Endpoint.redirect(`/play/${encodeURIComponent(playId)}`, 302, {
+    return Server.redirect(`/play/${encodeURIComponent(playId)}`, 302, {
       cookies: { playId: { value: playId } }
     });
   })

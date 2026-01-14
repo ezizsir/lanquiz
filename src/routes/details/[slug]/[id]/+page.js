@@ -3,6 +3,7 @@ import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
+import { ErrorPage } from "../../../+error.js";
 import { BigImageDialog, useBigImage } from "../../../../lib/big-image.js";
 import {
   a,
@@ -34,12 +35,11 @@ import {
   questionImageOrFavicon
 } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
-import { apiDetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/types.js";
-import { ErrorPage } from "../../../error/+page.js";
+import { DetailsSlugIdGetOutput } from "../../../api/details/[slug]/[id]/types.js";
 
 export function DetailsSlugIdPage() {
   const { data, error, params, refresh } = useApiRouteWithSamePath({
-    schema: apiDetailsSlugIdGetOutput
+    schema: DetailsSlugIdGetOutput
   });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();

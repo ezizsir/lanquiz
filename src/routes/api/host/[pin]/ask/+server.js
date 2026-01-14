@@ -1,17 +1,17 @@
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { AskTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../../lib/server/db/index.js";
-import { AskTable } from "../../../../../lib/server/db/schema.js";
-import { apiHostPinAskPostInput } from "./types.js";
+import { Server } from "../../../../../lib/evikit/server.js";
+import { HostPinAskPostInput } from "./types.js";
 
-export const apiHostPinAskServer = {
-  post: Endpoint.build({
+export const HostPinAskServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiHostPinAskPostInput
+      schema: HostPinAskPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -25,7 +25,7 @@ export const apiHostPinAskServer = {
       Host.find(({ pin }) => pin == inputPin)
     );
     if (!quiz) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "Quiz not found by PIN" }),
         400
       );
@@ -37,7 +37,7 @@ export const apiHostPinAskServer = {
     );
     const question = unasked.shift();
     if (!question) {
-      return Endpoint.text(
+      return Server.text(
         intl.formatMessage({ id: "No more questions in quiz" }),
         400
       );
@@ -45,6 +45,6 @@ export const apiHostPinAskServer = {
     await db
       .insert(AskTable)
       .values({ createdAt: now, hostPin: host.pin, questionId: question.id });
-    return Endpoint.redirect(`/host/${encodeURIComponent(host.pin)}`, 302);
+    return Server.redirect(`/host/${encodeURIComponent(host.pin)}`, 302);
   })
 };

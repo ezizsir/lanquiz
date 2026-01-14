@@ -1,7 +1,7 @@
 import { array, object, string } from "valibot";
 
-import { dbSelectHost } from "../../../lib/server/db/types.js";
+import { dbSelectHost } from "../../../lib/db/types.js";
 
-export const apiAllHostsServerGetInput = object({ lang: string() });
+export const AllHostsServerGetInput = object({ lang: string() });
 
-export const apiAllHostsServerGetOutput = object({ Host: array(dbSelectHost) });
+export const AllHostsServerGetOutput = object({ Host: array(dbSelectHost) });

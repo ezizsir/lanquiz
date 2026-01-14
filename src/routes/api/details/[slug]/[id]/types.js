@@ -1,19 +1,19 @@
 import { object, string } from "valibot";
 
-import { dbSelectQuiz } from "../../../../../lib/server/db/types.js";
+import { dbSelectQuiz } from "../../../../../lib/db/types.js";
 
-export const apiDetailsSlugIdGetInput = object({
+export const DetailsSlugIdGetInput = object({
   id: string(),
   lang: string(),
   slug: string()
 });
 
-export const apiDetailsSlugIdGetOutput = object({
-  params: apiDetailsSlugIdGetInput,
+export const DetailsSlugIdGetOutput = object({
+  params: DetailsSlugIdGetInput,
   quiz: dbSelectQuiz
 });
 
-export const apiDetailsSlugIdPostInput = object({
+export const DetailsSlugIdPostInput = object({
   description: string(),
   id: string(),
   lang: string(),

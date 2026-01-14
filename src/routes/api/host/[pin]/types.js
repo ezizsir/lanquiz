@@ -4,11 +4,11 @@ import {
   dbSelectHost,
   dbSelectQuestion,
   dbSelectQuiz
-} from "../../../../lib/server/db/types.js";
+} from "../../../../lib/db/types.js";
 
-export const apiHostPinGetInput = object({ lang: string(), pin: string() });
+export const HostPinGetInput = object({ lang: string(), pin: string() });
 
-export const apiHostPinGetOutput = object({
+export const HostPinGetOutput = object({
   host: dbSelectHost,
   quiz: dbSelectQuiz,
   unasked: array(dbSelectQuestion)

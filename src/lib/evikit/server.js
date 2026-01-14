@@ -16,78 +16,14 @@ import {
 
 import { getIntl } from "./intl.js";
 
-export const Endpoint = {
-  /** @type {import("./endpoint-generic.js").EndpointBuild} */
-  build({ input, outputs }) {
-    return {
-      handler(handler) {
-        return {
-          handler: async (request, response) => {
-            let contentType, cookies, headers, output, status;
-            try {
-              ({ contentType, cookies, headers, output, status } = parse(
-                union(
-                  outputs.map(({ schema, status }) =>
-                    object({
-                      contentType: optional(string()),
-                      cookies: optional(
-                        record(string(), object({ value: string() }))
-                      ),
-                      headers: optional(record(string(), string())),
-                      output: schema,
-                      status: picklist([status])
-                    })
-                  )
-                ),
-                await handler({
-                  input: parse(input.schema, {
-                    ...request.cookies,
-                    ...request.params,
-                    ...request.body
-                  })
-                })
-              ));
-              response.status(status);
-              if (headers) {
-                for (const [name, value] of Object.entries(headers)) {
-                  if (name.toLowerCase() != "content-type") {
-                    response.setHeader(name, value);
-                  }
-                }
-              }
-              if (cookies) {
-                for (const [name, { value }] of Object.entries(cookies)) {
-                  response.cookie(name, value);
-                }
-              }
-              if (contentType == "application/json") {
-                response.json(output);
-              } else {
-                response.setHeader("content-type", contentType || "text/plain");
-                response.send(output);
-              }
-            } catch (/** @type {any} */ error) {
-              console.error(error);
-              response
-                .status(error instanceof ValiError ? 400 : 500)
-                .setHeader("content-type", "text/plain")
-                .send(error.message);
-            }
-          },
-          input,
-          outputs
-        };
-      }
-    };
-  },
-
-  /** @param {{ routing: import("./endpoint-generic.js").EndpointRouting, serverUrl: string, title: string, version: string }} props */
-  documentation({ routing, serverUrl, title, version }) {
+export const Server = {
+  /** @param {{ router: import("./server-generic.js").ServerRouter, serverUrl: string, title: string, version: string }} props */
+  documentation({ router, serverUrl, title, version }) {
     return {
       info: { title, version },
       openapi: "3.1.0",
       paths: Object.fromEntries(
-        Object.entries(routing).map(([path, methods]) => [
+        Object.entries(router).map(([path, methods]) => [
           path.replace("/:lang", "").replace(/:(\w+)/g, "{$1}"),
           Object.fromEntries(
             Object.entries(methods).map(([method, { input, outputs }]) => {
@@ -151,7 +87,71 @@ export const Endpoint = {
     };
   },
 
-  /** @type {import("./endpoint-generic.js").EndpointJson} */
+  /** @type {import("./server-generic.js").ServerEndpoint} */
+  endpoint({ input, outputs }) {
+    return {
+      handler(handler) {
+        return {
+          handler: async (request, response) => {
+            let contentType, cookies, headers, output, status;
+            try {
+              ({ contentType, cookies, headers, output, status } = parse(
+                union(
+                  outputs.map(({ schema, status }) =>
+                    object({
+                      contentType: optional(string()),
+                      cookies: optional(
+                        record(string(), object({ value: string() }))
+                      ),
+                      headers: optional(record(string(), string())),
+                      output: schema,
+                      status: picklist([status])
+                    })
+                  )
+                ),
+                await handler({
+                  input: parse(input.schema, {
+                    ...request.cookies,
+                    ...request.params,
+                    ...request.body
+                  })
+                })
+              ));
+              response.status(status);
+              if (headers) {
+                for (const [name, value] of Object.entries(headers)) {
+                  if (name.toLowerCase() != "content-type") {
+                    response.setHeader(name, value);
+                  }
+                }
+              }
+              if (cookies) {
+                for (const [name, { value }] of Object.entries(cookies)) {
+                  response.cookie(name, value);
+                }
+              }
+              if (contentType == "application/json") {
+                response.json(output);
+              } else {
+                response.setHeader("content-type", contentType || "text/plain");
+                response.send(output);
+              }
+            } catch (/** @type {any} */ error) {
+              console.error(error);
+              response
+                .status(error instanceof ValiError ? 400 : 500)
+                .setHeader("content-type", "text/plain")
+                .send(error.message);
+            }
+          },
+          input,
+          outputs
+        };
+      }
+    };
+  },
+
+  /** @type {import("./server-generic.js").ServerJson} */
   json(output) {
     return {
       contentType: /** @type {any} */ ("application/json"),
@@ -227,7 +227,7 @@ export const Endpoint = {
     });
   },
 
-  /** @type {import("./endpoint-generic.js").EndpointRedirect} */
+  /** @type {import("./server-generic.js").ServerRedirect} */
   redirect(location, status, init) {
     return {
       contentType: /** @type {any} */ ("text/plain"),
@@ -240,9 +240,9 @@ export const Endpoint = {
 
   /**
    * @param {import("express").Express} app
-   * @param {import("./endpoint-generic.js").EndpointRouting } routing
+   * @param {import("./server-generic.js").ServerRouter } router
    */
-  routing(app, routing) {
+  router(app, router) {
     app.use(cookieParser());
     app.use(urlencoded());
     app.use(async (req, _, next) => {
@@ -258,16 +258,16 @@ export const Endpoint = {
       }
       next();
     });
-    for (const [path, methods] of Object.entries(routing)) {
+    for (const [path, methods] of Object.entries(router)) {
       for (const [method, { handler }] of Object.entries(methods)) {
         app[parse(picklist(["get", "post"]), method)]("/:lang" + path, handler);
       }
     }
     app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
-    return { routing };
+    return { router };
   },
 
-  /** @type {import("./endpoint-generic.js").EndpointText} */
+  /** @type {import("./server-generic.js").ServerText} */
   text(output, status) {
     return {
       contentType: /** @type {any} */ ("text/plain"),

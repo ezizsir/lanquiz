@@ -1,16 +1,13 @@
-import { Endpoint } from "../../../lib/evikit/endpoint.js";
-import { dbSelect } from "../../../lib/server/db/index.js";
-import {
-  apiAllHostsServerGetInput,
-  apiAllHostsServerGetOutput
-} from "./types.js";
+import { dbSelect } from "../../../lib/db/index.js";
+import { Server } from "../../../lib/evikit/server.js";
+import { AllHostsServerGetInput, AllHostsServerGetOutput } from "./types.js";
 
-export const apiAllHostsServer = {
-  get: Endpoint.build({
-    input: { schema: apiAllHostsServerGetInput },
-    outputs: [{ schema: apiAllHostsServerGetOutput, status: 200 }]
+export const AllHostsServer = {
+  get: Server.endpoint({
+    input: { schema: AllHostsServerGetInput },
+    outputs: [{ schema: AllHostsServerGetOutput, status: 200 }]
   }).handler(async () => {
     const { Quiz } = await dbSelect();
-    return Endpoint.json({ Host: Quiz.flatMap(({ Host }) => Host) });
+    return Server.json({ Host: Quiz.flatMap(({ Host }) => Host) });
   })
 };

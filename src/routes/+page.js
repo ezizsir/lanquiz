@@ -20,10 +20,10 @@ import { useApiRouteWithSamePath } from "../lib/evikit/use-api-route-with-same-p
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
-import { apiHomeGetOutput } from "./api/types.js";
+import { HomeGetOutput } from "./api/types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath({ schema: apiHomeGetOutput });
+  const { data } = useApiRouteWithSamePath({ schema: HomeGetOutput });
   const intl = useIntl();
   useTitle("Lanquiz");
 

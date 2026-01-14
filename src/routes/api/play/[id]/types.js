@@ -5,11 +5,11 @@ import {
   dbSelectQuestion,
   dbSelectQuiz,
   dbSelectUser
-} from "../../../../lib/server/db/types.js";
+} from "../../../../lib/db/types.js";
 
-export const apiPlayIdGetInput = object({ id: string(), lang: string() });
+export const PlayIdGetInput = object({ id: string(), lang: string() });
 
-export const apiPlayIdGetOutput = object({
+export const PlayIdGetOutput = object({
   host: dbSelectHost,
   quiz: dbSelectQuiz,
   unasked: array(dbSelectQuestion),

@@ -1,16 +1,16 @@
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../lib/evikit/endpoint.js";
+import { dbSelect } from "../../../../lib/db/index.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
-import { dbSelect } from "../../../../lib/server/db/index.js";
-import { apiPlayIdGetInput, apiPlayIdGetOutput } from "./types.js";
+import { Server } from "../../../../lib/evikit/server.js";
+import { PlayIdGetInput, PlayIdGetOutput } from "./types.js";
 
-export const apiPlayIdServer = {
-  get: Endpoint.build({
-    input: { schema: apiPlayIdGetInput },
+export const PlayIdServer = {
+  get: Server.endpoint({
+    input: { schema: PlayIdGetInput },
     outputs: [
-      { schema: apiPlayIdGetOutput, status: 200 },
+      { schema: PlayIdGetOutput, status: 200 },
       { schema: string(), status: 404 }
     ]
   }).handler(async ({ input }) => {
@@ -20,7 +20,7 @@ export const apiPlayIdServer = {
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 404);
     }
     const host = quiz.Host.find(({ Play }) =>
       Play.some(({ id }) => id == input.id)
@@ -33,6 +33,6 @@ export const apiPlayIdServer = {
     ok(play);
     const user = User.find(({ id }) => id == play.userId);
     ok(user);
-    return Endpoint.json({ host, quiz, unasked, user });
+    return Server.json({ host, quiz, unasked, user });
   })
 };

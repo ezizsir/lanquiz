@@ -3,6 +3,7 @@ import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
+import { ErrorPage } from "../../+error.js";
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import {
   a,
@@ -29,12 +30,11 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
-import { apiPlayIdGetOutput } from "../../api/play/[id]/types.js";
-import { ErrorPage } from "../../error/+page.js";
+import { PlayIdGetOutput } from "../../api/play/[id]/types.js";
 
 export function PlayIdPage() {
   const { data, error, params, refresh } = useApiRouteWithSamePath({
-    schema: apiPlayIdGetOutput
+    schema: PlayIdGetOutput
   });
   const pick = useEnhance({ refresh });
   const user = useEnhance({ refresh });

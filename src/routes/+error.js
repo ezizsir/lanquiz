@@ -1,8 +1,8 @@
 import { useMeta, useTitle } from "hoofd/preact";
 
-import { a, div, h1, p } from "../../lib/evikit/html.js";
-import { useIntl } from "../../lib/evikit/intl.js";
-import { useStatus } from "../../lib/evikit/use-status.js";
+import { a, div, h1, p } from "../lib/evikit/html.js";
+import { useIntl } from "../lib/evikit/intl.js";
+import { useStatus } from "../lib/evikit/use-status.js";
 
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {

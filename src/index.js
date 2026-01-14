@@ -3,23 +3,28 @@ import { Route } from "preact-iso";
 
 import { acceptLanguages } from "./lib/accept.js";
 import { a, div, p } from "./lib/evikit/html.js";
-import { hydrate, ssr, SsrProvider } from "./lib/evikit/ssr.js";
+import { hydrate, Router, ssr } from "./lib/evikit/index.js";
+import { ErrorPage } from "./routes/+error.js";
 import { HomePage } from "./routes/+page.js";
 import { CreatePage } from "./routes/create/+page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
-import { ErrorPage } from "./routes/error/+page.js";
 import { HostPinPage } from "./routes/host/[pin]/+page.js";
 import { ImportPage } from "./routes/import/+page.js";
 import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
 acceptLanguages();
 
+/** @param {{ langs?: string[], url: string }} data */
+export async function prerender(data) {
+  return ssr({ App, data });
+}
+
 /** @param {{ children?: import("preact").ComponentChildren, intl?: import("@formatjs/intl").IntlShape<string>, dehydratedState?: { queries: any[] } }} props */
-export function App({ dehydratedState, intl }) {
+function App({ dehydratedState, intl }) {
   return div(
     null,
     h(
-      SsrProvider,
+      Router,
       { dehydratedState, intl },
       h(Route, { component: HomePage, path: "/" }),
       h(Route, { component: CreatePage, path: "/create" }),
@@ -42,11 +47,6 @@ export function App({ dehydratedState, intl }) {
       )
     )
   );
-}
-
-/** @param {{ langs?: string[], url: string }} data */
-export async function prerender(data) {
-  return ssr({ App, data });
 }
 
 hydrate({ App, renderTarget: "#app" });

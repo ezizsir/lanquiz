@@ -1,17 +1,17 @@
 import { eq } from "drizzle-orm";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { QuestionTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../../lib/server/db/index.js";
-import { QuestionTable } from "../../../../../lib/server/db/schema.js";
-import { apiQuestionIdAfterInput } from "./types.js";
+import { Server } from "../../../../../lib/evikit/server.js";
+import { QuestionIdAfterInput } from "./types.js";
 
-export const apiQuestionIdAfterServer = {
-  post: Endpoint.build({
+export const QuestionIdAfterServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiQuestionIdAfterInput
+      schema: QuestionIdAfterInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -29,10 +29,7 @@ export const apiQuestionIdAfterServer = {
       .filter(Boolean)
       .at(0);
     if (!found) {
-      return Endpoint.text(
-        intl.formatMessage({ id: "Question not found" }),
-        404
-      );
+      return Server.text(intl.formatMessage({ id: "Question not found" }), 404);
     }
 
     const { question, quiz } = found;
@@ -42,7 +39,7 @@ export const apiQuestionIdAfterServer = {
     if (input.after) {
       const after = Question.find((question) => question.id == input.after);
       if (!after) {
-        return Endpoint.text(
+        return Server.text(
           intl.formatMessage({ id: "Second question not found" }),
           404
         );
@@ -62,7 +59,7 @@ export const apiQuestionIdAfterServer = {
         .where(eq(QuestionTable.id, id));
     }
 
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );

@@ -1,17 +1,17 @@
 import { ok } from "node:assert/strict";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { PickTable } from "../../../../../lib/db/schema.js";
 import { getIntl } from "../../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../../lib/server/db/index.js";
-import { PickTable } from "../../../../../lib/server/db/schema.js";
-import { apiPlayIdPickPostInput } from "./types.js";
+import { Server } from "../../../../../lib/evikit/server.js";
+import { PlayIdPickPostInput } from "./types.js";
 
-export const apiPlayIdPickServer = {
-  post: Endpoint.build({
+export const PlayIdPickServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiPlayIdPickPostInput
+      schema: PlayIdPickPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -25,7 +25,7 @@ export const apiPlayIdPickServer = {
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 400);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 400);
     }
     const host = quiz.Host.find(({ Play }) =>
       Play.some(({ id }) => id == input.id)
@@ -35,27 +35,24 @@ export const apiPlayIdPickServer = {
     ok(play);
     const question = host.question;
     if (!question) {
-      return Endpoint.text(
-        intl.formatMessage({ id: "No active question" }),
-        400
-      );
+      return Server.text(intl.formatMessage({ id: "No active question" }), 400);
     }
     if (!question.Choice.some(({ id }) => id == choiceId)) {
-      return Endpoint.text(intl.formatMessage({ id: "Answer not found" }), 400);
+      return Server.text(intl.formatMessage({ id: "Answer not found" }), 400);
     }
     if (question.expired) {
-      return Endpoint.text(intl.formatMessage({ id: "No time left" }), 400);
+      return Server.text(intl.formatMessage({ id: "No time left" }), 400);
     }
     if (
       question.Choice.some(({ id }) =>
         play.Pick.some(({ choiceId }) => choiceId == id)
       )
     ) {
-      return Endpoint.text(intl.formatMessage({ id: "Already picked" }), 400);
+      return Server.text(intl.formatMessage({ id: "Already picked" }), 400);
     }
     await db
       .insert(PickTable)
       .values({ choiceId, createdAt: now, playId: input.id });
-    return Endpoint.redirect(`/play/${encodeURIComponent(play.id)}`, 302);
+    return Server.redirect(`/play/${encodeURIComponent(play.id)}`, 302);
   })
 };

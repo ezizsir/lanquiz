@@ -1,11 +1,11 @@
-import { Endpoint } from "../../lib/evikit/endpoint.js";
-import { dbSelect } from "../../lib/server/db/index.js";
-import { apiHomeGetInput, apiHomeGetOutput } from "./types.js";
+import { dbSelect } from "../../lib/db/index.js";
+import { Server } from "../../lib/evikit/server.js";
+import { HomeGetInput, HomeGetOutput } from "./types.js";
 
-export const apiHomeServer = {
-  get: Endpoint.build({
-    input: { schema: apiHomeGetInput },
-    outputs: [{ schema: apiHomeGetOutput, status: 200 }]
+export const HomeServer = {
+  get: Server.endpoint({
+    input: { schema: HomeGetInput },
+    outputs: [{ schema: HomeGetOutput, status: 200 }]
   }).handler(async ({ input: { playId } }) => {
     const { now, Quiz } = await dbSelect();
     const play = Quiz.flatMap(({ Host, title }) =>
@@ -19,6 +19,6 @@ export const apiHomeServer = {
     )
       .filter(Boolean)
       .at(0);
-    return Endpoint.json({ play, Quiz });
+    return Server.json({ play, Quiz });
   })
 };

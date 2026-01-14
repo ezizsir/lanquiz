@@ -1,20 +1,17 @@
 import { eq } from "drizzle-orm";
 import { string } from "valibot";
 
-import { Endpoint } from "../../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../../lib/db/index.js";
+import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
 import { getIntl } from "../../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../../lib/server/db/index.js";
-import {
-  ChoiceTable,
-  QuestionTable
-} from "../../../../lib/server/db/schema.js";
-import { apiQuestionIdInput } from "./types.js";
+import { Server } from "../../../../lib/evikit/server.js";
+import { QuestionIdInput } from "./types.js";
 
-export const apiQuestionIdServer = {
-  post: Endpoint.build({
+export const QuestionIdServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiQuestionIdInput
+      schema: QuestionIdInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -44,10 +41,7 @@ export const apiQuestionIdServer = {
       .filter(Boolean)
       .at(0);
     if (!found) {
-      return Endpoint.text(
-        intl.formatMessage({ id: "Question not found" }),
-        404
-      );
+      return Server.text(intl.formatMessage({ id: "Question not found" }), 404);
     }
     const { question, quiz } = found;
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
@@ -86,7 +80,7 @@ export const apiQuestionIdServer = {
       await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
     }
 
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );

@@ -12,7 +12,7 @@ import {
   StringSchema
 } from "valibot";
 
-export type EndpointBuild = <
+export type ServerEndpoint = <
   Accept extends KnownContentType,
   Input extends ObjectEntries,
   Status extends number,
@@ -20,7 +20,7 @@ export type EndpointBuild = <
   Output extends ObjectEntries,
   Outputs extends {
     contentType?: ContentType;
-    headers?: EndpointHeaders<ContentType>;
+    headers?: ServerHeaders<ContentType>;
     schema: ObjectSchema<Output, undefined> | StringSchema<undefined>;
     status: Status;
   }[]
@@ -38,7 +38,7 @@ export type EndpointBuild = <
     handler: (req: {
       input: InferOutput<ObjectSchema<Input, undefined>>;
     }) => Promise<
-      EndpointOutput<
+      ServerOutput<
         InferOutput<Outputs[number]["schema"]>,
         Outputs[number]["status"],
         Outputs[number]["contentType"]
@@ -51,51 +51,56 @@ export type EndpointBuild = <
   };
 };
 
-export type EndpointJson = <Output>(
+export type ServerJson = <Output>(
   output: Output
-) => EndpointOutput<Output, 200, "application/json">;
+) => ServerOutput<Output, 200, "application/json">;
 
-export type EndpointRedirect = <Status extends number>(
+export type ServerRedirect = <Status extends number>(
   location: string,
   status: Status,
-  init?: { cookies: EndpointCookies }
-) => EndpointOutput<string, Status, "text/plain">;
+  init?: { cookies: ServerCookies }
+) => ServerOutput<string, Status, "text/plain">;
 
-export type EndpointText = <Status extends number>(
+export type ServerText = <Status extends number>(
   text: string,
   status: Status
-) => EndpointOutput<string, Status, "text/plain">;
+) => ServerOutput<string, Status, "text/plain">;
 
 type Assign<T, U> = Omit<T, keyof U> & U;
 
-type EndpointCookies = Record<string, { value: string }>;
+type KnownContentType =
+  | "application/json"
+  | "application/x-www-form-urlencoded"
+  | "text/plain";
 
-type EndpointHeaders<ContentType extends KnownContentType> = Assign<
+type ServerCookies = Record<string, { value: string }>;
+
+type ServerHeaders<ContentType extends KnownContentType> = Assign<
   Record<string, string>,
   Partial<Record<"Content-Type" | "content-type", ContentType>>
 >;
 
-interface EndpointOutput<
+interface ServerOutput<
   Output,
   Status extends number,
   ContentType extends KnownContentType | null
 > {
   contentType: ContentType;
-  cookies?: EndpointCookies;
-  headers?: EndpointHeaders<ContentType>;
+  cookies?: ServerCookies;
+  headers?: ServerHeaders<ContentType>;
   output: Output;
   status: Status;
 }
 
-interface EndpointResponseInit<
+interface ServerResponseInit<
   Status extends number,
   ContentType extends KnownContentType
 > {
-  headers?: EndpointHeaders<ContentType>;
+  headers?: ServerHeaders<ContentType>;
   status: Status;
 }
 
-type EndpointRouting = Record<
+type ServerRouter = Record<
   string,
   Record<
     string,
@@ -111,8 +116,3 @@ type EndpointRouting = Record<
     }
   >
 >;
-
-type KnownContentType =
-  | "application/json"
-  | "application/x-www-form-urlencoded"
-  | "text/plain";

@@ -1,16 +1,16 @@
 import { string } from "valibot";
 
-import { Endpoint } from "../../../lib/evikit/endpoint.js";
+import { db, dbSelect } from "../../../lib/db/index.js";
+import { QuestionTable } from "../../../lib/db/schema.js";
 import { getIntl } from "../../../lib/evikit/intl.js";
-import { db, dbSelect } from "../../../lib/server/db/index.js";
-import { QuestionTable } from "../../../lib/server/db/schema.js";
-import { apiQuestionPostInput } from "./types.js";
+import { Server } from "../../../lib/evikit/server.js";
+import { QuestionPostInput } from "./types.js";
 
-export const apiQuestionServer = {
-  post: Endpoint.build({
+export const QuestionServer = {
+  post: Server.endpoint({
     input: {
       accept: "application/x-www-form-urlencoded",
-      schema: apiQuestionPostInput
+      schema: QuestionPostInput
     },
     outputs: [
       { schema: string(), status: 302 },
@@ -21,7 +21,7 @@ export const apiQuestionServer = {
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.quizId);
     if (!quiz) {
-      return Endpoint.text(intl.formatMessage({ id: "Quiz not found" }), 400);
+      return Server.text(intl.formatMessage({ id: "Quiz not found" }), 400);
     }
     await db.insert(QuestionTable).values({
       priority: quiz.Question.length,
@@ -29,7 +29,7 @@ export const apiQuestionServer = {
       quizId: quiz.id,
       time: 60e3
     });
-    return Endpoint.redirect(
+    return Server.redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,
       302
     );

@@ -27,7 +27,7 @@ export function questionCardTitle({ thumbnail }) {
   );
 }
 
-/** @param {{ askedAt?: number, edit?: boolean, image: (typeof import("./server/db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number, edit?: boolean, image: (typeof import("./db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
   askedAt,
   edit,
@@ -176,7 +176,7 @@ export function QuestionHeader({
   );
 }
 
-/** @param {{ image: typeof import("./server/db/schema.js").ImageTable.$inferSelect | null, intl: import("@formatjs/intl").IntlShape<string> }} props */
+/** @param {{ image: typeof import("./db/schema.js").ImageTable.$inferSelect | null, intl: import("@formatjs/intl").IntlShape<string> }} props */
 export function questionImageOrFavicon({ image, intl }) {
   const src = image ? `/storage/${image.storageId}` : "/static/favicon.svg";
   if (!image) {
