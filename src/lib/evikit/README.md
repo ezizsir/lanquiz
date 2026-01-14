@@ -382,14 +382,24 @@ export const HomeGet = {
 Code the API server endpoint in `src/routes/api/+server.js`:
 
 ```js
+import { getIntl } from "evikit";
 import { Server } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
+import { QuestionTable } from "../../lib/db/schema.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input }) => {
-    const Question = await db.query.QuestionTable.findMany();
+    const intl = await getIntl([input.lang]);
+    let Question = await db.query.QuestionTable.findMany();
+    if (!Question.length) {
+      await db.insert(QuestionTable).values({
+        createdAt: Date.now(),
+        text: intl.formatMessage({ id: "What's up?" })
+      });
+      Question = await db.query.QuestionTable.findMany();
+    }
     return json({ Question });
   })
 };
@@ -400,7 +410,7 @@ Uncomment the `/api` route in `src/api.js`.
 Render a Preact page route: `src/routes/+page.js`:
 
 ```js
-import { a, h1, li, p, ul, useApiRouteWithSamePath, useIntl } from "evikit";
+import { a, h1, li, ul, useApiRouteWithSamePath, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 
 import { HomeGet } from "./api/types.js";
@@ -411,23 +421,18 @@ export function HomePage() {
   useTitle(intl.formatMessage({ id: "Questions" }));
 
   return data
-    ? data.question.length
-      ? ul(
-          { class: "questions" },
-          questions.map((question) =>
-            li(
-              { key: question.id },
-              a(
-                { href: `/polls/${encodeURIComponent(question.id)}` },
-                question.text
-              )
+    ? ul(
+        { class: "questions" },
+        questions.map((question) =>
+          li(
+            { key: question.id },
+            a(
+              { href: `/polls/${encodeURIComponent(question.id)}` },
+              question.text
             )
           )
         )
-      : p(
-          { class: "questions-empty" },
-          intl.formatMessage({ id: "No polls are available" })
-        )
+      )
     : h1({ class: "loading" }, intl.formatMessage({ id: "Loading..." }));
 }
 ```
@@ -694,7 +699,7 @@ Add `lang/uk.json`:
 ```json
 {
   "Questions": "Питання",
-  "No polls are available": "Опитування недоступні",
+  "What's up?": "Як справи?",
   "Loading...": "Завантаження...",
   "Question does not exist": "Питання не існує",
   "Vote": "Проголосувати",
