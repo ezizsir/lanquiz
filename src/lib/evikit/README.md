@@ -67,7 +67,7 @@ npm i -D drizzle-kit
 npm i swagger-ui-express
 
 # Type safety.
-npm i -D @types/better-sqlite3 @types/express @types/node typescript
+npm i -D @types/better-sqlite3 @types/express @types/node @types/swagger-ui-express typescript
 ```
 
 Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`:
@@ -165,6 +165,7 @@ Code an error page at `src/routes/+error.js`:
 ```js
 import { a, h1, main, p, useIntl, useStatus } from "evikit";
 
+/** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
   const intl = useIntl();
   const status = useStatus({ error });
@@ -232,6 +233,7 @@ import { ErrorPage } from "./routes/+error.js";
 
 acceptLanguages();
 
+/** @param {{ dehydratedState?: { queries: any[] } | undefined, intl?: ReturnType<import("evikit").useIntl> | undefined }} props */
 function App({ dehydratedState, intl }) {
   return h(
     Router,
@@ -242,6 +244,7 @@ function App({ dehydratedState, intl }) {
   );
 }
 
+/** @param {{ langs?: string[], url: string }} data */
 export async function prerender(data) {
   return await ssr({ App, data });
 }
