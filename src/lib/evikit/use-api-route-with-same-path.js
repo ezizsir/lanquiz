@@ -1,5 +1,5 @@
 import createHttpError from "http-errors";
-import { useLocation, useRoute } from "preact-iso";
+import { useRoute } from "preact-iso";
 import { parse } from "valibot";
 
 import { useQuery, useQueryClient } from "./query.js";
@@ -30,10 +30,9 @@ export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
 export function useApiRouteWithSamePath(routeType) {
   const { params, path } = useRoute();
   const queryClient = useQueryClient();
-  const { url } = useLocation();
 
   const { queryFn, queryKey } = queryApiRouteWithSamePath({
-    origin: url[0] == "/" ? undefined : new URL(url).origin,
+    origin: location.origin,
     path,
     schema: routeType.outputs[200]
   });

@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
-import { useLocation } from "preact-iso";
 import { useEffect } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
@@ -34,7 +33,6 @@ export function HostPinPage() {
   const askPost = useEnhance({ refresh });
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
-  const { url } = useLocation();
 
   useEffect(() => {
     let length = 0;
@@ -44,9 +42,7 @@ export function HostPinPage() {
         isFetching = true;
         let text;
         try {
-          text = await (
-            await fetch(`${new URL(url).origin}/api/all-hosts`)
-          ).text();
+          text = await (await fetch(`${location.origin}/api/all-hosts`)).text();
         } finally {
           isFetching = false;
         }
