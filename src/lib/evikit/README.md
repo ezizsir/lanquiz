@@ -366,7 +366,7 @@ Declare API input and output types in `src/routes/api/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import * as schema from "../../lib/db/schema.js";
+import { QuestionTable } from "../../lib/db/schema.js";
 
 export const HomeGet = {
   input: object({
@@ -376,7 +376,7 @@ export const HomeGet = {
   }),
   outputs: {
     200: object({
-      Question: array(createSelectSchema(schema.QuestionTable))
+      Question: array(createSelectSchema(QuestionTable))
     })
   }
 };
@@ -452,15 +452,15 @@ API input/output types: `src/routes/api/question/[id]/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import * as schema from "../../../../lib/db/schema.js";
+import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
 
 export const QuestionIdGet = {
   input: object({ id: string(), lang: string() }),
   outputs: {
     200: object({
       question: object({
-        ...createSelectSchema(schema.QuestionTable).entries,
-        Choice: array(createSelectSchema(schema.ChoiceTable))
+        ...createSelectSchema(QuestionTable).entries,
+        Choice: array(createSelectSchema(ChoiceTable))
       })
     }),
     404: string()
@@ -615,7 +615,7 @@ Types: `src/routes/api/vote/types.js`:
 ```js
 import { object, optional, string } from "valibot";
 
-export const QuestionIdVotePost = {
+export const VotePost = {
   input: object({
     choiceId: string(),
     lang: string(),
@@ -633,10 +633,10 @@ import { Server } from "evikit/server";
 import { string } from "valibot";
 
 import { db } from "../../../lib/db/index.js";
-import { QuestionIdVotePost } from "./types.js";
+import { VotePost } from "./types.js";
 
 export const VoteServer = {
-  post: endpoint(QuestionIdVotePost, async ({ input }) => {
+  post: endpoint(VotePost, async ({ input }) => {
     const intl = await getIntl([input.lang]);
 
     if (input.choiceId == input.ownSuggestionId) {
