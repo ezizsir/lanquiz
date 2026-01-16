@@ -99,7 +99,7 @@ test("A quiz can have multiple-choice questions with up to four answers, multipl
   const home = render(
     h(
       Router,
-      { intl: await getIntl(), origin },
+      { intl: await getIntl() },
       h(Route, { component: HomePage, path: "/" })
     )
   );

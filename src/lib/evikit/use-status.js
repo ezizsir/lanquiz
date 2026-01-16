@@ -2,8 +2,8 @@ import { useMeta } from "hoofd/preact";
 import { HttpError } from "http-errors";
 import { useEffect } from "preact/hooks";
 
-/** @param {{ error?: unknown }} props */
-export function useStatus({ error }) {
+/** @param {unknown} error */
+export function useStatus(error) {
   // https://indieweb.org/meta_http-equiv_status
   const status = error
     ? error instanceof HttpError

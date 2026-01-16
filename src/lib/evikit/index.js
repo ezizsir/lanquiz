@@ -20,12 +20,15 @@ import {
 } from "./query.js";
 import { queryApiRouteWithSamePath } from "./use-api-route-with-same-path.js";
 
-/** @param {{ App: (props: { dehydratedState: any, intl: any } ) => import("preact").VNode, renderTarget: string }} props */
-export function hydrate({ App, renderTarget }) {
+/**
+ * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> } ) => import("preact").VNode} App
+ * @param {string} renderTarget
+ */
+export function hydrate(App, renderTarget) {
   if (typeof window !== "undefined") {
     const app = document.querySelector(renderTarget);
     if (!app) {
-      throw new Error("#app not found");
+      throw new Error(`${renderTarget} not found`);
     }
     let data;
     const prerender = document.querySelector("#preact-prerender-data");
@@ -45,7 +48,7 @@ export function hydrate({ App, renderTarget }) {
   }
 }
 
-/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: { queries: any[] } | undefined, intl?: import("@formatjs/intl").IntlShape<string> | undefined }} props */
+/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> }} props */
 export function Router({ children, dehydratedState, intl }) {
   const [queryClient] = useState(
     () =>
@@ -71,8 +74,11 @@ export function Router({ children, dehydratedState, intl }) {
   );
 }
 
-/** @param {{ App: (props: { children?: import("preact").ComponentChildren, dehydratedState?: { queries: any[] } | undefined, intl?: import("@formatjs/intl").IntlShape<string> | undefined }) => import("preact").VNode, data: { langs?: string[], url: string } }} props */
-export async function ssr({ App, data }) {
+/**
+ * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> }) => import("preact").VNode} App
+ * @param {{ langs?: string[], url: string }} data
+ */
+export async function ssr(App, data) {
   const intl = await getIntl(data.langs);
 
   const queryClient = new QueryClient({
@@ -91,7 +97,7 @@ export async function ssr({ App, data }) {
   });
 
   locationStub(data.url);
-  const { html, links } = await prerender(h(App, {}), {
+  const { html, links } = await prerender(h(/** @type {any} */ (App), {}), {
     props: { dehydratedState, intl }
   });
   const { metas, title } = toStatic();

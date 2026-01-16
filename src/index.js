@@ -16,10 +16,10 @@ acceptLanguages();
 
 /** @param {{ langs?: string[], url: string }} data */
 export async function prerender(data) {
-  return ssr({ App, data });
+  return ssr(App, data);
 }
 
-/** @param {{ dehydratedState?: { queries: any[] } | undefined, intl?: ReturnType<import("./lib/evikit/intl.js").useIntl> | undefined }} props */
+/** @param {{ dehydratedState?: ReturnType<import("./lib/evikit/query.js").dehydrate> | undefined, intl: ReturnType<import("./lib/evikit/intl.js").useIntl> }} props */
 function App({ dehydratedState, intl }) {
   return div(
     null,
@@ -49,4 +49,4 @@ function App({ dehydratedState, intl }) {
   );
 }
 
-hydrate({ App, renderTarget: "#app" });
+hydrate(App, "#app");

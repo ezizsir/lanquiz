@@ -99,7 +99,7 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   const details = render(
     h(
       Router,
-      { intl: await getIntl(), origin },
+      { intl: await getIntl() },
       h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" })
     )
   );

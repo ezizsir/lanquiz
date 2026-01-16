@@ -91,7 +91,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     const detailsSlugId = render(
       h(
         Router,
-        { intl, origin },
+        { intl },
         h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" })
       )
     );

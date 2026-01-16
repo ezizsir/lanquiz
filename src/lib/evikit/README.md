@@ -168,7 +168,7 @@ import { a, h1, main, p, useIntl, useStatus } from "evikit";
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
   const intl = useIntl();
-  const status = useStatus({ error });
+  const status = useStatus(error);
   useMeta({ content: "noindex", name: "robots" });
   useTitle(status);
 
@@ -233,7 +233,7 @@ import { ErrorPage } from "./routes/+error.js";
 
 acceptLanguages();
 
-/** @param {{ dehydratedState?: { queries: any[] } | undefined, intl?: ReturnType<import("evikit").useIntl> | undefined }} props */
+/** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, intl?: ReturnType<import("evikit").useIntl> | undefined }} props */
 function App({ dehydratedState, intl }) {
   return h(
     Router,
@@ -246,10 +246,10 @@ function App({ dehydratedState, intl }) {
 
 /** @param {{ langs?: string[], url: string }} data */
 export async function prerender(data) {
-  return await ssr({ App, data });
+  return await ssr(App, data);
 }
 
-hydrate({ App, renderTarget: "#app" });
+hydrate(App, "#app");
 ```
 
 #### HTML entry point

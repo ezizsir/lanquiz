@@ -7,7 +7,7 @@ import { useStatus } from "../lib/evikit/use-status.js";
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
   const intl = useIntl();
-  const status = useStatus({ error });
+  const status = useStatus(error);
   useMeta({ content: "noindex", name: "robots" });
   useTitle(status);
 
