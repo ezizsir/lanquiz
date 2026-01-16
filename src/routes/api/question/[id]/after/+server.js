@@ -8,7 +8,7 @@ import { QuestionIdAfterPost } from "./types.js";
 
 export const QuestionIdAfterServer = {
   post: endpoint(QuestionIdAfterPost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
 
     const found = Quiz.flatMap((quiz) =>

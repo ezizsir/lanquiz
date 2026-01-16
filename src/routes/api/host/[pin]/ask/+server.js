@@ -9,7 +9,7 @@ import { HostPinAskPost } from "./types.js";
 export const HostPinAskServer = {
   post: endpoint(HostPinAskPost, async ({ input }) => {
     const inputPin = Number(input.pin);
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { now, Quiz } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.find(({ pin }) => pin == inputPin)

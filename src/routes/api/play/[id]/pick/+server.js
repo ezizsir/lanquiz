@@ -8,8 +8,8 @@ import { PlayIdPickPost } from "./types.js";
 
 export const PlayIdPickServer = {
   post: endpoint(PlayIdPickPost, async ({ input }) => {
-    const { choiceId, lang } = input;
-    const intl = await getIntl([lang]);
+    const { choiceId } = input;
+    const intl = await getIntl(input.lang);
     const { now, Quiz } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))

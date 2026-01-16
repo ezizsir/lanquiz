@@ -6,7 +6,7 @@ import { QuestionPost } from "./types.js";
 
 export const QuestionServer = {
   post: endpoint(QuestionPost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.quizId);
     if (!quiz) {

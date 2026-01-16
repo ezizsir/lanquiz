@@ -12,7 +12,7 @@ import { DetailsSlugIdHostPost } from "./types.js";
 
 export const DetailsSlugIdHostServer = {
   post: endpoint(DetailsSlugIdHostPost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { now, Quiz } = await dbSelect();
     if (!Quiz.some(({ id }) => id == input.id)) {
       return text(intl.formatMessage({ id: "Quiz not found" }), 404);

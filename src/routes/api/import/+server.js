@@ -113,7 +113,7 @@ export const ImportServer = {
     const cdn = "https://images-cdn.kahoot.it";
     const kahoot = up(fetch, () => ({ baseUrl: host }));
 
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { now, Quiz } = await dbSelect();
     let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
     if (!quizId) {

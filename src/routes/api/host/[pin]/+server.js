@@ -7,7 +7,7 @@ import { HostPinGet } from "./types.js";
 
 export const HostPinServer = {
   get: endpoint(HostPinGet, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
     const inputPin = Number(input.pin);
     const quiz = Quiz.find(({ Host }) =>

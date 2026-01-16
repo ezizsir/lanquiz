@@ -394,7 +394,7 @@ import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     let Question = await db.query.QuestionTable.findMany();
     if (!Question.length) {
       await db.insert(QuestionTable).values({
@@ -480,7 +480,7 @@ import { QuestionIdGet } from "./types.js";
 
 export const QuestionIdServer = {
   get: endpoint(QuestionIdGet, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const Question = await db.query.QuestionTable.findMany({
       with: { Choice: true }
     });
@@ -561,7 +561,7 @@ import { ChoicePost } from "./types.js";
 
 export const ChoiceServer = {
   post: endpoint(ChoicePost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
 
     const Question = await db.query.QuestionTable.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
@@ -639,7 +639,7 @@ import { VotePost } from "./types.js";
 
 export const VoteServer = {
   post: endpoint(VotePost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
 
     if (input.choiceId == input.ownSuggestionId) {
       return text(

@@ -40,7 +40,7 @@ export function hydrate(App, renderTarget) {
       iso(
         h(App, {
           dehydratedState: data?.dehydratedState,
-          intl: await getIntl(navigator.languages)
+          intl: await getIntl(...navigator.languages)
         }),
         app
       );
@@ -79,7 +79,7 @@ export function Router({ children, dehydratedState, intl }) {
  * @param {{ langs?: string[], url: string }} data
  */
 export async function ssr(App, data) {
-  const intl = await getIntl(data.langs);
+  const intl = await getIntl(...(data.langs || []));
 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 0 } }

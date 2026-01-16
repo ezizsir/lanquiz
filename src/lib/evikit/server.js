@@ -196,7 +196,7 @@ export function router({ app, pkg }, pathMethodServer) {
   app.use(async (req, _, next) => {
     if (/^\/api($|\/)/.test(req.url)) {
       try {
-        const intl = await getIntl(req.acceptsLanguages());
+        const intl = await getIntl(...req.acceptsLanguages());
         req.url = `/${encodeURIComponent(intl.locale)}${req.url == "/" ? "" : req.url}`;
       } catch (error) {
         if (error) {

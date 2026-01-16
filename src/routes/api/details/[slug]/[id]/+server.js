@@ -13,7 +13,7 @@ import { DetailsSlugIdGet, DetailsSlugIdPost } from "./types.js";
 
 export const DetailsSlugIdServer = {
   get: endpoint(DetailsSlugIdGet, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {
@@ -23,7 +23,7 @@ export const DetailsSlugIdServer = {
   }),
 
   post: endpoint(DetailsSlugIdPost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {

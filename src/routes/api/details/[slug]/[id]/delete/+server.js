@@ -12,7 +12,7 @@ import { DetailsSlugIdDeletePost } from "./types.js";
 
 export const DetailsSlugIdDeleteServer = {
   post: endpoint(DetailsSlugIdDeletePost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
 
     const quiz = Quiz.find((quiz) => quiz.id == input.id);

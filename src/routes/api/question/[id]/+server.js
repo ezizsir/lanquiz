@@ -21,7 +21,7 @@ export const QuestionIdServer = {
           : []
     ).map(([, value]) => value);
 
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
     const found = Quiz.flatMap((quiz) =>
       quiz.Question.flatMap((question) =>

@@ -7,7 +7,7 @@ import { useContext } from "preact/hooks";
 let messages = () => Promise.resolve({});
 
 /** @param {readonly string[]} langs */
-export async function getIntl(langs = []) {
+export async function getIntl(...langs) {
   const lang = acceptLanguage.get(langs.join(", ")) || "en";
   return createIntl({ locale: lang, messages: await messages(lang) });
 }

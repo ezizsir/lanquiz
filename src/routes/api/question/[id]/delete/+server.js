@@ -8,7 +8,7 @@ import { QuestionIdDeletePost } from "./types.js";
 
 export const QuestionIdDeleteServer = {
   post: endpoint(QuestionIdDeletePost, async ({ input }) => {
-    const intl = await getIntl([input.lang]);
+    const intl = await getIntl(input.lang);
     const { Quiz } = await dbSelect();
 
     const found = Quiz.flatMap((quiz) =>
