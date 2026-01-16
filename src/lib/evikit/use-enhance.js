@@ -1,4 +1,3 @@
-import createHttpError from "http-errors";
 import { useState } from "preact/hooks";
 import { parse } from "valibot";
 
@@ -55,28 +54,30 @@ export function useEnhance(schema, onSuccess) {
       }
       const json = await response.json();
       if (json.opaqueRedirectWorkaround) {
-        throw createHttpError(
-          json.opaqueRedirectWorkaround.status,
-          json.opaqueRedirectWorkaround.location
-        );
+        const error = new Error(json.opaqueRedirectWorkaround.location);
+        error.name = json.opaqueRedirectWorkaround.status;
+        throw error;
       }
       const outputSchema =
         schema.outputs[
           json.opaqueRedirectWorkaround?.status || response.status
         ];
       if (!outputSchema) {
-        throw createHttpError(response.status);
+        const error = new Error(response.status.toString());
+        error.name = response.status.toString();
+        throw error;
       }
       output = parse(outputSchema, json);
-    } catch (error) {
-      if (createHttpError.isHttpError(error) && error.statusCode == 302) {
+    } catch (e) {
+      const error = /** @type {Error} */ (e);
+      if (error.name == "302") {
         if (new URL(location.href).pathname != error.message) {
           location.href = error.message;
           return;
         }
       } else {
         console.error(error);
-        alert(error instanceof Error ? error.message : "😥");
+        alert(error.message);
         return;
       }
     } finally {

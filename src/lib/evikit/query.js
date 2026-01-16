@@ -1,4 +1,3 @@
-import createHttpError, { HttpError } from "http-errors";
 import { createContext, h } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 
@@ -122,28 +121,23 @@ export function dehydrate(queryClient, options) {
       .filter(
         ({ state }) => !state.error || !options.shouldRedactErrors(state.error)
       )
-      .map((query) =>
-        query.state.error instanceof HttpError
+      .map((query) => {
+        const error = /** @type {Error | undefined} */ (query.state.error);
+        return error && Number(error.name)
           ? {
               ...query,
               state: {
                 ...query.state,
-                error: {
-                  message: query.state.error.message,
-                  statusCode: query.state.error.statusCode
-                }
+                error: { message: error.message, name: error.name }
               }
             }
-          : query.state.error instanceof Error
+          : error
             ? {
                 ...query,
-                state: {
-                  ...query.state,
-                  error: { message: query.state.error.message }
-                }
+                state: { ...query.state, error: { message: error.message } }
               }
-            : query
-      )
+            : query;
+      })
   };
 }
 
@@ -156,16 +150,23 @@ export function Hydrate(props) {
   const originalQueryClient = useContext(QueryClientContext);
   const [queries, setQueries] = useState(() =>
     (props.state?.queries || []).map(({ queryHash, state }) => {
-      const error = /** @type {any} */ (state.error);
+      const error =
+        /** @type {{ message: string, name?: string } | undefined} */ (
+          state.error
+        );
       return {
         queryHash,
         state: {
           ...state,
           error:
-            error && error.statusCode
-              ? createHttpError(error.statusCode, error.message)
+            error && error.name
+              ? (() => {
+                  const e = new Error(error.message);
+                  e.name = error.name;
+                  return /** @type {unknown} */ (e);
+                })()
               : error
-                ? new Error(error.message)
+                ? /** @type {unknown} */ (new Error(error.message))
                 : error
         }
       };

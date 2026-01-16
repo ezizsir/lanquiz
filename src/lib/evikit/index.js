@@ -1,5 +1,4 @@
 import { toStatic } from "hoofd/preact";
-import { HttpError } from "http-errors";
 import { h } from "preact";
 import {
   ErrorBoundary,
@@ -95,8 +94,10 @@ export async function ssr(App, data) {
     queryApi({ lang: i18n.getLocale(), origin, path: data.url })
   );
   const dehydratedState = dehydrate(queryClient, {
-    shouldRedactErrors: (error) =>
-      !(error instanceof HttpError && error.statusCode == 404)
+    shouldRedactErrors: (error) => {
+      const name = /** @type {any} */ (error);
+      return !(Number(name) && name == "404");
+    }
   });
 
   locationStub(data.url);

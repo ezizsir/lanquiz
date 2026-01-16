@@ -1,15 +1,11 @@
 import { useMeta } from "hoofd/preact";
-import { HttpError } from "http-errors";
 import { useEffect } from "preact/hooks";
 
 /** @param {unknown} error */
 export function useStatus(error) {
+  const e = /** @type {Error | undefined} */ (error);
   // https://indieweb.org/meta_http-equiv_status
-  const status = error
-    ? error instanceof HttpError
-      ? `${error.statusCode} ${error.message}`
-      : "500 Internal Server Error"
-    : "404 Not Found";
+  const status = e ? `${e.name} ${e.message}` : "404 Not Found";
   useMeta({ content: status, httpEquiv: "status" });
 
   useEffect(() => {

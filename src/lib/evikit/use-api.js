@@ -1,4 +1,3 @@
-import createHttpError from "http-errors";
 import { useRoute } from "preact-iso";
 import { parse } from "valibot";
 
@@ -17,7 +16,9 @@ export function queryApi({ lang, origin, path, schema }) {
         { headers: lang ? { "Accept-Language": lang } : {} }
       );
       if (response.status >= 400) {
-        throw createHttpError(response.status, await response.text());
+        const error = new Error(await response.text());
+        error.name = response.status.toString();
+        throw Error;
       }
       const json = await response.json();
       return schema ? parse(schema, json) : json;
