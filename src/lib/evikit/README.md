@@ -413,13 +413,13 @@ Uncomment the `/api` route in `src/api.js`.
 Render a Preact page route: `src/routes/+page.js`:
 
 ```js
-import { a, h1, li, ul, useApiRouteWithSamePath, useIntl } from "evikit";
+import { a, h1, li, ul, useApi, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 
 import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath(HomeGet);
+  const { data } = useApi(HomeGet);
   const intl = useIntl();
   useTitle(intl.formatMessage({ id: "Questions" }));
 
@@ -499,7 +499,7 @@ Preact page route: `src/routes/question/[id]/+page.js`:
 
 ```js
 import classNames from "classnames";
-import { h1, main, useApiRouteWithSamePath, useEnhance, useIntl } from "evikit";
+import { h1, main, useApi, useEnhance, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
@@ -508,7 +508,7 @@ import { QuestionIdGet } from "../../api/question/[id]/types.js";
 import { VotePost } from "../../api/vote/types.js";
 
 export function QuestionIdPage() {
-  const { data, error } = useApiRouteWithSamePath(QuestionIdGet);
+  const { data, error } = useApi(QuestionIdGet);
   const votePost = useEnhance(VotePost);
   const suggestPost = useEnhance(ChoicePost);
   const intl = useIntl();

@@ -18,7 +18,7 @@ import {
   QueryClient,
   QueryClientProvider
 } from "./query.js";
-import { queryApiRouteWithSamePath } from "./use-api-route-with-same-path.js";
+import { queryApi } from "./use-api.js";
 
 /**
  * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> } ) => import("preact").VNode} App
@@ -85,7 +85,7 @@ export async function ssr(App, data) {
     defaultOptions: { queries: { staleTime: 0 } }
   });
   await queryClient.prefetchQuery(
-    queryApiRouteWithSamePath({
+    queryApi({
       lang: intl.locale,
       origin: process.env["ORIGIN"] || "http://localhost:5173",
       path: data.url

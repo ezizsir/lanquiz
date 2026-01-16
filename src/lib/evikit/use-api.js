@@ -5,7 +5,7 @@ import { parse } from "valibot";
 import { useQuery } from "./query.js";
 
 /** @param {{ lang?: string, origin: string | undefined, path: string, schema?: any }} props */
-export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
+export function queryApi({ lang, origin, path, schema }) {
   const queryKey =
     path == "/" ? ["home"] : path.split("/").slice(1).map(decodeURIComponent);
 
@@ -26,10 +26,10 @@ export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
   };
 }
 
-/** @type {import("./use-api-route-with-same-path-template.js").UseApiRouteWithSamePathTemplate} */
-export function useApiRouteWithSamePath(routeType) {
+/** @param {{ outputs: { 200: any } }} routeType */
+export function useApi(routeType) {
   const { path } = useRoute();
-  const { queryFn, queryKey } = queryApiRouteWithSamePath({
+  const { queryFn, queryKey } = queryApi({
     origin: location.origin,
     path,
     schema: routeType.outputs[200]

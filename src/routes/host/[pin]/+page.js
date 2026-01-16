@@ -16,7 +16,7 @@ import {
 } from "../../../lib/evikit/html.js";
 import { useIntl } from "../../../lib/evikit/intl.js";
 import { useQueryClient } from "../../../lib/evikit/query.js";
-import { useApiRouteWithSamePath } from "../../../lib/evikit/use-api-route-with-same-path.js";
+import { useApi } from "../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
@@ -31,7 +31,7 @@ import { HostPinAskPost } from "../../api/host/[pin]/ask/types.js";
 import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
-  const { data } = useApiRouteWithSamePath(HostPinGet);
+  const { data } = useApi(HostPinGet);
   const queryClient = useQueryClient();
   const askPost = useEnhance(HostPinAskPost);
   const intl = useIntl();

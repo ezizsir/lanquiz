@@ -25,7 +25,7 @@ import {
   select
 } from "../../../../lib/evikit/html.js";
 import { useIntl } from "../../../../lib/evikit/intl.js";
-import { useApiRouteWithSamePath } from "../../../../lib/evikit/use-api-route-with-same-path.js";
+import { useApi } from "../../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
@@ -47,7 +47,7 @@ import { QuestionIdPost } from "../../../api/question/[id]/types.js";
 import { QuestionPost } from "../../../api/question/types.js";
 
 export function DetailsSlugIdPage() {
-  const { data, error } = useApiRouteWithSamePath(DetailsSlugIdGet);
+  const { data, error } = useApi(DetailsSlugIdGet);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 

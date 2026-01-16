@@ -20,7 +20,7 @@ import {
 } from "../../../lib/evikit/html.js";
 import { useIntl } from "../../../lib/evikit/intl.js";
 import { useQueryClient } from "../../../lib/evikit/query.js";
-import { useApiRouteWithSamePath } from "../../../lib/evikit/use-api-route-with-same-path.js";
+import { useApi } from "../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
@@ -36,7 +36,7 @@ import { PlayIdGet } from "../../api/play/[id]/types.js";
 import { PlayIdUserPost } from "../../api/play/[id]/user/types.js";
 
 export function PlayIdPage() {
-  const { data, error } = useApiRouteWithSamePath(PlayIdGet);
+  const { data, error } = useApi(PlayIdGet);
   const queryClient = useQueryClient();
   const pickPost = useEnhance(PlayIdPickPost);
   const userPost = useEnhance(PlayIdUserPost);

@@ -16,7 +16,7 @@ import {
   p
 } from "../lib/evikit/html.js";
 import { useIntl } from "../lib/evikit/intl.js";
-import { useApiRouteWithSamePath } from "../lib/evikit/use-api-route-with-same-path.js";
+import { useApi } from "../lib/evikit/use-api.js";
 import { useEnhance } from "../lib/evikit/use-enhance.js";
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
@@ -25,7 +25,7 @@ import { PlayPost } from "./api/play/types.js";
 import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
-  const { data } = useApiRouteWithSamePath(HomeGet);
+  const { data } = useApi(HomeGet);
   const playPost = useEnhance(PlayPost);
   const intl = useIntl();
   useTitle("Lanquiz");
