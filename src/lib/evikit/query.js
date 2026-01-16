@@ -32,17 +32,26 @@ export class QueryClient {
     this.defaultOptions = defaultOptions;
   }
 
-  /** @param {{ queryKey: string[] }} props */
-  invalidateQueries({ queryKey }) {
-    const queryHash = QueryHash(queryKey);
-    this.state.setQueries((queries) =>
-      queries.map((query) =>
-        query.queryHash == queryHash ||
-        query.queryHash.startsWith(queryHash + "/")
-          ? { queryHash, state: { ...query.state, isInvalidated: true } }
-          : query
-      )
-    );
+  /** @param {{ queryKey?: string[] }} props */
+  invalidateQueries({ queryKey } = {}) {
+    if (queryKey) {
+      const queryHash = QueryHash(queryKey);
+      this.state.setQueries((queries) =>
+        queries.map((query) =>
+          query.queryHash == queryHash ||
+          query.queryHash.startsWith(queryHash + "/")
+            ? { ...query, state: { ...query.state, isInvalidated: true } }
+            : query
+        )
+      );
+    } else {
+      this.state.setQueries((queries) =>
+        queries.map((query) => ({
+          ...query,
+          state: { ...query.state, isInvalidated: true }
+        }))
+      );
+    }
   }
 
   /** @param {{ queryKey: string[], queryFn: () => Promise<any> }} props */

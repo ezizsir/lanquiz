@@ -5,10 +5,4 @@ export type UseApiRouteWithSamePathTemplate = <
   U extends ObjectSchema<T, undefined>
 >(routeType: {
   outputs: { 200: U };
-}) => {
-  data?: InferOutput<U>;
-  error?: unknown;
-  params: Record<string, string>;
-  path: string;
-  refresh: () => void;
-};
+}) => { data?: InferOutput<U>; error?: unknown };

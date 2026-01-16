@@ -15,6 +15,7 @@ import {
   p
 } from "../../../lib/evikit/html.js";
 import { useIntl } from "../../../lib/evikit/intl.js";
+import { useQueryClient } from "../../../lib/evikit/query.js";
 import { useApiRouteWithSamePath } from "../../../lib/evikit/use-api-route-with-same-path.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../lib/loading.js";
@@ -26,11 +27,13 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
+import { HostPinAskPost } from "../../api/host/[pin]/ask/types.js";
 import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
-  const { data, refresh } = useApiRouteWithSamePath(HostPinGet);
-  const askPost = useEnhance({ refresh });
+  const { data } = useApiRouteWithSamePath(HostPinGet);
+  const queryClient = useQueryClient();
+  const askPost = useEnhance(HostPinAskPost);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 
@@ -50,7 +53,7 @@ export function HostPinPage() {
           const newLength = text.length;
           if (newLength != length) {
             length = newLength;
-            refresh();
+            queryClient.invalidateQueries();
           }
         }
       }
@@ -78,7 +81,7 @@ export function HostPinPage() {
         {
           action: `/api/host/${encodeURIComponent(data.host.pin)}/ask`,
           method: "POST",
-          onSubmit: askPost.handleSubmit
+          onSubmit: askPost.onSubmit
         },
         button(
           {

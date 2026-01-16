@@ -2,19 +2,25 @@ import createHttpError from "http-errors";
 import { useState } from "preact/hooks";
 import { parse } from "valibot";
 
-/** @param {{ output?: any, refresh?: () => void }} props */
-export function useEnhance({ output, refresh }) {
+import { useQueryClient } from "./query.js";
+
+/**
+ * @param {{ outputs: Record<number, import("valibot").ObjectSchema<any, undefined> | import("valibot").StringSchema<undefined>> }} schema
+ * @param {(output: any) => any} [onSuccess]
+ */
+export function useEnhance(schema, onSuccess) {
   const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
 
   /** @param {{ preventDefault: () => void, target: EventTarget | null }} event */
-  async function handleSubmit(event) {
+  async function onSubmit(event) {
     event.preventDefault();
     if (busy) {
       return;
     }
     setBusy(true);
     const form = /** @type {HTMLFormElement} */ (event.target);
-    let result;
+    let output;
     try {
       const body = new URLSearchParams();
       for (const input of [...form.querySelectorAll("input")]) {
@@ -47,32 +53,40 @@ export function useEnhance({ output, refresh }) {
       if (response.status >= 400) {
         throw new Error(await response.text());
       }
-      if (output) {
-        const json = await response.json();
-        if (json.opaqueRedirectWorkaround) {
-          throw createHttpError(
-            json.opaqueRedirectWorkaround.status,
-            json.opaqueRedirectWorkaround.location
-          );
-        }
-        result = parse(output, json);
+      const json = await response.json();
+      if (json.opaqueRedirectWorkaround) {
+        throw createHttpError(
+          json.opaqueRedirectWorkaround.status,
+          json.opaqueRedirectWorkaround.location
+        );
       }
+      const outputSchema =
+        schema.outputs[
+          json.opaqueRedirectWorkaround?.status || response.status
+        ];
+      if (!outputSchema) {
+        throw createHttpError(response.status);
+      }
+      output = parse(outputSchema, json);
     } catch (error) {
       if (createHttpError.isHttpError(error) && error.statusCode == 302) {
-        location.href = error.message;
+        if (new URL(location.href).pathname != error.message) {
+          location.href = error.message;
+          return;
+        }
       } else {
         console.error(error);
         alert(error instanceof Error ? error.message : "😥");
+        return;
       }
-      return;
     } finally {
       setTimeout(() => {
         setBusy(false);
       }, 1e3);
     }
-    refresh?.();
-    return result;
+    onSuccess?.(output);
+    queryClient.invalidateQueries();
   }
 
-  return { busy, handleSubmit };
+  return { busy, onSubmit };
 }

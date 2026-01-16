@@ -35,17 +35,23 @@ import {
   questionImageOrFavicon
 } from "../../../../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
+import { DetailsSlugIdDeletePost } from "../../../api/details/[slug]/[id]/delete/types.js";
 import { DetailsSlugIdHostPost } from "../../../api/details/[slug]/[id]/host/types.js";
-import { DetailsSlugIdGet } from "../../../api/details/[slug]/[id]/types.js";
+import {
+  DetailsSlugIdGet,
+  DetailsSlugIdPost
+} from "../../../api/details/[slug]/[id]/types.js";
+import { QuestionIdAfterPost } from "../../../api/question/[id]/after/types.js";
+import { QuestionIdDeletePost } from "../../../api/question/[id]/delete/types.js";
+import { QuestionIdPost } from "../../../api/question/[id]/types.js";
+import { QuestionPost } from "../../../api/question/types.js";
 
 export function DetailsSlugIdPage() {
-  const { data, error, refresh } = useApiRouteWithSamePath(DetailsSlugIdGet);
+  const { data, error } = useApiRouteWithSamePath(DetailsSlugIdGet);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 
-  const hostPost = useEnhance({
-    output: DetailsSlugIdHostPost.outputs[302]
-  });
+  const hostPost = useEnhance(DetailsSlugIdHostPost);
 
   const [edit, setEdit] = useState(false);
   const [previousEdit, setPreviousEdit] = useState(false);
@@ -56,40 +62,29 @@ export function DetailsSlugIdPage() {
       document.querySelector("button")?.focus();
     }
   }, [edit, previousEdit]);
-  const { busy: editBusy, handleSubmit: submitEdit } = useEnhance({
-    refresh: () => {
-      setPreviousEdit(edit);
-      setEdit(false);
-      refresh();
-    }
+  const editPost = useEnhance(DetailsSlugIdPost, () => {
+    setPreviousEdit(edit);
+    setEdit(false);
   });
 
-  const { busy: deleteBusy, handleSubmit: submitDelete } = useEnhance({
-    refresh: () => {
-      location.href = "/";
-    }
-  });
+  const deletePost = useEnhance(DetailsSlugIdDeletePost);
 
-  const { busy: createQuestionBusy, handleSubmit: submitCreateQuestion } =
-    useEnhance({
-      refresh: () => {
-        function editButtons() {
-          return [...document.querySelectorAll("button")].filter(({ id }) =>
-            /^edit-/.test(id)
-          );
-        }
-        const initialEditCount = editButtons().length;
-        let timeout = 1000;
-        const interval = setInterval(() => {
-          const buttons = editButtons();
-          if (buttons.length > initialEditCount || timeout-- <= 0) {
-            buttons.at(-1)?.click();
-            clearInterval(interval);
-          }
-        }, 10);
-        refresh();
+  const createQuestionPost = useEnhance(QuestionPost, () => {
+    function editButtons() {
+      return [...document.querySelectorAll("button")].filter(({ id }) =>
+        /^edit-/.test(id)
+      );
+    }
+    const initialEditCount = editButtons().length;
+    let timeout = 1000;
+    const interval = setInterval(() => {
+      const buttons = editButtons();
+      if (buttons.length > initialEditCount || timeout-- <= 0) {
+        buttons.at(-1)?.click();
+        clearInterval(interval);
       }
-    });
+    }, 10);
+  });
 
   const [editQuestionId, setEditQuestionId] = useState(
     /** @type {string | undefined} */ (undefined)
@@ -104,14 +99,10 @@ export function DetailsSlugIdPage() {
       document.getElementById("edit-" + previousEditQuestionId)?.focus();
     }
   }, [editQuestionId, previousEditQuestionId]);
-  const { busy: editQuestionBusy, handleSubmit: submitEditQuestion } =
-    useEnhance({
-      refresh: () => {
-        setPreviousEditQuestionId(editQuestionId);
-        setEditQuestionId(undefined);
-        refresh();
-      }
-    });
+  const editQuestionPost = useEnhance(QuestionIdPost, () => {
+    setPreviousEditQuestionId(editQuestionId);
+    setEditQuestionId(undefined);
+  });
 
   const [move, setMove] = useState(
     /** @type {string | undefined} */ (undefined)
@@ -125,12 +116,9 @@ export function DetailsSlugIdPage() {
     }
   }, [move, previousMove]);
   const moveQuestion = data?.quiz.Question.find(({ id }) => id == move);
-  const { busy: moveBusy, handleSubmit: submitMove } = useEnhance({
-    refresh: () => {
-      setPreviousMove(move);
-      setMove(undefined);
-      refresh();
-    }
+  const movePost = useEnhance(QuestionIdAfterPost, () => {
+    setPreviousMove(move);
+    setMove(undefined);
   });
   useEffect(() => {
     const dialog = /** @type {HTMLDialogElement | undefined} */ (
@@ -148,13 +136,9 @@ export function DetailsSlugIdPage() {
   const [remainingId, setRemainingId] = useState(
     /** @type {string | undefined} */ (undefined)
   );
-  const { busy: deleteQuestionBusy, handleSubmit: submitDeleteQuestion } =
-    useEnhance({
-      refresh: () => {
-        refresh();
-        document.getElementById("edit-" + remainingId)?.focus();
-      }
-    });
+  const deleteQuestionPost = useEnhance(QuestionIdDeletePost, () => {
+    document.getElementById("edit-" + remainingId)?.focus();
+  });
 
   const Question =
     data?.quiz.Question.sort((a, b) => a.priority - b.priority) || [];
@@ -235,7 +219,7 @@ export function DetailsSlugIdPage() {
                       action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
                       class: "inline",
                       method: "POST",
-                      onSubmit: hostPost.handleSubmit
+                      onSubmit: hostPost.onSubmit
                     },
                     button(
                       {
@@ -268,7 +252,7 @@ export function DetailsSlugIdPage() {
                       if (
                         confirm(intl.formatMessage({ id: "Really delete?" }))
                       ) {
-                        submitDelete(event);
+                        deletePost.onSubmit(event);
                       }
                     }
                   },
@@ -276,7 +260,7 @@ export function DetailsSlugIdPage() {
                     {
                       class: classNames(
                         "btn btn-warning",
-                        deleteBusy && "disabled"
+                        deletePost.busy && "disabled"
                       )
                     },
                     intl.formatMessage({ id: "Delete" })
@@ -289,7 +273,10 @@ export function DetailsSlugIdPage() {
                 { class: "my-4" },
                 button(
                   {
-                    class: classNames("btn btn-primary", editBusy && "busy")
+                    class: classNames(
+                      "btn btn-primary",
+                      editPost.busy && "busy"
+                    )
                   },
                   intl.formatMessage({ id: "Save" })
                 ),
@@ -297,7 +284,7 @@ export function DetailsSlugIdPage() {
                   {
                     class: classNames(
                       "btn btn-secondary ml-2",
-                      editBusy && "disabled"
+                      editPost.busy && "disabled"
                     ),
                     onClick: () => {
                       setPreviousEdit(edit);
@@ -316,7 +303,7 @@ export function DetailsSlugIdPage() {
                   action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}`,
                   class: headerClass,
                   method: "POST",
-                  onSubmit: submitEdit
+                  onSubmit: editPost.onSubmit
                 },
                 headerInner
               )
@@ -425,7 +412,7 @@ export function DetailsSlugIdPage() {
                             questionId = previous.id;
                           }
                           setRemainingId(questionId);
-                          submitDeleteQuestion(event);
+                          deleteQuestionPost.onSubmit(event);
                         }
                       }
                     },
@@ -433,7 +420,7 @@ export function DetailsSlugIdPage() {
                       {
                         class: classNames(
                           "btn btn-warning",
-                          deleteQuestionBusy && "disabled"
+                          deleteQuestionPost.busy && "disabled"
                         )
                       },
                       intl.formatMessage({ id: "Delete" })
@@ -447,7 +434,7 @@ export function DetailsSlugIdPage() {
                     {
                       class: classNames(
                         "btn btn-primary",
-                        editQuestionBusy && "disabled"
+                        editQuestionPost.busy && "disabled"
                       )
                     },
                     intl.formatMessage({ id: "Save" })
@@ -456,7 +443,7 @@ export function DetailsSlugIdPage() {
                     {
                       class: classNames(
                         "btn btn-secondary ml-2",
-                        editQuestionBusy && "disabled"
+                        editQuestionPost.busy && "disabled"
                       ),
                       onClick: () => {
                         setPreviousEditQuestionId(editQuestionId);
@@ -484,7 +471,7 @@ export function DetailsSlugIdPage() {
                       action: `/api/question/${encodeURIComponent(question.id)}`,
                       class: cardBody,
                       method: "POST",
-                      onSubmit: submitEditQuestion
+                      onSubmit: editQuestionPost.onSubmit
                     },
                     cardBodyInner
                   )
@@ -498,7 +485,7 @@ export function DetailsSlugIdPage() {
                 action: "/api/question",
                 class: "card-body justify-center text-center",
                 method: "POST",
-                onSubmit: submitCreateQuestion
+                onSubmit: createQuestionPost.onSubmit
               },
               input({ name: "quizId", type: "hidden", value: data.quiz.id }),
               h2(
@@ -507,7 +494,7 @@ export function DetailsSlugIdPage() {
                   {
                     class: classNames(
                       questionCardTitle({ thumbnail: true }),
-                      createQuestionBusy && "disabled",
+                      createQuestionPost.busy && "disabled",
                       "border-none btn btn-primary shadow-none w-full"
                     )
                   },
@@ -525,7 +512,7 @@ export function DetailsSlugIdPage() {
             class: "modal transition-none",
             id: "move",
             onClose: () => {
-              if (!moveBusy) {
+              if (!movePost.busy) {
                 setPreviousMove(move);
                 setMove(undefined);
               }
@@ -548,7 +535,7 @@ export function DetailsSlugIdPage() {
                   {
                     action: `/api/question/${encodeURIComponent(moveQuestion.id)}/after`,
                     method: "POST",
-                    onSubmit: submitMove
+                    onSubmit: movePost.onSubmit
                   },
                   h2(
                     { class: "pr-16 text-lg" },
@@ -580,7 +567,7 @@ export function DetailsSlugIdPage() {
                       {
                         class: classNames(
                           "btn btn-primary",
-                          moveBusy && "disabled"
+                          movePost.busy && "disabled"
                         )
                       },
                       intl.formatMessage({ id: "Save" })

@@ -19,6 +19,7 @@ import {
   p
 } from "../../../lib/evikit/html.js";
 import { useIntl } from "../../../lib/evikit/intl.js";
+import { useQueryClient } from "../../../lib/evikit/query.js";
 import { useApiRouteWithSamePath } from "../../../lib/evikit/use-api-route-with-same-path.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../lib/loading.js";
@@ -30,12 +31,15 @@ import {
 } from "../../../lib/question.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
+import { PlayIdPickPost } from "../../api/play/[id]/pick/types.js";
 import { PlayIdGet } from "../../api/play/[id]/types.js";
+import { PlayIdUserPost } from "../../api/play/[id]/user/types.js";
 
 export function PlayIdPage() {
-  const { data, error, refresh } = useApiRouteWithSamePath(PlayIdGet);
-  const pick = useEnhance({ refresh });
-  const user = useEnhance({ refresh });
+  const { data, error } = useApiRouteWithSamePath(PlayIdGet);
+  const queryClient = useQueryClient();
+  const pickPost = useEnhance(PlayIdPickPost);
+  const userPost = useEnhance(PlayIdUserPost);
   const intl = useIntl();
   const { bigImage, setBigImage } = useBigImage();
 
@@ -55,7 +59,7 @@ export function PlayIdPage() {
           const newLength = text.length;
           if (newLength != length) {
             length = newLength;
-            refresh();
+            queryClient.invalidateQueries();
           }
         }
       }
@@ -126,7 +130,7 @@ export function PlayIdPage() {
                 action: `/api/play/${encodeURIComponent(play.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
-                onSubmit: user.handleSubmit
+                onSubmit: userPost.onSubmit
               },
               div(
                 { class: "card-body" },
@@ -153,7 +157,7 @@ export function PlayIdPage() {
                       {
                         class: classNames(
                           "btn btn-primary mt-3",
-                          user.busy && "btn-disabled"
+                          userPost.busy && "btn-disabled"
                         )
                       },
                       intl.formatMessage({ id: "Save" })
@@ -170,7 +174,7 @@ export function PlayIdPage() {
                 action: `/api/play/${encodeURIComponent(play.id)}/user`,
                 class: "bg-base-100 card mt-4 mx-4 shadow-sm",
                 method: "POST",
-                onSubmit: user.handleSubmit
+                onSubmit: userPost.onSubmit
               },
               div(
                 { class: "card-body" },
@@ -199,7 +203,7 @@ export function PlayIdPage() {
                       {
                         class: classNames(
                           "btn btn-primary mt-3",
-                          user.busy && "btn-disabled"
+                          userPost.busy && "btn-disabled"
                         )
                       },
                       intl.formatMessage({ id: "Save" })
@@ -251,7 +255,7 @@ export function PlayIdPage() {
                             {
                               action: `/api/play/${encodeURIComponent(play.id)}/pick`,
                               method: "POST",
-                              onSubmit: pick.handleSubmit
+                              onSubmit: pickPost.onSubmit
                             },
                             input({
                               name: "choiceId",
@@ -260,7 +264,7 @@ export function PlayIdPage() {
                             }),
                             h(Pick, {
                               answer: choice.answer,
-                              busy: pick.busy,
+                              busy: pickPost.busy,
                               correct: (() => {
                                 const pickedCurrent = play?.Pick.some(
                                   ({ choiceId }) => choiceId == choice.id

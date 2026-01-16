@@ -503,12 +503,14 @@ import { h1, main, useApiRouteWithSamePath, useEnhance, useIntl } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
+import { ChoicePost } from "../../api/choice/types.js";
 import { QuestionIdGet } from "../../api/question/[id]/types.js";
+import { VotePost } from "../../api/vote/types.js";
 
 export function QuestionIdPage() {
-  const { data, error, refresh } = useApiRouteWithSamePath(QuestionIdGet);
-  const vote = useEnhance({ refresh });
-  const suggest = useEnhance({ refresh });
+  const { data, error } = useApiRouteWithSamePath(QuestionIdGet);
+  const votePost = useEnhance(VotePost);
+  const suggestPost = useEnhance(ChoicePost);
   const intl = useIntl();
   const title = data?.question.text || intl.formatMessage({ id: "Loading..." });
   useTitle(title);
@@ -593,7 +595,7 @@ import { button, form, h2, input, label } from "evikit";
 // ...
 
 form(
-  { action: "/api/choice", method: "POST" },
+  { action: "/api/choice", method: "POST", submit: suggestPost.onSubmit },
   input({ name: "questionId", type: "hidden", value: data?.question.id }),
   h2({ class: "heading" }, intl.formatMessage({ id: "Own choice" })),
   p(
@@ -602,7 +604,7 @@ form(
     input({ id: "text", name: "text" })
   ),
   button(
-    { class: classNames("btn", suggest.busy && "btn-disabled") },
+    { class: classNames("btn", suggestPost.busy && "btn-disabled") },
     intl.formatMessage({ id: "Suggest" })
   )
 );
@@ -677,7 +679,7 @@ import { button, form, input, label, li, ul } from "evikit";
 // ...
 
 form(
-  { action: "/api/vote", method: "POST", onSubmit: vote.handleSubmit },
+  { action: "/api/vote", method: "POST", onSubmit: votePost.onSubmit },
   ul(
     { class: "choices" },
     data?.question.Choice.map((choice) =>
@@ -689,7 +691,7 @@ form(
     )
   ),
   button(
-    { class: classNames("btn", vote.busy && "btn-disabled") },
+    { class: classNames("btn", votePost.busy && "btn-disabled") },
     intl.formatMessage({ id: "Vote" })
   )
 );

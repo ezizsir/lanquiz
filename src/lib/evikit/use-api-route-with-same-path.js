@@ -2,7 +2,7 @@ import createHttpError from "http-errors";
 import { useRoute } from "preact-iso";
 import { parse } from "valibot";
 
-import { useQuery, useQueryClient } from "./query.js";
+import { useQuery } from "./query.js";
 
 /** @param {{ lang?: string, origin: string | undefined, path: string, schema?: any }} props */
 export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
@@ -28,21 +28,12 @@ export function queryApiRouteWithSamePath({ lang, origin, path, schema }) {
 
 /** @type {import("./use-api-route-with-same-path-template.js").UseApiRouteWithSamePathTemplate} */
 export function useApiRouteWithSamePath(routeType) {
-  const { params, path } = useRoute();
-  const queryClient = useQueryClient();
-
+  const { path } = useRoute();
   const { queryFn, queryKey } = queryApiRouteWithSamePath({
     origin: location.origin,
     path,
     schema: routeType.outputs[200]
   });
   const { data, error } = useQuery({ queryFn, queryKey });
-
-  return {
-    data,
-    error,
-    params,
-    path,
-    refresh: () => queryClient.invalidateQueries({ queryKey })
-  };
+  return { data, error };
 }

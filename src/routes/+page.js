@@ -26,7 +26,7 @@ import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
   const { data } = useApiRouteWithSamePath(HomeGet);
-  const playPost = useEnhance({ output: PlayPost.outputs[302] });
+  const playPost = useEnhance(PlayPost);
   const intl = useIntl();
   useTitle("Lanquiz");
 
@@ -41,7 +41,7 @@ export function HomePage() {
             action: "/api/play",
             class: "p-4",
             method: "POST",
-            onSubmit: playPost.handleSubmit
+            onSubmit: playPost.onSubmit
           },
           input({
             class: "input",
