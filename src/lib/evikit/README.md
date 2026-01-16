@@ -188,7 +188,7 @@ export function ErrorPage({ children, error }) {
 Add an API router at `src/api.js` (uncomment the routes one by one when we add them later):
 
 ```js
-import { Server } from "evikit/server";
+import { router } from "evikit/server";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 
@@ -315,7 +315,7 @@ You can add these commands (without npx) as `dev` and `build` scripts to your `p
 Add production server at `index.js`:
 
 ```js
-import { Server } from "evikit/server";
+import { production } from "evikit/server";
 import express from "express";
 import { readFile } from "node:fs/promises";
 
@@ -386,7 +386,7 @@ Code the API server endpoint in `src/routes/api/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Server } from "evikit/server";
+import { endpoint, json } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
 import { QuestionTable } from "../../lib/db/schema.js";
@@ -472,7 +472,7 @@ Server endpoint: `src/routes/api/question/[id]/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Server } from "evikit/server";
+import { endpoint, json, text } from "evikit/server";
 import { string } from "valibot";
 
 import { db } from "../../../../lib/db/index.js";
@@ -550,7 +550,7 @@ Server endpoint: `src/routes/api/choice/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Server } from "evikit/server";
+import { endpoint, redirect, text } from "evikit/server";
 import { ok } from "node:assert/strict";
 import { object, string } from "valibot";
 
@@ -629,7 +629,7 @@ Server endpoint: `src/routes/api/vote/+server.js`:
 
 ```js
 import { getIntl } from "evikit";
-import { Server } from "evikit/server";
+import { endpoint, redirect, text } from "evikit/server";
 import { string } from "valibot";
 
 import { db } from "../../../lib/db/index.js";
