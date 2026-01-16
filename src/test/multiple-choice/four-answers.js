@@ -1,24 +1,22 @@
 import { render, waitFor } from "@testing-library/preact";
 import { eq, inArray } from "drizzle-orm";
+import { deepStrictEqual } from "node:assert";
 import { ok } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, test } from "node:test";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { api } from "../../src/api.js";
-import { db } from "../../src/lib/db/index.js";
-import {
-  ChoiceTable,
-  QuestionTable,
-  QuizTable
-} from "../../src/lib/db/schema.js";
-import { Router } from "../../src/lib/evikit/index.js";
-import { getIntl } from "../../src/lib/evikit/intl.js";
-import { jsdom, temporary } from "../../src/lib/test.js";
-import { DetailsSlugIdPage } from "../../src/routes/details/[slug]/[id]/+page.js";
+import { api } from "../../api.js";
+import { db } from "../../lib/db/index.js";
+import { ChoiceTable, QuestionTable, QuizTable } from "../../lib/db/schema.js";
+import { Router } from "../../lib/evikit/index.js";
+import { getIntl } from "../../lib/evikit/intl.js";
+import { jsdom, temporary } from "../../lib/test.js";
+import { HomePage } from "../../routes/+page.js";
+import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
 
-test("Answers are color-coded and shape-coded. System setting for dark theme is respected.", async () => {
+test("A quiz can have multiple-choice questions with up to four answers, multiple can be correct.", async () => {
   const [quiz] = await db
     .insert(QuizTable)
     .values({
@@ -93,23 +91,33 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
 
   const { origin } = await temporary({ api });
 
-  jsdom(
+  jsdom(`${origin}/`);
+  const home = render(
+    h(
+      Router,
+      { intl: await getIntl() },
+      h(Route, { component: HomePage, path: "/" })
+    )
+  );
+  await waitFor(() => home.getByText(quiz.title));
+
+  const { alert } = jsdom(
     `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
   );
   const details = render(
     h(
       Router,
-      { intl: await getIntl() },
+      { intl: await getIntl(), origin },
       h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" })
     )
   );
   await waitFor(() => details.getByText(choice0.answer));
-  details.getByText("triangle");
-  details.getByText("diamond");
-  details.getByText("circle");
-  details.getByText("square");
-  ok(document.querySelector(".btn-error"));
-  ok(document.querySelector(".btn-info"));
-  ok(document.querySelector(".btn-warning"));
-  ok(document.querySelector(".btn-success"));
+  details.getByText(choice0.answer).click();
+  deepStrictEqual(alert.mock.calls.pop()?.arguments, ["✅"]);
+  details.getByText(choice1.answer).click();
+  deepStrictEqual(alert.mock.calls.pop()?.arguments, ["❌"]);
+  details.getByText(choice2.answer).click();
+  deepStrictEqual(alert.mock.calls.pop()?.arguments, ["✅"]);
+  details.getByText(choice3.answer).click();
+  deepStrictEqual(alert.mock.calls.pop()?.arguments, ["❌"]);
 });

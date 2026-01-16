@@ -7,22 +7,22 @@ import test, { after } from "node:test";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { api } from "../../src/api.js";
-import { db } from "../../src/lib/db/index.js";
+import { api } from "../../api.js";
+import { db } from "../../lib/db/index.js";
 import {
   ChoiceTable,
   HostTable,
   PlayTable,
   QuestionTable,
   QuizTable
-} from "../../src/lib/db/schema.js";
-import { Router } from "../../src/lib/evikit/index.js";
-import { getIntl } from "../../src/lib/evikit/intl.js";
-import { jsdom, temporary } from "../../src/lib/test.js";
-import { HomePage } from "../../src/routes/+page.js";
-import { DetailsSlugIdPage } from "../../src/routes/details/[slug]/[id]/+page.js";
-import { HostPinPage } from "../../src/routes/host/[pin]/+page.js";
-import { PlayIdPage } from "../../src/routes/play/[id]/+page.js";
+} from "../../lib/db/schema.js";
+import { Router } from "../../lib/evikit/index.js";
+import { getIntl } from "../../lib/evikit/intl.js";
+import { jsdom, temporary } from "../../lib/test.js";
+import { HomePage } from "../../routes/+page.js";
+import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
+import { HostPinPage } from "../../routes/host/[pin]/+page.js";
+import { PlayIdPage } from "../../routes/play/[id]/+page.js";
 
 test("The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.", async () => {
   const [quiz] = await db
