@@ -2,20 +2,20 @@ import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { AskTable } from "../../../../../lib/db/schema.js";
-import { getIntl } from "../../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { HostPinAskPost } from "./types.js";
 
 export const HostPinAskServer = {
   post: endpoint(HostPinAskPost, async ({ input }) => {
     const inputPin = Number(input.pin);
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { now, Quiz } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.find(({ pin }) => pin == inputPin)
     );
     if (!quiz) {
-      return text(intl.formatMessage({ id: "Quiz not found by PIN" }), 400);
+      return text(i18n.gettext("Quiz not found by PIN"), 400);
     }
     const host = quiz.Host.find(({ pin }) => pin == inputPin);
     ok(host);
@@ -24,7 +24,7 @@ export const HostPinAskServer = {
     );
     const question = unasked.shift();
     if (!question) {
-      return text(intl.formatMessage({ id: "No more questions in quiz" }), 400);
+      return text(i18n.gettext("No more questions in quiz"), 400);
     }
     await db
       .insert(AskTable)

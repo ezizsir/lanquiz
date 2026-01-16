@@ -11,34 +11,31 @@ import {
   label,
   p
 } from "../../lib/evikit/html.js";
-import { useIntl } from "../../lib/evikit/intl.js";
+import { useI18n } from "../../lib/evikit/i18n.js";
 
 export function CreatePage() {
-  const intl = useIntl();
-  useTitle(intl.formatMessage({ id: "Create quiz" }));
+  const i18n = useI18n();
+  useTitle(i18n.gettext("Create quiz"));
   return div(
     { class: "px-4" },
     p(
       { class: "mb-4 mt-4" },
-      a(
-        { class: "link link-secondary", href: `/` },
-        intl.formatMessage({ id: "Quiz list" })
-      )
+      a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-4xl" }, intl.formatMessage({ id: "Create" })),
+    h1({ class: "text-4xl" }, i18n.gettext("Create")),
     form(
       { action: "/api/create", method: "POST" },
       fieldset(
         { class: "fieldset" },
         label(
           { class: "fieldset-legend", for: "title" },
-          intl.formatMessage({ id: "Title" })
+          i18n.gettext("Title")
         ),
         input({
           class: "input",
           id: "title",
           name: "title",
-          placeholder: intl.formatMessage({ id: "IT Start Lesson 4 EN" }),
+          placeholder: i18n.gettext("IT Start Lesson 4 EN"),
           required: true
         })
       ),
@@ -46,20 +43,20 @@ export function CreatePage() {
         { class: "fieldset" },
         label(
           { class: "fieldset-legend", for: "description" },
-          intl.formatMessage({ id: "Description" })
+          i18n.gettext("Description")
         ),
         input({
           class: "input",
           id: "description",
           name: "description",
-          placeholder: intl.formatMessage({ id: "Cybersecurity basics" })
+          placeholder: i18n.gettext("Cybersecurity basics")
         })
       ),
       p(
         { class: "fieldset" },
         label(
           { class: "fieldset-legend", for: "creatorUsername" },
-          intl.formatMessage({ id: "Author" })
+          i18n.gettext("Author")
         ),
         input({
           class: "input",
@@ -70,10 +67,7 @@ export function CreatePage() {
           required: true
         })
       ),
-      button(
-        { class: "btn btn-primary mt-3" },
-        intl.formatMessage({ id: "Create quiz" })
-      )
+      button({ class: "btn btn-primary mt-3" }, i18n.gettext("Create quiz"))
     )
   );
 }

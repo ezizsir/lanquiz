@@ -16,8 +16,8 @@ import {
   QuestionTable,
   QuizTable
 } from "../../lib/db/schema.js";
+import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
-import { getIntl } from "../../lib/evikit/intl.js";
 import { jsdom, temporary } from "../../lib/test.js";
 import { HomePage } from "../../routes/+page.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
@@ -80,7 +80,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
   });
 
   const { origin } = await temporary({ api });
-  const intl = await getIntl();
+  const i18n = await getI18n();
   let host;
 
   // Start a quiz.
@@ -91,12 +91,12 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     const detailsSlugId = render(
       h(
         Router,
-        { intl },
+        { i18n },
         h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" })
       )
     );
     const submit = await waitFor(() =>
-      detailsSlugId.getByText(intl.formatMessage({ id: "Host quiz" }))
+      detailsSlugId.getByText(i18n.gettext("Host quiz"))
     );
     const form = submit.closest("form");
     ok(form);
@@ -116,16 +116,12 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     const hostPinPage = render(
       h(
         Router,
-        { intl, origin },
+        { i18n, origin },
         h(Route, { component: HostPinPage, path: "/host/:pin" })
       )
     );
     await waitFor(() =>
-      hostPinPage.getByText(
-        intl
-          .formatMessage({ id: "Game PIN: {value}" }, { value: host.pin })
-          .toString()
-      )
+      hostPinPage.getByText(i18n.gettext("Game PIN") + ": " + host.pin)
     );
   }
 
@@ -133,12 +129,10 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
   {
     const { setHref } = jsdom(`${origin}/`);
     const homePage = render(
-      h(Router, { intl, origin }, h(Route, { component: HomePage, path: "/" }))
+      h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
     );
     const hostPin = await waitFor(() =>
-      homePage.getByLabelText(
-        intl.formatMessage({ id: "Game PIN: {value}" }, { value: "" }).trim()
-      )
+      homePage.getByLabelText(i18n.gettext("Game PIN"))
     );
     Object.assign(hostPin, { value: host.pin });
     const form = hostPin.closest("form");
@@ -159,14 +153,12 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     const playIdPage = render(
       h(
         Router,
-        { intl, origin },
+        { i18n, origin },
         h(Route, { component: PlayIdPage, path: "/play/:id" })
       )
     );
     await waitFor(() =>
-      playIdPage.getByText(
-        intl.formatMessage({ id: "Waiting for question..." })
-      )
+      playIdPage.getByText(i18n.gettext("Waiting for question..."))
     );
   }
 });

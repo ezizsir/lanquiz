@@ -24,7 +24,7 @@ import {
   p,
   select
 } from "../../../../lib/evikit/html.js";
-import { useIntl } from "../../../../lib/evikit/intl.js";
+import { useI18n } from "../../../../lib/evikit/i18n.js";
 import { useApi } from "../../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../../lib/evikit/use-enhance.js";
 import { Loading } from "../../../../lib/loading.js";
@@ -48,7 +48,7 @@ import { QuestionPost } from "../../../api/question/types.js";
 
 export function DetailsSlugIdPage() {
   const { data, error } = useApi(DetailsSlugIdGet);
-  const intl = useIntl();
+  const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
 
   const hostPost = useEnhance(DetailsSlugIdHostPost);
@@ -164,7 +164,7 @@ export function DetailsSlugIdPage() {
                   class: "link link-secondary",
                   href: `/`
                 },
-                intl.formatMessage({ id: "Quiz list" })
+                i18n.gettext("Quiz list")
               )
             ),
 
@@ -173,7 +173,7 @@ export function DetailsSlugIdPage() {
                   { class: "fieldset" },
                   label(
                     { class: "fieldset-legend", for: "title" },
-                    intl.formatMessage({ id: "Title" })
+                    i18n.gettext("Title")
                   ),
                   input({
                     class: "input",
@@ -189,7 +189,7 @@ export function DetailsSlugIdPage() {
                   { class: "fieldset" },
                   label(
                     { class: "fieldset-legend", for: "description" },
-                    intl.formatMessage({ id: "Description" })
+                    i18n.gettext("Description")
                   ),
                   input({
                     class: "input",
@@ -228,7 +228,7 @@ export function DetailsSlugIdPage() {
                           hostPost.busy && "btn-disabled"
                         )
                       },
-                      intl.formatMessage({ id: "Host quiz" })
+                      i18n.gettext("Host quiz")
                     )
                   ),
                 button(
@@ -240,7 +240,7 @@ export function DetailsSlugIdPage() {
                     },
                     type: "button"
                   },
-                  intl.formatMessage({ id: "Edit" })
+                  i18n.gettext("Edit")
                 ),
                 form(
                   {
@@ -249,9 +249,7 @@ export function DetailsSlugIdPage() {
                     method: "POST",
                     onSubmit: (event) => {
                       event.preventDefault();
-                      if (
-                        confirm(intl.formatMessage({ id: "Really delete?" }))
-                      ) {
+                      if (confirm(i18n.gettext("Really delete?"))) {
                         deletePost.onSubmit(event);
                       }
                     }
@@ -263,7 +261,7 @@ export function DetailsSlugIdPage() {
                         deletePost.busy && "disabled"
                       )
                     },
-                    intl.formatMessage({ id: "Delete" })
+                    i18n.gettext("Delete")
                   )
                 )
               ),
@@ -278,7 +276,7 @@ export function DetailsSlugIdPage() {
                       editPost.busy && "busy"
                     )
                   },
-                  intl.formatMessage({ id: "Save" })
+                  i18n.gettext("Save")
                 ),
                 button(
                   {
@@ -292,7 +290,7 @@ export function DetailsSlugIdPage() {
                     },
                     type: "button"
                   },
-                  intl.formatMessage({ id: "Cancel" })
+                  i18n.gettext("Cancel")
                 )
               )
           );
@@ -322,7 +320,7 @@ export function DetailsSlugIdPage() {
               null,
               h(QuestionHeader, {
                 edit: editQuestionId == question.id,
-                image: questionImageOrFavicon({ image: question.Image, intl }),
+                image: questionImageOrFavicon({ i18n, image: question.Image }),
                 index,
                 onImageClick: setBigImage,
                 question: question.question,
@@ -379,7 +377,7 @@ export function DetailsSlugIdPage() {
                         setEditQuestionId(question.id);
                       }
                     },
-                    intl.formatMessage({ id: "Edit" })
+                    i18n.gettext("Edit")
                   ),
                   Question.length > 1 &&
                     button(
@@ -391,7 +389,7 @@ export function DetailsSlugIdPage() {
                           setMove(question.id);
                         }
                       },
-                      intl.formatMessage({ id: "Move" })
+                      i18n.gettext("Move")
                     ),
                   form(
                     {
@@ -402,7 +400,7 @@ export function DetailsSlugIdPage() {
                         if (
                           (question.question == "?" &&
                             !question.Choice.length) ||
-                          confirm(intl.formatMessage({ id: "Really delete?" }))
+                          confirm(i18n.gettext("Really delete?"))
                         ) {
                           let questionId;
                           for (const previous of Question) {
@@ -423,7 +421,7 @@ export function DetailsSlugIdPage() {
                           deleteQuestionPost.busy && "disabled"
                         )
                       },
-                      intl.formatMessage({ id: "Delete" })
+                      i18n.gettext("Delete")
                     )
                   )
                 ),
@@ -437,7 +435,7 @@ export function DetailsSlugIdPage() {
                         editQuestionPost.busy && "disabled"
                       )
                     },
-                    intl.formatMessage({ id: "Save" })
+                    i18n.gettext("Save")
                   ),
                   button(
                     {
@@ -451,7 +449,7 @@ export function DetailsSlugIdPage() {
                       },
                       type: "button"
                     },
-                    intl.formatMessage({ id: "Cancel" })
+                    i18n.gettext("Cancel")
                   )
                 )
             );
@@ -498,7 +496,7 @@ export function DetailsSlugIdPage() {
                       "border-none btn btn-primary shadow-none w-full"
                     )
                   },
-                  intl.formatMessage({ id: "Create question" })
+                  i18n.gettext("Create question")
                 )
               )
             )
@@ -527,7 +525,7 @@ export function DetailsSlugIdPage() {
                   class:
                     "absolute bg-base-100 btn btn-sm btn-ghost right-2 top-2"
                 },
-                intl.formatMessage({ id: "Close" })
+                i18n.gettext("Close")
               )
             ),
             moveQuestion
@@ -539,7 +537,7 @@ export function DetailsSlugIdPage() {
                   },
                   h2(
                     { class: "pr-16 text-lg" },
-                    intl.formatMessage({ id: "Move" }),
+                    i18n.gettext("Move"),
                     " ",
                     i(null, moveQuestion.question)
                   ),
@@ -547,14 +545,11 @@ export function DetailsSlugIdPage() {
                     { class: "fieldset" },
                     label(
                       { class: "fieldset-legend", for: "after" },
-                      intl.formatMessage({ id: "After question" })
+                      i18n.gettext("After question")
                     ),
                     select(
                       { class: "select w-full", id: "after", name: "after" },
-                      option(
-                        { value: "" },
-                        intl.formatMessage({ id: "To the beginning" })
-                      ),
+                      option({ value: "" }, i18n.gettext("To the beginning")),
                       Question.filter(({ id }) => id != moveQuestion.id).map(
                         ({ id, question }) =>
                           option({ key: id, value: id }, question)
@@ -570,7 +565,7 @@ export function DetailsSlugIdPage() {
                           movePost.busy && "disabled"
                         )
                       },
-                      intl.formatMessage({ id: "Save" })
+                      i18n.gettext("Save")
                     )
                   )
                 )
@@ -578,7 +573,7 @@ export function DetailsSlugIdPage() {
           ),
           form(
             { class: "modal-backdrop", method: "dialog" },
-            button(null, intl.formatMessage({ id: "Close" }))
+            button(null, i18n.gettext("Close"))
           )
         )
       )

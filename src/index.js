@@ -1,9 +1,9 @@
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { acceptLanguages } from "./lib/accept.js";
 import { a, div, p } from "./lib/evikit/html.js";
 import { hydrate, Router, ssr } from "./lib/evikit/index.js";
+import { acceptLanguages } from "./lib/index.js";
 import { ErrorPage } from "./routes/+error.js";
 import { HomePage } from "./routes/+page.js";
 import { CreatePage } from "./routes/create/+page.js";
@@ -19,13 +19,13 @@ export async function prerender(data) {
   return ssr(App, data);
 }
 
-/** @param {{ dehydratedState?: ReturnType<import("./lib/evikit/query.js").dehydrate> | undefined, intl: ReturnType<import("./lib/evikit/intl.js").useIntl> }} props */
-function App({ dehydratedState, intl }) {
+/** @param {{ dehydratedState?: ReturnType<import("./lib/evikit/query.js").dehydrate> | undefined, i18n: ReturnType<import("./lib/evikit/i18n.js").useI18n> }} props */
+function App({ dehydratedState, i18n }) {
   return div(
     null,
     h(
       Router,
-      { dehydratedState, intl },
+      { dehydratedState, i18n },
       h(Route, { component: HomePage, path: "/" }),
       h(Route, { component: CreatePage, path: "/create" }),
       h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" }),

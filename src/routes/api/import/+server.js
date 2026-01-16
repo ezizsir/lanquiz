@@ -29,7 +29,7 @@ import {
   QuestionTable,
   QuizTable
 } from "../../../lib/db/schema.js";
-import { getIntl } from "../../../lib/evikit/intl.js";
+import { getI18n } from "../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { ImportPost } from "./types.js";
 
@@ -113,7 +113,7 @@ export const ImportServer = {
     const cdn = "https://images-cdn.kahoot.it";
     const kahoot = up(fetch, () => ({ baseUrl: host }));
 
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { now, Quiz } = await dbSelect();
     let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
     if (!quizId) {
@@ -121,10 +121,7 @@ export const ImportServer = {
       creatorUsername = creatorUsername.trim();
       title = title.trim();
       if (!title || title.length < 10) {
-        return text(
-          intl.formatMessage({ id: "Please search or enter URL" }),
-          400
-        );
+        return text(i18n.gettext("Please search or enter URL"), 400);
       }
       const { entities } = await kahoot("/rest/kahoots", {
         params: { query: title },
@@ -138,7 +135,7 @@ export const ImportServer = {
           )
         : entities.at(0);
       if (!entity) {
-        return text(intl.formatMessage({ id: "Quiz not found" }), 400);
+        return text(i18n.gettext("Quiz not found"), 400);
       }
       quizId = entity.card.uuid;
     }
@@ -183,12 +180,9 @@ export const ImportServer = {
       );
     } catch (e) {
       if (isResponseError(e) && e.status == 400) {
-        return text(intl.formatMessage({ id: "Unsupported URL" }), 400);
+        return text(i18n.gettext("Unsupported URL"), 400);
       } else if (isValidationError(e)) {
-        return text(
-          intl.formatMessage({ id: "Quiz has unsupported features" }),
-          400
-        );
+        return text(i18n.gettext("Quiz has unsupported features"), 400);
       } else {
         throw e;
       }

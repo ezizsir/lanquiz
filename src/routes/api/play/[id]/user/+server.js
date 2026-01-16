@@ -3,20 +3,20 @@ import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { UserTable } from "../../../../../lib/db/schema.js";
-import { getIntl } from "../../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { PlayIdUserPost } from "./types.js";
 
 export const PlayIdUserServer = {
   post: endpoint(PlayIdUserPost, async ({ input }) => {
     const { name, nick } = input;
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { Quiz, User } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
     if (!quiz) {
-      return text(intl.formatMessage({ id: "Quiz not found" }), 400);
+      return text(i18n.gettext("Quiz not found"), 400);
     }
     const host = quiz.Host.find(({ Play }) =>
       Play.some(({ id }) => id == input.id)

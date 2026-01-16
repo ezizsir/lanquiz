@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
 import { QuizTable } from "../../../../../../lib/db/schema.js";
-import { getIntl } from "../../../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
   redirect,
@@ -12,12 +12,12 @@ import { DetailsSlugIdDeletePost } from "./types.js";
 
 export const DetailsSlugIdDeleteServer = {
   post: endpoint(DetailsSlugIdDeletePost, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { Quiz } = await dbSelect();
 
     const quiz = Quiz.find((quiz) => quiz.id == input.id);
     if (!quiz) {
-      return text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return text(i18n.gettext("Quiz not found"), 404);
     }
 
     await db.delete(QuizTable).where(eq(QuizTable.id, quiz.id));

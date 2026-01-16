@@ -1,11 +1,11 @@
 import classNames from "classnames";
 
 import { div, i, li, ol, span } from "./evikit/html.js";
-import { useIntl } from "./evikit/intl.js";
+import { useI18n } from "./evikit/i18n.js";
 
 /** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji: string | null, name: string | null, nick: string | null } }[], user?: { nick: string | null } | null }} props */
 export function Score({ all, Play, user }) {
-  const intl = useIntl();
+  const i18n = useI18n();
   return ol(
     { class: "bg-base-100 list mt-6 rounded-box shadow-md" },
     Play.map(
@@ -48,9 +48,11 @@ export function Score({ all, Play, user }) {
                     "mt-2"
                   )
                 },
-                intl.formatMessage(
-                  { id: "{value} in a row" },
-                  { value: play.score.streak }
+                i18n.ngettext(
+                  "%1 in a row",
+                  "%1 in a row",
+                  play.score.streak,
+                  play.score.streak
                 )
               )
             : undefined

@@ -18,7 +18,7 @@ import {
   ol,
   p
 } from "../../../lib/evikit/html.js";
-import { useIntl } from "../../../lib/evikit/intl.js";
+import { useI18n } from "../../../lib/evikit/i18n.js";
 import { useQueryClient } from "../../../lib/evikit/query.js";
 import { useApi } from "../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
@@ -40,7 +40,7 @@ export function PlayIdPage() {
   const queryClient = useQueryClient();
   const pickPost = useEnhance(PlayIdPickPost);
   const userPost = useEnhance(PlayIdUserPost);
-  const intl = useIntl();
+  const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
 
   useEffect(() => {
@@ -86,9 +86,7 @@ export function PlayIdPage() {
   }, [question?.id]);
 
   useTitle(
-    finished
-      ? intl.formatMessage({ id: "Quiz finished" })
-      : data?.quiz.title || "..."
+    finished ? i18n.gettext("Quiz finished") : data?.quiz.title || "..."
   );
 
   if (!data && error) {
@@ -114,13 +112,10 @@ export function PlayIdPage() {
                     class: "link",
                     href: `/`
                   },
-                  intl.formatMessage({ id: "Quiz list" })
+                  i18n.gettext("Quiz list")
                 )
               ),
-              h1(
-                { class: "text-3xl" },
-                intl.formatMessage({ id: "Quiz finished" })
-              )
+              h1({ class: "text-3xl" }, i18n.gettext("Quiz finished"))
             )
           : undefined,
 
@@ -142,7 +137,7 @@ export function PlayIdPage() {
                     { class: "fieldset" },
                     label(
                       { class: "fieldset-legend", for: "nick" },
-                      intl.formatMessage({ id: "Nick" })
+                      i18n.gettext("Nick")
                     ),
                     input({
                       class: "input",
@@ -160,7 +155,7 @@ export function PlayIdPage() {
                           userPost.busy && "btn-disabled"
                         )
                       },
-                      intl.formatMessage({ id: "Save" })
+                      i18n.gettext("Save")
                     )
                   )
                 )
@@ -186,7 +181,7 @@ export function PlayIdPage() {
                     { class: "fieldset" },
                     label(
                       { class: "fieldset-legend", for: "name" },
-                      intl.formatMessage({ id: "Real name" })
+                      i18n.gettext("Real name")
                     ),
                     " ",
                     input({
@@ -195,7 +190,7 @@ export function PlayIdPage() {
                       name: "name",
                       value: data.user.name || ""
                     }),
-                    ` (${intl.formatMessage({ id: "If result is good" })})`
+                    ` (${i18n.gettext("If result is good")})`
                   ),
                   p(
                     null,
@@ -206,7 +201,7 @@ export function PlayIdPage() {
                           userPost.busy && "btn-disabled"
                         )
                       },
-                      intl.formatMessage({ id: "Save" })
+                      i18n.gettext("Save")
                     )
                   )
                 )
@@ -217,7 +212,7 @@ export function PlayIdPage() {
         !question && data.unasked.length
           ? p(
               { class: "card-body flex-initial" },
-              intl.formatMessage({ id: "Waiting for question..." })
+              i18n.gettext("Waiting for question...")
             )
           : undefined,
 
@@ -235,8 +230,8 @@ export function PlayIdPage() {
                         question.expired || !question.unanswered
                           ? null
                           : questionImageOrFavicon({
-                              image: question.Image,
-                              intl
+                              i18n,
+                              image: question.Image
                             }),
                       onImageClick: setBigImage,
                       pickedAny,

@@ -1,6 +1,9 @@
 import { toJsonSchema } from "@valibot/to-json-schema";
+import acceptLanguage from "accept-language";
 import cookieParser from "cookie-parser";
 import { urlencoded } from "express";
+import { po } from "gettext-parser";
+import { readFile } from "node:fs/promises";
 import { Fragment, h } from "preact";
 import { renderToString } from "preact-render-to-string";
 import {
@@ -14,7 +17,7 @@ import {
   ValiError
 } from "valibot";
 
-import { getIntl } from "./intl.js";
+import { Po } from "./i18n.js";
 
 /** @type {import("./server-generic.js").ServerEndpoint} */
 export function endpoint({ input, outputs }, handler) {
@@ -196,8 +199,9 @@ export function router({ app, pkg }, pathMethodServer) {
   app.use(async (req, _, next) => {
     if (/^\/api($|\/)/.test(req.url)) {
       try {
-        const intl = await getIntl(...req.acceptsLanguages());
-        req.url = `/${encodeURIComponent(intl.locale)}${req.url == "/" ? "" : req.url}`;
+        const lang =
+          acceptLanguage.get(req.acceptsLanguages().join(", ")) || "en";
+        req.url = `/${encodeURIComponent(lang)}${req.url}`;
       } catch (error) {
         if (error) {
           return void next(error);
@@ -212,6 +216,18 @@ export function router({ app, pkg }, pathMethodServer) {
     }
   }
   app.all("/:lang/api/*all", (_, res) => res.sendStatus(404));
+
+  Po.set(async (lang) =>
+    po.parse(await readFile(`po/${encodeURIComponent(lang)}.po`, "utf-8"))
+  );
+  app.get("/po/:lang", async (req, res) => {
+    const lang = acceptLanguage.get(req.params.lang) || "en";
+    if (lang == "en") {
+      res.sendStatus(404);
+    } else {
+      res.json(await Po.get(lang));
+    }
+  });
 
   const openapi = {
     info: { title: pkg.name, version: pkg.version },

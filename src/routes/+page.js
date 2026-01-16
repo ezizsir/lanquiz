@@ -15,7 +15,7 @@ import {
   ol,
   p
 } from "../lib/evikit/html.js";
-import { useIntl } from "../lib/evikit/intl.js";
+import { useI18n } from "../lib/evikit/i18n.js";
 import { useApi } from "../lib/evikit/use-api.js";
 import { useEnhance } from "../lib/evikit/use-enhance.js";
 import { Loading } from "../lib/loading.js";
@@ -27,7 +27,7 @@ import { HomeGet } from "./api/types.js";
 export function HomePage() {
   const { data } = useApi(HomeGet);
   const playPost = useEnhance(PlayPost);
-  const intl = useIntl();
+  const i18n = useI18n();
   useTitle("Lanquiz");
 
   const cardTitle =
@@ -54,7 +54,7 @@ export function HomePage() {
             { class: "fieldset" },
             label(
               { class: "fieldset-legend", for: "hostPin" },
-              intl.formatMessage({ id: "Game PIN: {value}" }, { value: "" })
+              i18n.gettext("Game PIN")
             ),
             input({
               class: "input",
@@ -73,18 +73,18 @@ export function HomePage() {
                   playPost.busy && "btn-disabled"
                 )
               },
-              intl.formatMessage({ id: "Play quiz" })
+              i18n.gettext("Play quiz")
             )
           )
         ),
 
         div(
           { class: "p-4" },
-          p({ class: "mb-2" }, intl.formatMessage({ id: "or" })),
+          p({ class: "mb-2" }, i18n.gettext("or")),
           data.play
             ? p(
                 { class: "mb-2" },
-                intl.formatMessage({ id: "Continue play" }),
+                i18n.gettext("Continue play"),
                 ": ",
                 a(
                   {
@@ -99,7 +99,7 @@ export function HomePage() {
             null,
             a(
               { class: "link link-secondary", href: "/import" },
-              intl.formatMessage({ id: "Import quiz" })
+              i18n.gettext("Import quiz")
             )
           )
         ),
@@ -116,7 +116,7 @@ export function HomePage() {
                 { class: cardTitle },
                 a(
                   { class: "link text-primary-content", href: "/create" },
-                  intl.formatMessage({ id: "Create quiz" })
+                  i18n.gettext("Create quiz")
                 )
               )
             )
@@ -133,8 +133,8 @@ export function HomePage() {
               },
               (() => {
                 const image = questionImageOrFavicon({
-                  image: quiz.cover,
-                  intl
+                  i18n,
+                  image: quiz.cover
                 });
                 return figure(
                   { class: "pt-6" },

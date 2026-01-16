@@ -1,1 +1,5 @@
-// place files you want to import through the `$lib` alias in this folder.
+import acceptLanguage from "accept-language";
+
+export function acceptLanguages() {
+  acceptLanguage.languages(["en", "uk"]);
+}

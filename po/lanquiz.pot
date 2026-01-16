@@ -1,0 +1,196 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Denys Nykula <nykula@ukr.net>
+# This file is distributed under the same license as the lanquiz package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: lanquiz\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-01-16 12:29+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Host quiz"
+msgstr ""
+
+msgid "Game PIN"
+msgstr ""
+
+msgid "Waiting for question..."
+msgstr ""
+
+msgid "Quiz list"
+msgstr ""
+
+msgid "Play quiz"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "Continue play"
+msgstr ""
+
+msgid "Import quiz"
+msgstr ""
+
+msgid "Create quiz"
+msgstr ""
+
+msgid "Quiz finished"
+msgstr ""
+
+msgid "Nick"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Real name"
+msgstr ""
+
+msgid "If result is good"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Start quiz"
+msgstr ""
+
+msgid "Next question"
+msgstr ""
+
+msgid "Waiting for players..."
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Really delete?"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Create question"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "After question"
+msgstr ""
+
+msgid "To the beginning"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "IT Start Lesson 4 EN"
+msgstr ""
+
+msgid "Cybersecurity basics"
+msgstr ""
+
+msgid "Quiz not found"
+msgstr ""
+
+msgid "Question not found"
+msgstr ""
+
+msgid "Second question not found"
+msgstr ""
+
+msgid "Quiz not found by PIN"
+msgstr ""
+
+msgid "Ongoing play not found by PIN"
+msgstr ""
+
+msgid "No active question"
+msgstr ""
+
+msgid "Answer not found"
+msgstr ""
+
+msgid "No time left"
+msgstr ""
+
+msgid "Already picked"
+msgstr ""
+
+msgid "Please search or enter URL"
+msgstr ""
+
+msgid "Unsupported URL"
+msgstr ""
+
+msgid "Quiz has unsupported features"
+msgstr ""
+
+msgid "No more questions in quiz"
+msgstr ""
+
+msgid "Answer %1"
+msgstr ""
+
+msgid "Correct"
+msgstr ""
+
+msgid "Question %1"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "%1 s"
+msgid_plural "%1 s"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%1 min"
+msgid_plural "%1 min"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Waiting for next question..."
+msgstr ""
+
+msgid "One big monitor and three small monitors connected to each other."
+msgstr ""
+
+msgid "%1 in a row"
+msgid_plural "%1 in a row"
+msgstr[0] ""
+msgstr[1] ""

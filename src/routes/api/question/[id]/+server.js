@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../lib/db/index.js";
 import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
-import { getIntl } from "../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../lib/evikit/server.js";
 import { QuestionIdPost } from "./types.js";
 
@@ -21,7 +21,7 @@ export const QuestionIdServer = {
           : []
     ).map(([, value]) => value);
 
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { Quiz } = await dbSelect();
     const found = Quiz.flatMap((quiz) =>
       quiz.Question.flatMap((question) =>
@@ -31,7 +31,7 @@ export const QuestionIdServer = {
       .filter(Boolean)
       .at(0);
     if (!found) {
-      return text(intl.formatMessage({ id: "Question not found" }), 404);
+      return text(i18n.gettext("Question not found"), 404);
     }
     const { question, quiz } = found;
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);

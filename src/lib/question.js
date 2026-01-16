@@ -15,7 +15,7 @@ import {
   p,
   span
 } from "./evikit/html.js";
-import { useIntl } from "./evikit/intl.js";
+import { useI18n } from "./evikit/i18n.js";
 
 /** @param {{ thumbnail: boolean | undefined }} props */
 export function questionCardTitle({ thumbnail }) {
@@ -39,7 +39,7 @@ export function QuestionHeader({
   thumbnail,
   time
 }) {
-  const intl = useIntl();
+  const i18n = useI18n();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 1e3);
@@ -91,7 +91,7 @@ export function QuestionHeader({
           { class: "fieldset w-full" },
           label(
             { class: "fieldset-legend", for: "question" },
-            intl.formatMessage({ id: "Question {value}" }, { value: index + 1 })
+            i18n.gettext("Question %1", index + 1)
           ),
           input({
             class: "input w-full",
@@ -115,27 +115,15 @@ export function QuestionHeader({
           { class: "fieldset" },
           label(
             { class: "fieldset-legend justify-center -mb-4" },
-            intl.formatMessage({ id: "Time" })
+            i18n.gettext("Time")
           ),
           div(
             { class: "flex gap-2" },
             [
-              {
-                text: intl.formatMessage({ id: "{value} s" }, { value: 10 }),
-                value: 10e3
-              },
-              {
-                text: intl.formatMessage({ id: "{value} s" }, { value: 20 }),
-                value: 20e3
-              },
-              {
-                text: intl.formatMessage({ id: "{value} min" }, { value: 1 }),
-                value: 60e3
-              },
-              {
-                text: intl.formatMessage({ id: "{value} min" }, { value: 2 }),
-                value: 120e3
-              }
+              { text: i18n.ngettext("%1 s", "%1 s", 10, 10), value: 10e3 },
+              { text: i18n.ngettext("%1 s", "%1 s", 20, 20), value: 20e3 },
+              { text: i18n.ngettext("%1 min", "%1 min", 1, 1), value: 60e3 },
+              { text: i18n.ngettext("%1 min", "%1 min", 2, 2), value: 120e3 }
             ].map(({ text, value }) =>
               p(
                 { key: value },
@@ -160,30 +148,30 @@ export function QuestionHeader({
               "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
           },
           pickedAny
-            ? intl.formatMessage({ id: "Waiting for next question..." })
+            ? i18n.gettext("Waiting for next question...")
             : askedAt
               ? askedAt + time <= now
-                ? intl.formatMessage({ id: "No time left" })
-                : intl.formatMessage(
-                    { id: "{value} s" },
-                    { value: Math.floor((askedAt + time - now) / 1e3) }
-                  )
-              : intl.formatMessage(
-                  { id: "{value} s" },
-                  { value: Math.floor(time / 1e3) }
-                )
+                ? i18n.gettext("No time left")
+                : (() => {
+                    const value = Math.floor((askedAt + time - now) / 1e3);
+                    return i18n.ngettext("%1 s", "%1 s", value, value);
+                  })()
+              : (() => {
+                  const value = Math.floor(time / 1e3);
+                  return i18n.ngettext("%1 s", "%1 s", value, value);
+                })()
         )
   );
 }
 
-/** @param {{ image: typeof import("./db/schema.js").ImageTable.$inferSelect | null, intl: import("@formatjs/intl").IntlShape<string> }} props */
-export function questionImageOrFavicon({ image, intl }) {
+/** @param {{ image: typeof import("./db/schema.js").ImageTable.$inferSelect | null, i18n: ReturnType<import("./evikit/i18n.js").useI18n> }} props */
+export function questionImageOrFavicon({ i18n, image }) {
   const src = image ? `/storage/${image.storageId}` : "/static/favicon.svg";
   if (!image) {
     image = {
-      alt: intl.formatMessage({
-        id: "One big monitor and three small monitors connected to each other."
-      }),
+      alt: i18n.gettext(
+        "One big monitor and three small monitors connected to each other."
+      ),
       createdAt: 0,
       height: 400,
       id: "",

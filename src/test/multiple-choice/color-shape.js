@@ -9,8 +9,8 @@ import { Route } from "preact-iso";
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
 import { ChoiceTable, QuestionTable, QuizTable } from "../../lib/db/schema.js";
+import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
-import { getIntl } from "../../lib/evikit/intl.js";
 import { jsdom, temporary } from "../../lib/test.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
 
@@ -95,7 +95,7 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   const details = render(
     h(
       Router,
-      { intl: await getIntl() },
+      { i18n: await getI18n() },
       h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" })
     )
   );

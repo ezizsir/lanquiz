@@ -2,7 +2,7 @@ import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
 import { HostTable } from "../../../../../../lib/db/schema.js";
-import { getIntl } from "../../../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
   redirect,
@@ -12,10 +12,10 @@ import { DetailsSlugIdHostPost } from "./types.js";
 
 export const DetailsSlugIdHostServer = {
   post: endpoint(DetailsSlugIdHostPost, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { now, Quiz } = await dbSelect();
     if (!Quiz.some(({ id }) => id == input.id)) {
-      return text(intl.formatMessage({ id: "Quiz not found" }), 404);
+      return text(i18n.gettext("Quiz not found"), 404);
     }
     const [host] = await db
       .insert(HostTable)

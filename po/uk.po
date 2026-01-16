@@ -1,0 +1,200 @@
+# Ukrainian translations for lanquiz package.
+# Copyright (C) 2026 Denys Nykula <nykula@ukr.net>
+# This file is distributed under the same license as the lanquiz package.
+# Denys Nykula <nykula@ukr.net>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lanquiz\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-01-16 12:29+0200\n"
+"PO-Revision-Date: 2026-01-16 12:06+0200\n"
+"Last-Translator: Denys Nykula <nykula@ukr.net>\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Host quiz"
+msgstr "Провести вікторину"
+
+msgid "Game PIN"
+msgstr "PIN-код гри"
+
+msgid "Waiting for question..."
+msgstr "Очікування запитання..."
+
+msgid "Quiz list"
+msgstr "Список вікторин"
+
+msgid "Play quiz"
+msgstr "Грати у вікторину"
+
+msgid "or"
+msgstr "або"
+
+msgid "Continue play"
+msgstr "Продовжити гру"
+
+msgid "Import quiz"
+msgstr "Імпортувати вікторину"
+
+msgid "Create quiz"
+msgstr "Створити вікторину"
+
+msgid "Quiz finished"
+msgstr "Вікторину завершено 💜"
+
+msgid "Nick"
+msgstr "Прізвисько"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Real name"
+msgstr "Справжнє ім'я"
+
+msgid "If result is good"
+msgstr "Якщо результат хороший"
+
+msgid "Import"
+msgstr "Імпортувати"
+
+msgid "URL"
+msgstr "URL-адреса"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "Author"
+msgstr "Автор"
+
+msgid "Start quiz"
+msgstr "Розпочати вікторину"
+
+msgid "Next question"
+msgstr "Наступне запитання"
+
+msgid "Waiting for players..."
+msgstr "Очікування гравців..."
+
+msgid "Title"
+msgstr "Назва"
+
+msgid "Description"
+msgstr "Опис"
+
+msgid "Edit"
+msgstr "Редагувати"
+
+msgid "Really delete?"
+msgstr "Точно видалити?"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Move"
+msgstr "Посунути"
+
+msgid "Create question"
+msgstr "Створити запитання"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "After question"
+msgstr "Після запитання"
+
+msgid "To the beginning"
+msgstr "На початок"
+
+msgid "Create"
+msgstr "Створити"
+
+msgid "IT Start Lesson 4 EN"
+msgstr "IT Start Lesson 4 UA"
+
+msgid "Cybersecurity basics"
+msgstr "Основи кібербезпеки"
+
+msgid "Quiz not found"
+msgstr "Вікторини не знайдено"
+
+msgid "Question not found"
+msgstr "Запитання не знайдено"
+
+msgid "Second question not found"
+msgstr "Другого запитання не знайдено"
+
+msgid "Quiz not found by PIN"
+msgstr "Вікторини за PIN-кодом не знайдено"
+
+msgid "Ongoing play not found by PIN"
+msgstr "Активної гри за PIN-кодом не знайдено"
+
+msgid "No active question"
+msgstr "Питання є? Питань нема"
+
+msgid "Answer not found"
+msgstr "Відповіді не знайдено"
+
+msgid "No time left"
+msgstr "Час сплив"
+
+msgid "Already picked"
+msgstr "Вибір уже зроблено"
+
+msgid "Please search or enter URL"
+msgstr "Скористайтесь пошуком або введіть URL-адресу"
+
+msgid "Unsupported URL"
+msgstr "URL-адреса не підтримується"
+
+msgid "Quiz has unsupported features"
+msgstr "Вікторина має непідтримувані функції"
+
+msgid "No more questions in quiz"
+msgstr "У вікторині більше нема запитань"
+
+msgid "Answer %1"
+msgstr "Відповідь %1"
+
+msgid "Correct"
+msgstr "Правильно"
+
+#, fuzzy
+msgid "Question %1"
+msgstr "Запитання не знайдено"
+
+msgid "Time"
+msgstr "Час"
+
+msgid "%1 s"
+msgid_plural "%1 s"
+msgstr[0] "%1 с"
+msgstr[1] "%1 с"
+msgstr[2] "%1 с"
+
+msgid "%1 min"
+msgid_plural "%1 min"
+msgstr[0] "%1 хв"
+msgstr[1] "%1 хв"
+msgstr[2] "%1 хв"
+
+msgid "Waiting for next question..."
+msgstr "Очікування наступного запитання..."
+
+msgid "One big monitor and three small monitors connected to each other."
+msgstr "Один великий монітор і три маленьких монітори, з'єднані одне з одним."
+
+msgid "%1 in a row"
+msgid_plural "%1 in a row"
+msgstr[0] "%1 поспіль"
+msgstr[1] "%1 поспіль"
+msgstr[2] "%1 поспіль"

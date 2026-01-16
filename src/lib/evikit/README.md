@@ -148,7 +148,7 @@ export const db = drizzle(new Database("data/local.db"), { schema });
 
 #### Language negotiation
 
-Configure languages you're going to accept at `src/lib/accept.js`:
+Configure languages you're going to accept at `src/lib/index.js`:
 
 ```js
 import acceptLanguage from "accept-language";
@@ -163,20 +163,17 @@ export function acceptLanguages() {
 Code an error page at `src/routes/+error.js`:
 
 ```js
-import { a, h1, main, p, useIntl, useStatus } from "evikit";
+import { a, h1, main, p, useI18n, useStatus } from "evikit";
 
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
-  const intl = useIntl();
+  const i18n = useI18n();
   const status = useStatus(error);
   useMeta({ content: "noindex", name: "robots" });
   useTitle(status);
 
   return main(
-    p(
-      { class: "nav" },
-      a({ href: `/` }, intl.formatMessage({ id: "Questions" }))
-    ),
+    p({ class: "nav" }, a({ href: `/` }, i18n.gettext("Questions"))),
     h1({ class: "title" }, status),
     children
   );
@@ -193,7 +190,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 
 import pkg from "../package.json" with { type: "json" };
-import { acceptLanguages } from "./lib/accept.js";
+import { acceptLanguages } from "./lib/index.js";
 // import { HomeServer } from "./routes/api/+server.js";
 // import { ChoiceServer } from "./routes/api/choice/+server.js";
 // import { QuestionIdServer } from "./routes/api/question/[id]/+server.js";
@@ -226,18 +223,18 @@ import { hydrate, Router, ssr } from "evikit";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { acceptLanguages } from "./lib/accept.js";
+import { acceptLanguages } from "./lib/index.js";
 import { ErrorPage } from "./routes/+error.js";
 // import { HomePage } from "./routes/+page.js";
 // import { QuestionIdPage } from "./routes/question/+page.js";
 
 acceptLanguages();
 
-/** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, intl?: ReturnType<import("evikit").useIntl> | undefined }} props */
-function App({ dehydratedState, intl }) {
+/** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, i18n?: ReturnType<import("evikit").useI18n> | undefined }} props */
+function App({ dehydratedState, i18n }) {
   return h(
     Router,
-    { dehydratedState, intl },
+    { dehydratedState, i18n },
     // h(Route, { component: HomePage, path: "/" }),
     // h(Route, { component: QuestionIdPage, path: "/question/:id" }),
     h(Route, { component: ErrorPage, default: true })
@@ -325,6 +322,7 @@ import { prerender } from "./src/index.js";
 const app = express();
 app.use(api());
 app.use("/", express.static("./dist", { index: false, redirect: false }));
+app.use("/po", express.static("./po"));
 production({ app, prerender }, await readFile("./dist/index.html", "utf-8"));
 ```
 
@@ -385,7 +383,7 @@ export const HomeGet = {
 Code the API server endpoint in `src/routes/api/+server.js`:
 
 ```js
-import { getIntl } from "evikit";
+import { getI18n } from "evikit";
 import { endpoint, json } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
@@ -394,12 +392,12 @@ import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     let Question = await db.query.QuestionTable.findMany();
     if (!Question.length) {
       await db.insert(QuestionTable).values({
         createdAt: Date.now(),
-        text: intl.formatMessage({ id: "What's up?" })
+        text: i18n.gettext("What's up?")
       });
       Question = await db.query.QuestionTable.findMany();
     }
@@ -413,15 +411,15 @@ Uncomment the `/api` route in `src/api.js`.
 Render a Preact page route: `src/routes/+page.js`:
 
 ```js
-import { a, h1, li, ul, useApi, useIntl } from "evikit";
+import { a, h1, li, ul, useApi, useI18n } from "evikit";
 import { useTitle } from "hoofd/preact";
 
 import { HomeGet } from "./api/types.js";
 
 export function HomePage() {
   const { data } = useApi(HomeGet);
-  const intl = useIntl();
-  useTitle(intl.formatMessage({ id: "Questions" }));
+  const i18n = useI18n();
+  useTitle(i18n.gettext("Questions"));
 
   return data
     ? ul(
@@ -436,7 +434,7 @@ export function HomePage() {
           )
         )
       )
-    : h1({ class: "loading" }, intl.formatMessage({ id: "Loading..." }));
+    : h1({ class: "loading" }, i18n.gettext("Loading..."));
 }
 ```
 
@@ -471,7 +469,7 @@ export const QuestionIdGet = {
 Server endpoint: `src/routes/api/question/[id]/+server.js`:
 
 ```js
-import { getIntl } from "evikit";
+import { getI18n } from "evikit";
 import { endpoint, json, text } from "evikit/server";
 import { string } from "valibot";
 
@@ -480,13 +478,13 @@ import { QuestionIdGet } from "./types.js";
 
 export const QuestionIdServer = {
   get: endpoint(QuestionIdGet, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const Question = await db.query.QuestionTable.findMany({
       with: { Choice: true }
     });
     const question = Question.find(({ id }) => id == input.id);
     if (!question) {
-      return text(intl.formatMessage({ id: "Question does not exist" }), 404);
+      return text(i18n.gettext("Question does not exist"), 404);
     }
     return json({ question });
   })
@@ -499,7 +497,7 @@ Preact page route: `src/routes/question/[id]/+page.js`:
 
 ```js
 import classNames from "classnames";
-import { h1, main, useApi, useEnhance, useIntl } from "evikit";
+import { h1, main, useApi, useEnhance, useI18n } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
@@ -511,8 +509,8 @@ export function QuestionIdPage() {
   const { data, error } = useApi(QuestionIdGet);
   const votePost = useEnhance(VotePost);
   const suggestPost = useEnhance(ChoicePost);
-  const intl = useIntl();
-  const title = data?.question.text || intl.formatMessage({ id: "Loading..." });
+  const i18n = useI18n();
+  const title = data?.question.text || i18n.gettext("Loading...");
   useTitle(title);
 
   if (!data && error) {
@@ -551,7 +549,7 @@ export const ChoicePost = {
 Server endpoint: `src/routes/api/choice/+server.js`:
 
 ```js
-import { getIntl } from "evikit";
+import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 import { ok } from "node:assert/strict";
 import { object, string } from "valibot";
@@ -561,12 +559,12 @@ import { ChoicePost } from "./types.js";
 
 export const ChoiceServer = {
   post: endpoint(ChoicePost, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
 
     const Question = await db.query.QuestionTable.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
     if (!question) {
-      return text(intl.formatMessage({ id: "Question does not exist" }), 400);
+      return text(i18n.gettext("Question does not exist"), 400);
     }
 
     const [choice] = await db
@@ -597,15 +595,15 @@ import { button, form, h2, input, label } from "evikit";
 form(
   { action: "/api/choice", method: "POST", submit: suggestPost.onSubmit },
   input({ name: "questionId", type: "hidden", value: data?.question.id }),
-  h2({ class: "heading" }, intl.formatMessage({ id: "Own choice" })),
+  h2({ class: "heading" }, i18n.gettext("Own choice")),
   p(
     { class: "fieldset" },
-    label({ for: "text" }, intl.formatMessage({ id: "Text" })),
+    label({ for: "text" }, i18n.gettext("Text")),
     input({ id: "text", name: "text" })
   ),
   button(
     { class: classNames("btn", suggestPost.busy && "btn-disabled") },
-    intl.formatMessage({ id: "Suggest" })
+    i18n.gettext("Suggest")
   )
 );
 ```
@@ -630,7 +628,7 @@ export const VotePost = {
 Server endpoint: `src/routes/api/vote/+server.js`:
 
 ```js
-import { getIntl } from "evikit";
+import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 import { string } from "valibot";
 
@@ -639,13 +637,11 @@ import { VotePost } from "./types.js";
 
 export const VoteServer = {
   post: endpoint(VotePost, async ({ input }) => {
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
 
     if (input.choiceId == input.ownSuggestionId) {
       return text(
-        intl.formatMessage({
-          id: "You suggested this choice, it already has your vote"
-        }),
+        i18n.gettext("You suggested this choice, it already has your vote"),
         400
       );
     }
@@ -653,10 +649,7 @@ export const VoteServer = {
     const Choice = await db.query.ChoiceTable.findMany();
     const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
-      return text(
-        intl.formatMessage({ id: "You didn't select a choice" }),
-        400
-      );
+      return text(i18n.gettext("You didn't select a choice"), 400);
     }
 
     await db
@@ -692,50 +685,34 @@ form(
   ),
   button(
     { class: classNames("btn", votePost.busy && "btn-disabled") },
-    intl.formatMessage({ id: "Vote" })
+    i18n.gettext("Vote")
   )
 );
 ```
 
 ### Translation
 
-Add `lang/uk.json`:
+For the Ukrainian language, which has the `uk` [two-letter language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes), create an empty file `po/uk.po`. It will use the [gettext](https://www.gnu.org/software/gettext/) format, which is well-known to professional translators.
 
-```json
-{
-  "Questions": "Питання",
-  "What's up?": "Як справи?",
-  "Loading...": "Завантаження...",
-  "Question does not exist": "Питання не існує",
-  "Vote": "Проголосувати",
-  "Own choice": "Власний вибір",
-  "Text": "Текст",
-  "Suggest": "Запропонувати",
-  "You didn't select a choice": "Ви не зробили вибір",
-  "You didn't enter text": "Ви не ввели тексту",
-  "You suggested this choice, it already has your vote": "Ви запропонували цей варіант, він уже має ваш голос"
-}
+Extract translatable strings from code:
+
+```sh
+npx evikit-msgmerge
 ```
 
-Change `src/lib/accept.js` like this:
+You can add this command (without npx) as an `extract` script in your `package.json`. On every launch, it will add newly found strings to every translation file, as well as clean up the ones now unused.
+
+Now, translate `po/uk.po` using [Poedit](https://poedit.net/) or your favorite gettext-compatible translation editor. After releasing your source code, you can crowdsource translations at [Codeberg Translate](https://translate.codeberg.org/).
+
+After `po/uk.po` is sufficiently ready (80% or more?), change `src/lib/index.js` like this:
 
 ```js
 import acceptLanguage from "accept-language";
-import { setMessages } from "evikit";
-
-import uk from "../../lang/uk.json" with { type: "json" };
 
 export function acceptLanguages() {
   acceptLanguage.languages(["en", "uk"]);
-  setMessages(async (lang) =>
-    lang == "uk"
-      ? uk
-      : Object.fromEntries(Object.keys(uk).map((key) => [key, key]))
-  );
 }
 ```
-
-You can do something more interesting and asynchronous in `setMessages`, e.g. fetch the most recent translation from a cloud translation API.
 
 ### Styling
 
@@ -828,7 +805,7 @@ npx prettier --check .
 npx eslint .
 ```
 
-You can add these commands without (npx) as `format` and `lint` scripts in your `package.json`.
+You can add these commands (without npx) as `format` and `lint` scripts in your `package.json`.
 
 ## License
 

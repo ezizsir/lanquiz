@@ -11,7 +11,7 @@ import {
 import { locationStub } from "preact-iso/prerender";
 import { useState } from "preact/hooks";
 
-import { getIntl, RawIntlProvider } from "./intl.js";
+import { getI18n, Po, RawI18nProvider } from "./i18n.js";
 import {
   dehydrate,
   Hydrate,
@@ -21,7 +21,7 @@ import {
 import { queryApi } from "./use-api.js";
 
 /**
- * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> } ) => import("preact").VNode} App
+ * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, i18n: ReturnType<import("./i18n.js").useI18n> } ) => import("preact").VNode} App
  * @param {string} renderTarget
  */
 export function hydrate(App, renderTarget) {
@@ -36,11 +36,17 @@ export function hydrate(App, renderTarget) {
       data = JSON.parse(prerender.textContent);
       prerender.remove();
     }
+    Po.set(
+      async (lang) =>
+        await (
+          await fetch(`${location.origin}/po/${encodeURIComponent(lang)}`)
+        ).json()
+    );
     (async () => {
       iso(
         h(App, {
           dehydratedState: data?.dehydratedState,
-          intl: await getIntl(...navigator.languages)
+          i18n: await getI18n(...navigator.languages)
         }),
         app
       );
@@ -48,16 +54,16 @@ export function hydrate(App, renderTarget) {
   }
 }
 
-/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> }} props */
-export function Router({ children, dehydratedState, intl }) {
+/** @param {{ children?: import("preact").ComponentChildren, dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, i18n: ReturnType<import("./i18n.js").useI18n> }} props */
+export function Router({ children, dehydratedState, i18n }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000 } } })
   );
 
   return h(
-    RawIntlProvider,
-    { value: /** @type {any} */ (intl) },
+    RawI18nProvider,
+    { value: /** @type {any} */ (i18n) },
     h(
       QueryClientProvider,
       { client: queryClient },
@@ -75,21 +81,18 @@ export function Router({ children, dehydratedState, intl }) {
 }
 
 /**
- * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, intl: ReturnType<import("./intl.js").useIntl> }) => import("preact").VNode} App
+ * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, i18n: ReturnType<import("./i18n.js").useI18n> }) => import("preact").VNode} App
  * @param {{ langs?: string[], url: string }} data
  */
 export async function ssr(App, data) {
-  const intl = await getIntl(...(data.langs || []));
+  const origin = process.env["ORIGIN"] || "http://localhost:5173";
+  const i18n = await getI18n(...(data.langs || []));
 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 0 } }
   });
   await queryClient.prefetchQuery(
-    queryApi({
-      lang: intl.locale,
-      origin: process.env["ORIGIN"] || "http://localhost:5173",
-      path: data.url
-    })
+    queryApi({ lang: i18n.getLocale(), origin, path: data.url })
   );
   const dehydratedState = dehydrate(queryClient, {
     shouldRedactErrors: (error) =>
@@ -98,7 +101,7 @@ export async function ssr(App, data) {
 
   locationStub(data.url);
   const { html, links } = await prerender(h(/** @type {any} */ (App), {}), {
-    props: { dehydratedState, intl }
+    props: { dehydratedState, i18n }
   });
   const { metas, title } = toStatic();
 
@@ -116,7 +119,7 @@ export async function ssr(App, data) {
           type: "meta"
         }))
       ),
-      lang: intl.locale,
+      lang: i18n.getLocale(),
       title
     },
     html,

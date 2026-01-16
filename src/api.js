@@ -2,8 +2,8 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 
 import pkg from "../package.json" with { type: "json" };
-import { acceptLanguages } from "./lib/accept.js";
 import { router } from "./lib/evikit/server.js";
+import { acceptLanguages } from "./lib/index.js";
 import { HomeServer } from "./routes/api/+server.js";
 import { AllHostsServer } from "./routes/api/all-hosts/+server.js";
 import { CreateServer } from "./routes/api/create/+server.js";

@@ -11,37 +11,31 @@ import {
   label,
   p
 } from "../../lib/evikit/html.js";
-import { useIntl } from "../../lib/evikit/intl.js";
+import { useI18n } from "../../lib/evikit/i18n.js";
 
 export function ImportPage() {
-  const intl = useIntl();
-  useTitle(intl.formatMessage({ id: "Import quiz" }));
+  const i18n = useI18n();
+  useTitle(i18n.gettext("Import quiz"));
   return div(
     { class: "px-4" },
     p(
       { class: "mb-4 mt-4" },
-      a(
-        { class: "link link-secondary", href: `/` },
-        intl.formatMessage({ id: "Quiz list" })
-      )
+      a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-4xl" }, intl.formatMessage({ id: "Import" })),
+    h1({ class: "text-4xl" }, i18n.gettext("Import")),
     form(
       { action: "/api/import", method: "POST" },
       fieldset(
         { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "quizId" },
-          intl.formatMessage({ id: "URL" })
-        ),
+        label({ class: "fieldset-legend", for: "quizId" }, i18n.gettext("URL")),
         input({ class: "input", id: "quizId", name: "quizId", type: "url" })
       ),
-      p({ class: "pt-2" }, intl.formatMessage({ id: "or" })),
+      p({ class: "pt-2" }, i18n.gettext("or")),
       fieldset(
         { class: "fieldset" },
         label(
           { class: "fieldset-legend", for: "title" },
-          intl.formatMessage({ id: "Search" })
+          i18n.gettext("Search")
         ),
         input({
           class: "input",
@@ -54,7 +48,7 @@ export function ImportPage() {
         { class: "fieldset" },
         label(
           { class: "fieldset-legend", for: "creatorUsername" },
-          intl.formatMessage({ id: "Author" })
+          i18n.gettext("Author")
         ),
         input({
           class: "input",
@@ -63,10 +57,7 @@ export function ImportPage() {
           placeholder: "nykula"
         })
       ),
-      button(
-        { class: "btn btn-primary mt-3" },
-        intl.formatMessage({ id: "Import quiz" })
-      )
+      button({ class: "btn btn-primary mt-3" }, i18n.gettext("Import quiz"))
     )
   );
 }

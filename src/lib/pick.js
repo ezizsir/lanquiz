@@ -12,7 +12,7 @@ import {
   svg,
   title
 } from "./evikit/html.js";
-import { useIntl } from "./evikit/intl.js";
+import { useI18n } from "./evikit/i18n.js";
 
 /** @param {{ answer: string, busy?: boolean, correct: number | undefined, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
 export function Pick({
@@ -24,7 +24,7 @@ export function Pick({
   onClick,
   thumbnail
 }) {
-  const intl = useIntl();
+  const i18n = useI18n();
 
   const shape = h(
     Fragment,
@@ -76,10 +76,7 @@ export function Pick({
         defaultValue: answer,
         id: `answer${index}`,
         name: "answer",
-        placeholder: intl.formatMessage(
-          { id: "Answer {value}" },
-          { value: index + 1 }
-        )
+        placeholder: i18n.gettext("Answer %1", index + 1)
       }),
 
       label(
@@ -92,7 +89,7 @@ export function Pick({
           type: "checkbox",
           value: index.toString()
         }),
-        intl.formatMessage({ id: "Correct" })
+        i18n.gettext("Correct")
       )
     );
   }

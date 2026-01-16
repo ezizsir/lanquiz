@@ -155,7 +155,13 @@ podman manifest push docker.io/nykula/lanquiz
 
 ## Translation
 
-Copy `lang/uk.json` to `lang/LANGUAGE.json` and translate. [ICU plurals](https://formatjs.github.io/docs/core-concepts/icu-syntax/#plural-format) are supported. Add your language to `src/lib/intl.js`. Send your translation as a merge request.
+Create an empty file `po/LANGUAGE.po` (find your [two-letter language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) first) and run:
+
+```sh
+npm run extract
+```
+
+Then translate `po/LANGUAGE.po` using [Poedit](https://poedit.net/). Add your language to `acceptLanguages` in `src/lib/index.js`. Send your translation as a merge request.
 
 ## License
 

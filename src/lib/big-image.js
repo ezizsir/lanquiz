@@ -1,11 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 
 import { button, dialog, div, form, img } from "./evikit/html.js";
-import { useIntl } from "./evikit/intl.js";
+import { useI18n } from "./evikit/i18n.js";
 
 /** @param {{ bigImage: { alt: string, height: number, src: string, width: number } | undefined, setBigImage: (bigImage: undefined) => void }} props */
 export function BigImageDialog({ bigImage, setBigImage }) {
-  const intl = useIntl();
+  const i18n = useI18n();
   useEffect(() => {
     if (!bigImage) {
       const dialog = /** @type {HTMLDialogElement | undefined} */ (
@@ -26,7 +26,7 @@ export function BigImageDialog({ bigImage, setBigImage }) {
           {
             class: "absolute bg-base-100 btn btn-sm btn-ghost right-2 top-2"
           },
-          intl.formatMessage({ id: "Close" })
+          i18n.gettext("Close")
         )
       ),
       bigImage
@@ -35,7 +35,7 @@ export function BigImageDialog({ bigImage, setBigImage }) {
     ),
     form(
       { class: "modal-backdrop", method: "dialog" },
-      button(null, intl.formatMessage({ id: "Close" }))
+      button(null, i18n.gettext("Close"))
     )
   );
 }

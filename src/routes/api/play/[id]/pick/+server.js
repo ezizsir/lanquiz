@@ -2,20 +2,20 @@ import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
 import { PickTable } from "../../../../../lib/db/schema.js";
-import { getIntl } from "../../../../../lib/evikit/intl.js";
+import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { PlayIdPickPost } from "./types.js";
 
 export const PlayIdPickServer = {
   post: endpoint(PlayIdPickPost, async ({ input }) => {
     const { choiceId } = input;
-    const intl = await getIntl(input.lang);
+    const i18n = await getI18n(input.lang);
     const { now, Quiz } = await dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
     if (!quiz) {
-      return text(intl.formatMessage({ id: "Quiz not found" }), 400);
+      return text(i18n.gettext("Quiz not found"), 400);
     }
     const host = quiz.Host.find(({ Play }) =>
       Play.some(({ id }) => id == input.id)
@@ -25,20 +25,20 @@ export const PlayIdPickServer = {
     ok(play);
     const question = host.question;
     if (!question) {
-      return text(intl.formatMessage({ id: "No active question" }), 400);
+      return text(i18n.gettext("No active question"), 400);
     }
     if (!question.Choice.some(({ id }) => id == choiceId)) {
-      return text(intl.formatMessage({ id: "Answer not found" }), 400);
+      return text(i18n.gettext("Answer not found"), 400);
     }
     if (question.expired) {
-      return text(intl.formatMessage({ id: "No time left" }), 400);
+      return text(i18n.gettext("No time left"), 400);
     }
     if (
       question.Choice.some(({ id }) =>
         play.Pick.some(({ choiceId }) => choiceId == id)
       )
     ) {
-      return text(intl.formatMessage({ id: "Already picked" }), 400);
+      return text(i18n.gettext("Already picked"), 400);
     }
     await db
       .insert(PickTable)

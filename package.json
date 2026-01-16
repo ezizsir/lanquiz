@@ -1,6 +1,6 @@
 {
   "name": "lanquiz",
-  "private": true,
+  "description": "Host quizzes in LAN from a laptop",
   "version": "1.2.3",
   "type": "module",
   "scripts": {
@@ -14,11 +14,11 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "extract": "formatjs extract 'src/**/*.js' --out-file lang/en.json",
-    "compile": "formatjs compile lang/en.json --ast --out-file dist/lang/en.json && formatjs compile lang/uk.json --ast --out-file dist/lang/uk.json"
+    "extract": "node src/lib/evikit/bin/evikit-msgmerge.js"
   },
+  "author": "Denys Nykula <nykula@ukr.net>",
+  "license": "AGPL-3.0-or-later",
   "dependencies": {
-    "@formatjs/intl": "^4.0.9",
     "@valibot/to-json-schema": "^1.5.0",
     "accept-language": "^3.0.20",
     "better-sqlite3": "^12.6.0",
@@ -30,6 +30,8 @@
     "drizzle-valibot": "^0.4.2",
     "express": "^5.2.1",
     "file-type": "^21.3.0",
+    "gettext-parser": "^9.0.0",
+    "gettext.js": "^2.0.3",
     "hoofd": "^1.7.3",
     "http-errors": "^2.0.1",
     "lodash": "^4.17.21",
@@ -45,7 +47,6 @@
   "devDependencies": {
     "@eslint/compat": "^2.0.1",
     "@eslint/js": "^9.39.2",
-    "@formatjs/cli": "^6.10.0",
     "@preact/preset-vite": "^2.10.2",
     "@tailwindcss/vite": "^4.1.18",
     "@testing-library/preact": "^3.2.4",
@@ -53,6 +54,8 @@
     "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/gettext-parser": "^8.0.0",
+    "@types/gettext.js": "^2.0.0",
     "@types/http-errors": "^2.0.5",
     "@types/jsdom": "^27.0.0",
     "@types/lodash": "^4.17.23",

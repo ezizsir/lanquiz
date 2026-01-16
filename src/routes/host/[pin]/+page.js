@@ -14,7 +14,7 @@ import {
   ol,
   p
 } from "../../../lib/evikit/html.js";
-import { useIntl } from "../../../lib/evikit/intl.js";
+import { useI18n } from "../../../lib/evikit/i18n.js";
 import { useQueryClient } from "../../../lib/evikit/query.js";
 import { useApi } from "../../../lib/evikit/use-api.js";
 import { useEnhance } from "../../../lib/evikit/use-enhance.js";
@@ -34,7 +34,7 @@ export function HostPinPage() {
   const { data } = useApi(HostPinGet);
   const queryClient = useQueryClient();
   const askPost = useEnhance(HostPinAskPost);
-  const intl = useIntl();
+  const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
 
   useEffect(() => {
@@ -71,9 +71,7 @@ export function HostPinPage() {
     !data?.unasked.length;
 
   useTitle(
-    finished
-      ? intl.formatMessage({ id: "Quiz finished" })
-      : data?.quiz.title || "..."
+    finished ? i18n.gettext("Quiz finished") : data?.quiz.title || "..."
   );
 
   const next = data
@@ -88,8 +86,8 @@ export function HostPinPage() {
             class: classNames("btn btn-primary", askPost.busy && "btn-disabled")
           },
           data.unasked.length == data.quiz.Question.length
-            ? intl.formatMessage({ id: "Start quiz" })
-            : intl.formatMessage({ id: "Next question" })
+            ? i18n.gettext("Start quiz")
+            : i18n.gettext("Next question")
         )
       )
     : undefined;
@@ -113,12 +111,12 @@ export function HostPinPage() {
                     class: "link",
                     href: `/`
                   },
-                  intl.formatMessage({ id: "Quiz list" })
+                  i18n.gettext("Quiz list")
                 )
               ),
               h1(
                 { class: "text-3xl 2xl:text-5xl" },
-                intl.formatMessage({ id: "Quiz finished" })
+                i18n.gettext("Quiz finished")
               )
             )
           : undefined,
@@ -130,10 +128,7 @@ export function HostPinPage() {
                 { class: "card-body" },
                 h1(
                   { class: "mb-4 text-5xl" },
-                  intl.formatMessage(
-                    { id: "Game PIN: {value}" },
-                    { value: data.host.pin }
-                  )
+                  i18n.gettext("Game PIN") + ": " + data.host.pin
                 ),
                 data.unasked.length
                   ? h(
@@ -143,7 +138,7 @@ export function HostPinPage() {
                       h(
                         "p",
                         { class: data.host.Play.length ? "mt-4" : undefined },
-                        intl.formatMessage({ id: "Waiting for players..." })
+                        i18n.gettext("Waiting for players...")
                       )
                     )
                   : "🤔"
@@ -183,8 +178,8 @@ export function HostPinPage() {
                         question.expired || !question.unanswered
                           ? null
                           : questionImageOrFavicon({
-                              image: question.Image,
-                              intl
+                              i18n,
+                              image: question.Image
                             }),
                       onImageClick: setBigImage,
                       question: question.question,
