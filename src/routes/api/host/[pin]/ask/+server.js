@@ -1,7 +1,7 @@
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import { AskTable } from "../../../../../lib/db/schema.js";
+import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { HostPinAskPost } from "./types.js";
@@ -27,7 +27,7 @@ export const HostPinAskServer = {
       return text(i18n.gettext("No more questions in quiz"), 400);
     }
     await db
-      .insert(AskTable)
+      .insert(schema.Ask)
       .values({ createdAt: now, hostPin: host.pin, questionId: question.id });
     return redirect(`/host/${encodeURIComponent(host.pin)}`, 302);
   })

@@ -1,5 +1,5 @@
 import { db, dbSelect } from "../../../lib/db/index.js";
-import { QuestionTable } from "../../../lib/db/schema.js";
+import * as schema from "../../../lib/db/schema.js";
 import { getI18n } from "../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { QuestionPost } from "./types.js";
@@ -12,7 +12,7 @@ export const QuestionServer = {
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 400);
     }
-    await db.insert(QuestionTable).values({
+    await db.insert(schema.Question).values({
       priority: quiz.Question.length,
       question: "?",
       quizId: quiz.id,

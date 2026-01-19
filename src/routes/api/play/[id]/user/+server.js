@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import { UserTable } from "../../../../../lib/db/schema.js";
+import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { PlayIdUserPost } from "./types.js";
@@ -27,10 +27,16 @@ export const PlayIdUserServer = {
     const user = User.find(({ id }) => id == play.userId);
     ok(user);
     if (nick) {
-      await db.update(UserTable).set({ nick }).where(eq(UserTable.id, user.id));
+      await db
+        .update(schema.User)
+        .set({ nick })
+        .where(eq(schema.User.id, user.id));
     }
     if (name) {
-      await db.update(UserTable).set({ name }).where(eq(UserTable.id, user.id));
+      await db
+        .update(schema.User)
+        .set({ name })
+        .where(eq(schema.User.id, user.id));
     }
     return redirect(`/play/${encodeURIComponent(play.id)}`, 302);
   })

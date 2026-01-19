@@ -60,8 +60,7 @@ npm i classnames express hoofd preact preact-iso valibot
 npm i -D cross-env vite vite-bundle-analyzer
 
 # Database.
-npm i better-sqlite3 drizzle-orm drizzle-valibot
-npm i -D drizzle-kit
+npm i better-sqlite3 drizzle-kit@^1.0.0-beta drizzle-orm@^1.0.0-beta drizzle-valibot@^1.0.0-beta
 
 # API documentation.
 npm i swagger-ui-express
@@ -84,7 +83,7 @@ Let's start by modelling a relational database schema. We have a question with m
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const QuestionTable = sqliteTable("Question", {
+export const Question = sqliteTable("Question", {
   createdAt: integer("createdAt").notNull(),
   id: text("id")
     .primaryKey()
@@ -92,11 +91,7 @@ export const QuestionTable = sqliteTable("Question", {
   text: text("text").notNull()
 });
 
-export const QuestionRelations = relations(QuestionTable, ({ many }) => ({
-  Choice: many(ChoiceTable)
-}));
-
-export const ChoiceTable = sqliteTable("Choice", {
+export const Choice = sqliteTable("Choice", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
@@ -104,12 +99,19 @@ export const ChoiceTable = sqliteTable("Choice", {
   text: text("text").notNull(),
   votes: integer("votes").notNull()
 });
+```
 
-export const ChoiceRelations = relations(ChoiceTable, ({ one }) => ({
-  Question: one(QuestionTable, {
-    fields: [ChoiceTable.questionId],
-    references: [QuestionTable.id]
-  })
+Then `src/lib/db/relations.js`:
+
+```js
+import * as schema from "./schema.js";
+
+export const relations = defineRelations(schema, (r) => ({
+  Choice: {
+    Question: r.one.Question({ from: r.Choice.questionId, to: r.Question.id })
+  },
+
+  Question: { Choice: r.many.Choice() }
 }));
 ```
 
@@ -136,12 +138,11 @@ You can add this command as `db:push` script in your `package.json`.
 Export the database at `src/lib/db/index.js`:
 
 ```js
-import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 
-import * as schema from "./schema.js";
+import { relations } from "./relations.js";
 
-export const db = drizzle(new Database("data/local.db"), { schema });
+export const db = drizzle("data/local.db", { relations });
 ```
 
 ### Routing
@@ -364,7 +365,7 @@ Declare API input and output types in `src/routes/api/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import { QuestionTable } from "../../lib/db/schema.js";
+import * as schema from "../../lib/db/schema.js";
 
 export const HomeGet = {
   input: object({
@@ -374,7 +375,7 @@ export const HomeGet = {
   }),
   outputs: {
     200: object({
-      Question: array(createSelectSchema(QuestionTable))
+      Question: array(createSelectSchema(schema.Question))
     })
   }
 };
@@ -387,19 +388,19 @@ import { getI18n } from "evikit";
 import { endpoint, json } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
-import { QuestionTable } from "../../lib/db/schema.js";
+import * as schema from "../../lib/db/schema.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    let Question = await db.query.QuestionTable.findMany();
+    let Question = await db.query.Question.findMany();
     if (!Question.length) {
-      await db.insert(QuestionTable).values({
+      await db.insert(schema.Question).values({
         createdAt: Date.now(),
         text: i18n.gettext("What's up?")
       });
-      Question = await db.query.QuestionTable.findMany();
+      Question = await db.query.Question.findMany();
     }
     return json({ Question });
   })
@@ -450,15 +451,15 @@ API input/output types: `src/routes/api/question/[id]/types.js`:
 import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
-import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
+import * as schema from "../../../../lib/db/schema.js";
 
 export const QuestionIdGet = {
   input: object({ id: string(), lang: string() }),
   outputs: {
     200: object({
       question: object({
-        ...createSelectSchema(QuestionTable).entries,
-        Choice: array(createSelectSchema(ChoiceTable))
+        ...createSelectSchema(schema.Question).entries,
+        Choice: array(createSelectSchema(schema.Choice))
       })
     }),
     404: string()
@@ -479,7 +480,7 @@ import { QuestionIdGet } from "./types.js";
 export const QuestionIdServer = {
   get: endpoint(QuestionIdGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const Question = await db.query.QuestionTable.findMany({
+    const Question = await db.query.Question.findMany({
       with: { Choice: true }
     });
     const question = Question.find(({ id }) => id == input.id);
@@ -561,14 +562,14 @@ export const ChoiceServer = {
   post: endpoint(ChoicePost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
 
-    const Question = await db.query.QuestionTable.findMany();
+    const Question = await db.query.Question.findMany();
     const question = Question.find(({ id }) => id == input.questionId);
     if (!question) {
       return text(i18n.gettext("Question does not exist"), 400);
     }
 
     const [choice] = await db
-      .insert(ChoiceTable)
+      .insert(Choice)
       .values({ questionId: question.id, text: input.text, votes: 1 })
       .returning();
     ok(choice);
@@ -646,16 +647,16 @@ export const VoteServer = {
       );
     }
 
-    const Choice = await db.query.ChoiceTable.findMany();
+    const Choice = await db.query.Choice.findMany();
     const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
       return text(i18n.gettext("You didn't select a choice"), 400);
     }
 
     await db
-      .update(ChoiceTable)
+      .update(Choice)
       .set({ votes: choice.votes + 1 })
-      .where(eq(ChoiceTable.id, choice.id));
+      .where(eq(Choice.id, choice.id));
 
     return redirect(`/question/${encodeURIComponent(question.id)}`, 302);
   })

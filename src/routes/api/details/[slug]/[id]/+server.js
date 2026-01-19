@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import { QuizTable } from "../../../../../lib/db/schema.js";
+import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
@@ -31,9 +31,9 @@ export const DetailsSlugIdServer = {
     }
 
     await db
-      .update(QuizTable)
+      .update(schema.Quiz)
       .set({ description: input.description, title: input.title })
-      .where(eq(QuizTable.id, input.id));
+      .where(eq(schema.Quiz.id, input.id));
 
     return redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,

@@ -1,7 +1,7 @@
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
-import { HostTable } from "../../../../../../lib/db/schema.js";
+import * as schema from "../../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
@@ -18,7 +18,7 @@ export const DetailsSlugIdHostServer = {
       return text(i18n.gettext("Quiz not found"), 404);
     }
     const [host] = await db
-      .insert(HostTable)
+      .insert(schema.Host)
       .values({ createdAt: now, quizId: input.id })
       .returning();
     ok(host);

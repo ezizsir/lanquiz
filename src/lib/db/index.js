@@ -1,19 +1,16 @@
-import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import orderBy from "lodash/orderBy.js";
 import { ok } from "node:assert/strict";
 
-import * as schema from "./schema.js";
+import { relations } from "./relations.js";
 
-const client = new Database("data/local.db");
-
-export const db = drizzle(client, { schema });
+export const db = drizzle("data/local.db", { relations });
 
 export async function dbSelect() {
   const now = Date.now();
-  const User = await db.query.UserTable.findMany();
+  const User = await db.query.User.findMany();
   const Quiz = (
-    await db.query.QuizTable.findMany({
+    await db.query.Quiz.findMany({
       with: {
         cover: true,
         Host: {

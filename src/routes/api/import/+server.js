@@ -18,17 +18,7 @@ import {
 } from "valibot";
 
 import { db, dbSelect } from "../../../lib/db/index.js";
-import {
-  AskTable,
-  ChoiceTable,
-  CropTable,
-  HostTable,
-  ImageTable,
-  PickTable,
-  PlayTable,
-  QuestionTable,
-  QuizTable
-} from "../../../lib/db/schema.js";
+import * as schema from "../../../lib/db/schema.js";
 import { getI18n } from "../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { ImportPost } from "./types.js";
@@ -78,16 +68,16 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
   await writeFile(`storage/${storageId}`, buffer);
 
   await db
-    .insert(ImageTable)
+    .insert(schema.Image)
     .values({ alt, createdAt, height, id: url, storageId, width })
     .onConflictDoUpdate({
       set: { alt, createdAt, height, storageId, width },
-      target: ImageTable.id
+      target: schema.Image.id
     });
 
   if (crop) {
     await db
-      .insert(CropTable)
+      .insert(schema.Crop)
       .values({
         imageId: url,
         originX: crop.origin.x,
@@ -102,7 +92,7 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
           targetX: crop.target.x,
           targetY: crop.target.y
         },
-        target: CropTable.imageId
+        target: schema.Crop.imageId
       });
   }
 }
@@ -208,7 +198,7 @@ export const ImportServer = {
     }
     const creatorUsername = `@${encodeURIComponent(creator_username)}@kahoot.it`;
     await db
-      .insert(QuizTable)
+      .insert(schema.Quiz)
       .values({
         coverId: cover,
         createdAt: now,
@@ -227,28 +217,28 @@ export const ImportServer = {
           slug,
           title
         },
-        target: QuizTable.id
+        target: schema.Quiz.id
       });
 
     for (const { Host, id, Question } of Quiz.filter(
       ({ id }) => id == quizId
     )) {
       for (const { pin } of Host) {
-        await db.delete(AskTable).where(eq(AskTable.hostPin, pin));
+        await db.delete(schema.Ask).where(eq(schema.Ask.hostPin, pin));
       }
       for (const { pin, Play } of Host) {
         for (const { id: playId } of Play) {
-          await db.delete(PickTable).where(eq(PickTable.playId, playId));
+          await db.delete(schema.Pick).where(eq(schema.Pick.playId, playId));
         }
-        await db.delete(PlayTable).where(eq(PlayTable.hostPin, pin));
+        await db.delete(schema.Play).where(eq(schema.Play.hostPin, pin));
       }
-      await db.delete(HostTable).where(eq(HostTable.quizId, id));
+      await db.delete(schema.Host).where(eq(schema.Host.quizId, id));
       for (const { id: questionId } of Question) {
         await db
-          .delete(ChoiceTable)
-          .where(eq(ChoiceTable.questionId, questionId));
+          .delete(schema.Choice)
+          .where(eq(schema.Choice.questionId, questionId));
       }
-      await db.delete(QuestionTable).where(eq(QuestionTable.quizId, id));
+      await db.delete(schema.Question).where(eq(schema.Question.quizId, id));
     }
     let questionPriority = 0;
     for (const {
@@ -282,7 +272,7 @@ export const ImportServer = {
         });
       }
       const [insert] = await db
-        .insert(QuestionTable)
+        .insert(schema.Question)
         .values({
           imageId: media?.length && media[0] ? media[0].url : image,
           priority: questionPriority++,
@@ -294,7 +284,7 @@ export const ImportServer = {
       ok(insert);
       let choicePriority = 0;
       for (const { answer, correct } of choices || []) {
-        await db.insert(ChoiceTable).values({
+        await db.insert(schema.Choice).values({
           answer: sanitizeHtml(answer, { allowedAttributes, allowedTags }),
           correct: Number(correct),
           priority: choicePriority++,
@@ -327,9 +317,9 @@ export const ImportServer = {
         url
       });
       await db
-        .update(QuizTable)
+        .update(schema.Quiz)
         .set({ themeId: url })
-        .where(eq(QuizTable.id, quizId));
+        .where(eq(schema.Quiz.id, quizId));
     }
 
     return redirect(

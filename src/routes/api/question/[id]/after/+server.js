@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import { QuestionTable } from "../../../../../lib/db/schema.js";
+import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { QuestionIdAfterPost } from "./types.js";
@@ -41,9 +41,9 @@ export const QuestionIdAfterServer = {
       priority
     }))) {
       await db
-        .update(QuestionTable)
+        .update(schema.Question)
         .set({ priority })
-        .where(eq(QuestionTable.id, id));
+        .where(eq(schema.Question.id, id));
     }
 
     return redirect(

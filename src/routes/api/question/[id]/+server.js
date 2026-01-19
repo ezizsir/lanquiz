@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../lib/db/index.js";
-import { ChoiceTable, QuestionTable } from "../../../../lib/db/schema.js";
+import * as schema from "../../../../lib/db/schema.js";
 import { getI18n } from "../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../lib/evikit/server.js";
 import { QuestionIdPost } from "./types.js";
@@ -37,9 +37,9 @@ export const QuestionIdServer = {
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
 
     await db
-      .update(QuestionTable)
+      .update(schema.Question)
       .set({ question: input.question, time: Number(input.time) })
-      .where(eq(QuestionTable.id, input.id));
+      .where(eq(schema.Question.id, input.id));
 
     for (const { id, priority } of [
       ...Choice,
@@ -54,20 +54,20 @@ export const QuestionIdServer = {
       if (answer) {
         if (id) {
           await db
-            .update(ChoiceTable)
+            .update(schema.Choice)
             .set({ answer, correct, priority })
-            .where(eq(ChoiceTable.id, id));
+            .where(eq(schema.Choice.id, id));
         } else {
           await db
-            .insert(ChoiceTable)
+            .insert(schema.Choice)
             .values({ answer, correct, priority, questionId: input.id });
         }
       } else if (id) {
-        await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
+        await db.delete(schema.Choice).where(eq(schema.Choice.id, id));
       }
     }
     for (const { id } of Choice.slice(inputAnswer.length)) {
-      await db.delete(ChoiceTable).where(eq(ChoiceTable.id, id));
+      await db.delete(schema.Choice).where(eq(schema.Choice.id, id));
     }
 
     return redirect(

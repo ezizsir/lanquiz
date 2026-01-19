@@ -27,7 +27,7 @@ export function questionCardTitle({ thumbnail }) {
   );
 }
 
-/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (typeof import("./db/schema.js").ImageTable.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (typeof import("./db/schema.js").Image.$inferSelect & { src: string }) | null, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
   askedAt,
   edit,
@@ -164,7 +164,7 @@ export function QuestionHeader({
   );
 }
 
-/** @param {{ image: typeof import("./db/schema.js").ImageTable.$inferSelect | null, i18n: ReturnType<import("./evikit/i18n.js").useI18n> }} props */
+/** @param {{ image: typeof import("./db/schema.js").Image.$inferSelect | null, i18n: ReturnType<import("./evikit/i18n.js").useI18n> }} props */
 export function questionImageOrFavicon({ i18n, image }) {
   const src = image ? `/storage/${image.storageId}` : "/static/favicon.svg";
   if (!image) {

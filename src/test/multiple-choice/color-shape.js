@@ -8,7 +8,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { ChoiceTable, QuestionTable, QuizTable } from "../../lib/db/schema.js";
+import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
@@ -16,7 +16,7 @@ import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
 
 test("Answers are color-coded and shape-coded. System setting for dark theme is respected.", async () => {
   const [quiz] = await db
-    .insert(QuizTable)
+    .insert(schema.Quiz)
     .values({
       createdAt: Date.now(),
       creatorUsername: randomBytes(8).toString("hex"),
@@ -28,7 +28,7 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   ok(quiz);
 
   const [question] = await db
-    .insert(QuestionTable)
+    .insert(schema.Question)
     .values({
       priority: 0,
       question: randomBytes(8).toString("hex"),
@@ -39,7 +39,7 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   ok(question);
 
   const [choice0, choice1, choice2, choice3] = await db
-    .insert(ChoiceTable)
+    .insert(schema.Choice)
     .values([
       {
         answer: randomBytes(8).toString("hex"),
@@ -73,12 +73,12 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   ok(choice3);
 
   after(async () => {
-    await db.delete(QuestionTable).where(eq(QuestionTable.id, question.id));
-    await db.delete(QuizTable).where(eq(QuizTable.id, quiz.id));
+    await db.delete(schema.Question).where(eq(schema.Question.id, question.id));
+    await db.delete(schema.Quiz).where(eq(schema.Quiz.id, quiz.id));
     await db
-      .delete(ChoiceTable)
+      .delete(schema.Choice)
       .where(
-        inArray(ChoiceTable.id, [
+        inArray(schema.Choice.id, [
           choice0.id,
           choice1.id,
           choice2.id,

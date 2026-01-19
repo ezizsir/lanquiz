@@ -9,13 +9,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import {
-  ChoiceTable,
-  HostTable,
-  PlayTable,
-  QuestionTable,
-  QuizTable
-} from "../../lib/db/schema.js";
+import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
@@ -26,7 +20,7 @@ import { PlayIdPage } from "../../routes/play/[id]/+page.js";
 
 test("The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.", async () => {
   const [quiz] = await db
-    .insert(QuizTable)
+    .insert(schema.Quiz)
     .values({
       createdAt: Date.now(),
       creatorUsername: randomBytes(8).toString("hex"),
@@ -37,11 +31,11 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     .returning();
   ok(quiz);
   after(async () => {
-    await db.delete(QuizTable).where(eq(QuizTable.id, quiz.id));
+    await db.delete(schema.Quiz).where(eq(schema.Quiz.id, quiz.id));
   });
 
   const [question] = await db
-    .insert(QuestionTable)
+    .insert(schema.Question)
     .values({
       priority: 0,
       question: randomBytes(8).toString("hex"),
@@ -51,11 +45,11 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     .returning();
   ok(question);
   after(async () => {
-    await db.delete(QuestionTable).where(eq(QuestionTable.id, question.id));
+    await db.delete(schema.Question).where(eq(schema.Question.id, question.id));
   });
 
   const [choice0, choice1] = await db
-    .insert(ChoiceTable)
+    .insert(schema.Choice)
     .values([
       {
         answer: randomBytes(8).toString("hex"),
@@ -75,8 +69,8 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
   ok(choice1);
   after(async () => {
     await db
-      .delete(ChoiceTable)
-      .where(inArray(ChoiceTable.id, [choice0.id, choice1.id]));
+      .delete(schema.Choice)
+      .where(inArray(schema.Choice.id, [choice0.id, choice1.id]));
   });
 
   const { origin } = await temporary({ api });
@@ -102,8 +96,8 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     ok(form);
     fireEvent.submit(form);
     host = await waitFor(async () => {
-      const first = await db.query.HostTable.findFirst({
-        where: eq(HostTable.quizId, quiz.id)
+      const first = await db.query.Host.findFirst({
+        where: { quizId: { eq: quiz.id } }
       });
       ok(first);
       return first;
@@ -139,8 +133,8 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
     ok(form);
     fireEvent.submit(form);
     const play = await waitFor(async () => {
-      const first = await db.query.PlayTable.findFirst({
-        where: eq(PlayTable.hostPin, host.pin)
+      const first = await db.query.Play.findFirst({
+        where: { hostPin: { eq: host.pin } }
       });
       ok(first);
       return first;

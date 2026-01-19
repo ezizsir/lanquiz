@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
-import { QuizTable } from "../../../../../../lib/db/schema.js";
+import * as schema from "../../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
@@ -20,7 +20,7 @@ export const DetailsSlugIdDeleteServer = {
       return text(i18n.gettext("Quiz not found"), 404);
     }
 
-    await db.delete(QuizTable).where(eq(QuizTable.id, quiz.id));
+    await db.delete(schema.Quiz).where(eq(schema.Quiz.id, quiz.id));
 
     return redirect("/", 302);
   })
