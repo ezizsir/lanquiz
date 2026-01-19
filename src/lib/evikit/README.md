@@ -80,7 +80,6 @@ npx tsc --init --outDir dist --allowJs --checkJs --noEmit --esModuleInterop
 Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/db/schema.js`:
 
 ```js
-import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const Question = sqliteTable("Question", {
@@ -104,6 +103,8 @@ export const Choice = sqliteTable("Choice", {
 Then `src/lib/db/relations.js`:
 
 ```js
+import { defineRelations } from "drizzle-orm";
+
 import * as schema from "./schema.js";
 
 export const relations = defineRelations(schema, (r) => ({
