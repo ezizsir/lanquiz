@@ -1,8 +1,5 @@
-import express from "express";
-import swaggerUi from "swagger-ui-express";
-
 import pkg from "../package.json" with { type: "json" };
-import { router } from "./lib/evikit/server.js";
+import { route, router } from "./lib/evikit/server.js";
 import { acceptLanguages } from "./lib/index.js";
 import { HomeServer } from "./routes/api/+server.js";
 import { AllHostsServer } from "./routes/api/all-hosts/+server.js";
@@ -25,29 +22,24 @@ import { QuestionIdDeleteServer } from "./routes/api/question/[id]/delete/+serve
 acceptLanguages();
 
 export function api() {
-  const app = express();
-  const { openapi } = router(
-    { app, pkg },
-    {
-      "/api": HomeServer,
-      "/api/all-hosts": AllHostsServer,
-      "/api/create": CreateServer,
-      "/api/details/:slug/:id": DetailsSlugIdServer,
-      "/api/details/:slug/:id/delete": DetailsSlugIdDeleteServer,
-      "/api/details/:slug/:id/host": DetailsSlugIdHostServer,
-      "/api/host/:pin": HostPinServer,
-      "/api/host/:pin/ask": HostPinAskServer,
-      "/api/import": ImportServer,
-      "/api/play": PlayServer,
-      "/api/play/:id": PlayIdServer,
-      "/api/play/:id/pick": PlayIdPickServer,
-      "/api/play/:id/user": PlayIdUserServer,
-      "/api/question": QuestionServer,
-      "/api/question/:id": QuestionIdServer,
-      "/api/question/:id/after": QuestionIdAfterServer,
-      "/api/question/:id/delete": QuestionIdDeleteServer
-    }
+  return router(
+    { pkg },
+    route("/api", HomeServer),
+    route("/api/all-hosts", AllHostsServer),
+    route("/api/create", CreateServer),
+    route("/api/details/:slug/:id", DetailsSlugIdServer),
+    route("/api/details/:slug/:id/delete", DetailsSlugIdDeleteServer),
+    route("/api/details/:slug/:id/host", DetailsSlugIdHostServer),
+    route("/api/host/:pin", HostPinServer),
+    route("/api/host/:pin/ask", HostPinAskServer),
+    route("/api/import", ImportServer),
+    route("/api/play", PlayServer),
+    route("/api/play/:id", PlayIdServer),
+    route("/api/play/:id/pick", PlayIdPickServer),
+    route("/api/play/:id/user", PlayIdUserServer),
+    route("/api/question", QuestionServer),
+    route("/api/question/:id", QuestionIdServer),
+    route("/api/question/:id/after", QuestionIdAfterServer),
+    route("/api/question/:id/delete", QuestionIdDeleteServer)
   );
-  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(openapi));
-  return app;
 }

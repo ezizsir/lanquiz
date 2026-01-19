@@ -35,9 +35,9 @@ export function jsdom(url) {
   return { alert, setHref };
 }
 
-/** @param {{ api(): import("express").Express }} props */
+/** @param {{ api(): { onRequest(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse<import("node:http").IncomingMessage>): void } }} props */
 export async function temporary({ api }) {
-  const server = createServer(api());
+  const server = createServer(api().onRequest);
   await new Promise((resolve) => {
     server.listen(resolve);
   });

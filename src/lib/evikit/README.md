@@ -186,8 +186,6 @@ Add an API router at `src/api.js` (uncomment the routes one by one when we add t
 
 ```js
 import { router } from "evikit/server";
-import express from "express";
-import swaggerUi from "swagger-ui-express";
 
 import pkg from "../package.json" with { type: "json" };
 import { acceptLanguages } from "./lib/index.js";
@@ -199,18 +197,13 @@ import { acceptLanguages } from "./lib/index.js";
 acceptLanguages();
 
 export function api() {
-  const app = express();
-  const { openapi } = router(
-    { app, pkg },
-    {
-      // "/api": HomeServer,
-      // "/api/choice": ChoiceServer,
-      // "/api/question/:id": QuestionIdServer,
-      // "/api/vote": VoteServer
-    }
+  return router(
+    { pkg }
+    // route("/api", HomeServer),
+    // route("/api/choice", ChoiceServer),
+    // route("/api/question/:id", QuestionIdServer),
+    // route("/api/vote", VoteServer)
   );
-  app.use("/openapi", swaggerUi.serve, swaggerUi.setup(openapi));
-  return app;
 }
 ```
 
@@ -241,7 +234,7 @@ function App({ dehydratedState, i18n }) {
   );
 }
 
-/** @param {{ langs?: string[], url: string }} data */
+/** @param {{ lang?: string, url: string }} data */
 export async function prerender(data) {
   return await ssr(App, data);
 }
@@ -285,7 +278,7 @@ export default defineConfig({
     analyzer({ analyzerMode: "static" }),
     {
       configureServer(server) {
-        server.middlewares.use(api());
+        server.middlewares.use(api().onRequest);
       },
       name: "configure-server"
     },
@@ -312,18 +305,25 @@ You can add these commands (without npx) as `dev` and `build` scripts to your `p
 Add production server at `index.js`:
 
 ```js
-import { production } from "evikit/server";
+import { listen, production } from "evikit/server";
 import express from "express";
 import { readFile } from "node:fs/promises";
+import swaggerUi from "swagger-ui-express";
 
 import { api } from "./src/api.js";
 import { prerender } from "./src/index.js";
 
 const app = express();
-app.use(api());
+app.use(api().onRequest);
+app.use("/openapi", swaggerUi.serve, swaggerUi.setup(api().openapi));
 app.use("/", express.static("./dist", { index: false, redirect: false }));
-app.use("/po", express.static("./po"));
-production({ app, prerender }, await readFile("./dist/index.html", "utf-8"));
+app.use(
+  production({
+    html: await readFile("./dist/index.html", "utf-8"),
+    prerender
+  })
+);
+listen(app);
 ```
 
 Configure port in `.env`:

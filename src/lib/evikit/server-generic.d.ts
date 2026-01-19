@@ -4,7 +4,8 @@ Inspired by:
 - https://github.com/RobinTail/express-zod-api (API simplicity)
 - https://github.com/blomqma/next-rest-framework (response type checking)
 */
-import { type Request, type Response } from "express";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
 import {
   type InferOutput,
   type ObjectEntries,
@@ -12,19 +13,16 @@ import {
   StringSchema
 } from "valibot";
 
-export type PathMethodServer = Record<
+export type MethodServer = Record<
   string,
-  Record<
-    string,
-    {
-      handler: (request: Request, response: Response) => Promise<void>;
-      input: ObjectSchema<ObjectEntries, undefined>;
-      outputs: Record<
-        number,
-        ObjectSchema<ObjectEntries, undefined> | StringSchema<undefined>
-      >;
-    }
-  >
+  {
+    handler(req: IncomingMessage, res: ServerResponse<IncomingMessage>): void;
+    input: ObjectSchema<ObjectEntries, undefined>;
+    outputs: Record<
+      number,
+      ObjectSchema<ObjectEntries, undefined> | StringSchema<undefined>
+    >;
+  }
 >;
 
 export type ServerEndpoint = <
@@ -50,7 +48,7 @@ export type ServerEndpoint = <
     >
   >
 ) => {
-  handler: (request: Request, response: Response) => Promise<void>;
+  handler(req: IncomingMessage, res: ServerResponse<IncomingMessage>): void;
   input: typeof input;
   outputs: Outputs;
 };

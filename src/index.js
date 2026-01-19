@@ -14,7 +14,7 @@ import { PlayIdPage } from "./routes/play/[id]/+page.js";
 
 acceptLanguages();
 
-/** @param {{ langs?: string[], url: string }} data */
+/** @param {{ lang?: string, url: string }} data */
 export async function prerender(data) {
   return ssr(App, data);
 }

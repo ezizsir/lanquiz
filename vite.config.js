@@ -10,7 +10,7 @@ export default defineConfig({
     analyzer({ analyzerMode: "static" }),
     {
       configureServer(server) {
-        server.middlewares.use(api());
+        server.middlewares.use(api().onRequest);
       },
       name: "configure-server"
     },

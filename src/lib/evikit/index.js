@@ -81,11 +81,11 @@ export function Router({ children, dehydratedState, i18n }) {
 
 /**
  * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, i18n: ReturnType<import("./i18n.js").useI18n> }) => import("preact").VNode} App
- * @param {{ langs?: string[], url: string }} data
+ * @param {{ lang?: string, url: string }} data
  */
 export async function ssr(App, data) {
   const origin = process.env["ORIGIN"] || "http://localhost:5173";
-  const i18n = await getI18n(...(data.langs || []));
+  const i18n = await getI18n(...(data.lang ? [data.lang] : []));
 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 0 } }
