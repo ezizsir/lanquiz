@@ -168,9 +168,8 @@ msgstr "Відповідь %1"
 msgid "Correct"
 msgstr "Правильно"
 
-#, fuzzy
 msgid "Question %1"
-msgstr "Запитання не знайдено"
+msgstr "Запитання %1"
 
 msgid "Time"
 msgstr "Час"
