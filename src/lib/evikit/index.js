@@ -95,7 +95,7 @@ export async function ssr(App, data) {
   );
   const dehydratedState = dehydrate(queryClient, {
     shouldRedactErrors: (error) => {
-      const name = /** @type {any} */ (error);
+      const { name } = /** @type {any} */ (error);
       return !(Number(name) && name == "404");
     }
   });
