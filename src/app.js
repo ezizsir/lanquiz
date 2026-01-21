@@ -4,13 +4,13 @@ import { Route } from "preact-iso";
 import { a, div, p } from "./lib/evikit/html.js";
 import { hydrate, Router, ssr } from "./lib/evikit/index.js";
 import { acceptLanguages } from "./lib/index.js";
-import { ErrorPage } from "./routes/+error.js";
-import { HomePage } from "./routes/+page.js";
-import { CreatePage } from "./routes/create/+page.js";
-import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/+page.js";
-import { HostPinPage } from "./routes/host/[pin]/+page.js";
-import { ImportPage } from "./routes/import/+page.js";
-import { PlayIdPage } from "./routes/play/[id]/+page.js";
+import { CreatePage } from "./routes/create/page.js";
+import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/page.js";
+import { ErrorPage } from "./routes/error.js";
+import { HostPinPage } from "./routes/host/[pin]/page.js";
+import { ImportPage } from "./routes/import/page.js";
+import { HomePage } from "./routes/page.js";
+import { PlayIdPage } from "./routes/play/[id]/page.js";
 
 acceptLanguages();
 

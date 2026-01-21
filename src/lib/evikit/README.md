@@ -162,7 +162,7 @@ export function acceptLanguages() {
 
 #### Error page
 
-Code an error page at `src/routes/+error.js`:
+Code an error page at `src/routes/error.js`:
 
 ```js
 import { a, h1, main, p, useI18n, useStatus } from "evikit";
@@ -191,10 +191,10 @@ import { router } from "evikit/server";
 
 import pkg from "../package.json" with { type: "json" };
 import { acceptLanguages } from "./lib/index.js";
-// import { HomeServer } from "./routes/api/+server.js";
-// import { ChoiceServer } from "./routes/api/choice/+server.js";
-// import { QuestionIdServer } from "./routes/api/question/[id]/+server.js";
-// import { VoteServer } from "./routes/api/vote/+server.js";
+// import { HomeServer } from "./routes/api/server.js";
+// import { ChoiceServer } from "./routes/api/choice/server.js";
+// import { QuestionIdServer } from "./routes/api/question/[id]/server.js";
+// import { VoteServer } from "./routes/api/vote/server.js";
 
 acceptLanguages();
 
@@ -211,7 +211,7 @@ export function api() {
 
 #### Page router
 
-Add a Preact router at `src/index.js` (uncomment the routes one-by-one when we add them later):
+Add a Preact router at `src/app.js` (uncomment the routes one-by-one when we add them later):
 
 ```js
 import { hydrate, Router, ssr } from "evikit";
@@ -219,9 +219,9 @@ import { h } from "preact";
 import { Route } from "preact-iso";
 
 import { acceptLanguages } from "./lib/index.js";
-import { ErrorPage } from "./routes/+error.js";
-// import { HomePage } from "./routes/+page.js";
-// import { QuestionIdPage } from "./routes/question/+page.js";
+import { ErrorPage } from "./routes/error.js";
+// import { HomePage } from "./routes/page.js";
+// import { QuestionIdPage } from "./routes/question/page.js";
 
 acceptLanguages();
 
@@ -259,7 +259,7 @@ Make an HTML template `index.html`, leaving placeholders for server-rendered con
   </head>
   <body>
     <div id="app"><!--app-html--></div>
-    <script prerender type="module" src="/src/index.js"></script>
+    <script prerender type="module" src="/src/app.js"></script>
   </body>
 </html>
 ```
@@ -313,7 +313,7 @@ import { readFile } from "node:fs/promises";
 import swaggerUi from "swagger-ui-express";
 
 import { api } from "./src/api.js";
-import { prerender } from "./src/index.js";
+import { prerender } from "./src/app.js";
 
 const app = express();
 app.use(api().onRequest);
@@ -382,7 +382,7 @@ export const HomeGet = {
 };
 ```
 
-Code the API server endpoint in `src/routes/api/+server.js`:
+Code the API server endpoint in `src/routes/api/server.js`:
 
 ```js
 import { getI18n } from "evikit";
@@ -410,7 +410,7 @@ export const HomeServer = {
 
 Uncomment the `/api` route in `src/api.js`.
 
-Render a Preact page route: `src/routes/+page.js`:
+Render a Preact page route: `src/routes/page.js`:
 
 ```js
 import { a, h1, li, ul, useApi, useI18n } from "evikit";
@@ -440,7 +440,7 @@ export function HomePage() {
 }
 ```
 
-Uncomment the `HomePage` route in `src/index.js`.
+Uncomment the `HomePage` route in `src/app.js`.
 
 #### Forms
 
@@ -468,7 +468,7 @@ export const QuestionIdGet = {
 };
 ```
 
-Server endpoint: `src/routes/api/question/[id]/+server.js`:
+Server endpoint: `src/routes/api/question/[id]/server.js`:
 
 ```js
 import { getI18n } from "evikit";
@@ -495,7 +495,7 @@ export const QuestionIdServer = {
 
 Uncomment the `/question/:id` route in `src/api.js`.
 
-Preact page route: `src/routes/question/[id]/+page.js`:
+Preact page route: `src/routes/question/[id]/page.js`:
 
 ```js
 import classNames from "classnames";
@@ -529,7 +529,7 @@ export function QuestionIdPage() {
 }
 ```
 
-Uncomment the `QuestionIdPage` route in `src/index.js`.
+Uncomment the `QuestionIdPage` route in `src/app.js`.
 
 ##### Suggest own option
 
@@ -548,7 +548,7 @@ export const ChoicePost = {
 };
 ```
 
-Server endpoint: `src/routes/api/choice/+server.js`:
+Server endpoint: `src/routes/api/choice/server.js`:
 
 ```js
 import { getI18n } from "evikit";
@@ -587,7 +587,7 @@ export const ChoiceServer = {
 
 Uncomment the `/api/choice` route in `src/api.js`.
 
-Code a form view in place of `SUGGEST_FORM` in `src/routes/question/[id]/+page.js`:
+Code a form view in place of `SUGGEST_FORM` in `src/routes/question/[id]/page.js`:
 
 ```js
 import { button, form, h2, input, label } from "evikit";
@@ -627,7 +627,7 @@ export const VotePost = {
 };
 ```
 
-Server endpoint: `src/routes/api/vote/+server.js`:
+Server endpoint: `src/routes/api/vote/server.js`:
 
 ```js
 import { getI18n } from "evikit";
@@ -666,7 +666,7 @@ export const VoteServer = {
 
 Uncomment the `/api/vote` route in `src/api.js`.
 
-Code a form view in place of `VOTE_FORM` in `src/routes/question/[id]/+page.js`:
+Code a form view in place of `VOTE_FORM` in `src/routes/question/[id]/page.js`:
 
 ```js
 import { button, form, input, label, li, ul } from "evikit";

@@ -3,7 +3,6 @@ import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
-import { ErrorPage } from "../../+error.js";
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import {
   a,
@@ -34,6 +33,7 @@ import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { PlayIdPickPost } from "../../api/play/[id]/pick/types.js";
 import { PlayIdGet } from "../../api/play/[id]/types.js";
 import { PlayIdUserPost } from "../../api/play/[id]/user/types.js";
+import { ErrorPage } from "../../error.js";
 
 export function PlayIdPage() {
   const { data, error } = useApi(PlayIdGet);

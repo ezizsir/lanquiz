@@ -13,8 +13,8 @@ import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
-import { HomePage } from "../../routes/+page.js";
-import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
+import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
+import { HomePage } from "../../routes/page.js";
 
 test("A quiz can have multiple-choice questions with up to four answers, multiple can be correct.", async () => {
   const [quiz] = await db

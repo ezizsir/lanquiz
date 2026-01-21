@@ -12,7 +12,7 @@ import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
-import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
+import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 
 test("Answers are color-coded and shape-coded. System setting for dark theme is respected.", async () => {
   const [quiz] = await db

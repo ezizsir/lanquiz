@@ -13,10 +13,10 @@ import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
-import { HomePage } from "../../routes/+page.js";
-import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/+page.js";
-import { HostPinPage } from "../../routes/host/[pin]/+page.js";
-import { PlayIdPage } from "../../routes/play/[id]/+page.js";
+import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
+import { HostPinPage } from "../../routes/host/[pin]/page.js";
+import { HomePage } from "../../routes/page.js";
+import { PlayIdPage } from "../../routes/play/[id]/page.js";
 
 test("The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.", async () => {
   const [quiz] = await db
