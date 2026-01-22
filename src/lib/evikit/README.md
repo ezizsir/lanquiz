@@ -80,7 +80,7 @@ npx tsc --init --outDir dist --allowJs --checkJs --noEmit --esModuleInterop
 Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/db/schema.js`:
 
 ```js
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const Question = sqliteTable("Question", {
   createdAt: integer("createdAt").notNull(),
@@ -90,14 +90,23 @@ export const Question = sqliteTable("Question", {
   text: text("text").notNull()
 });
 
-export const Choice = sqliteTable("Choice", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  questionId: text("id").notNull(),
-  text: text("text").notNull(),
-  votes: integer("votes").notNull()
-});
+export const Choice = sqliteTable(
+  "Choice",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    questionId: text("id")
+      .notNull()
+      .references(() => Question.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade"
+      }),
+    text: text("text").notNull(),
+    votes: integer("votes").notNull()
+  },
+  (table) => [index("questionIdIndex").on(table.questionId)]
+);
 ```
 
 Then `src/lib/db/relations.js`:
