@@ -228,7 +228,7 @@ export function PlayIdPage() {
                       askedAt: ask?.createdAt,
                       image:
                         question.expired || !question.unanswered
-                          ? null
+                          ? undefined
                           : questionImageOrFavicon({
                               i18n,
                               image: question.Image

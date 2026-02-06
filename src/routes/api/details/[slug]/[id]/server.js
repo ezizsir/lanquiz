@@ -1,7 +1,4 @@
-import { eq } from "drizzle-orm";
-
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import {
   endpoint,
@@ -14,7 +11,7 @@ import { DetailsSlugIdGet, DetailsSlugIdPost } from "./types.js";
 export const DetailsSlugIdServer = {
   get: endpoint(DetailsSlugIdGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = await dbSelect();
+    const { Quiz } = dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
@@ -24,16 +21,16 @@ export const DetailsSlugIdServer = {
 
   post: endpoint(DetailsSlugIdPost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = await dbSelect();
+    const { Quiz } = dbSelect();
     const quiz = Quiz.find(({ id }) => id == input.id);
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
     }
 
-    await db
-      .update(schema.Quiz)
-      .set({ description: input.description, title: input.title })
-      .where(eq(schema.Quiz.id, input.id));
+    db.Quiz.update({
+      set: { description: input.description, title: input.title },
+      where: { id: input.id }
+    });
 
     return redirect(
       `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`,

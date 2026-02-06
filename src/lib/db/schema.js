@@ -1,178 +1,115 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, number, object, optional, pipe, string } from "valibot";
 
-export const User = sqliteTable("User", {
-  createdAt: integer("createdAt").notNull(),
-  emoji: text("emoji"),
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  name: text("name"),
-  nick: text("nick")
+import { primary, references } from "../../lib/evikit/db.js";
+
+export const User = object({
+  createdAt: pipe(number(), integer()),
+  emoji: optional(string()),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  name: optional(string()),
+  nick: optional(string())
 });
 
-export const Image = sqliteTable("Image", {
-  alt: text("alt").notNull(),
-  createdAt: integer("createdAt").notNull(),
-  height: integer("height").notNull(),
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  storageId: text("storageId").notNull(),
-  width: integer("width").notNull()
+export const Image = object({
+  alt: string(),
+  createdAt: pipe(number(), integer()),
+  height: pipe(number(), integer()),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  storageId: string(),
+  width: pipe(number(), integer())
 });
 
-export const Crop = sqliteTable(
-  "Crop",
-  {
-    imageId: text("imageId")
-      .primaryKey()
-      .references(() => Image.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    originX: integer("originX").notNull(),
-    originY: integer("originY").notNull(),
-    targetX: integer("targetX").notNull(),
-    targetY: integer("targetY").notNull()
-  },
-  (table) => [index("imageIdIndex").on(table.imageId)]
-);
+export const Crop = object({
+  imageId: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    references(Image, "id"),
+    primary()
+  ),
+  originX: pipe(number(), integer()),
+  originY: pipe(number(), integer()),
+  targetX: pipe(number(), integer()),
+  targetY: pipe(number(), integer())
+});
 
-export const Quiz = sqliteTable(
-  "Quiz",
-  {
-    coverId: text("coverId").references(() => Image.id, {
-      onDelete: "set null",
-      onUpdate: "set null"
-    }),
-    createdAt: integer("createdAt").notNull(),
-    creatorUsername: text("creatorUsername").notNull(),
-    description: text("description").notNull(),
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    slug: text("slug").notNull(),
-    themeId: text("themeId").references(() => Image.id, {
-      onDelete: "set null",
-      onUpdate: "set null"
-    }),
-    title: text("title").notNull()
-  },
-  (table) => [
-    index("coverIdIndex").on(table.coverId),
-    index("themeIdIndex").on(table.themeId)
-  ]
-);
+export const Quiz = object({
+  coverId: pipe(optional(string()), references(Image, "id")),
+  createdAt: number(),
+  creatorUsername: string(),
+  description: string(),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  slug: string(),
+  themeId: pipe(optional(string()), references(Image, "id")),
+  title: string()
+});
 
-export const Question = sqliteTable(
-  "Question",
-  {
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    imageId: text("imageId").references(() => Image.id, {
-      onDelete: "set null",
-      onUpdate: "set null"
-    }),
-    priority: integer("priority").notNull(),
-    question: text("question").notNull(),
-    quizId: text("quizId")
-      .notNull()
-      .references(() => Quiz.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    time: integer("time").notNull() // milliseconds
-  },
-  (table) => [
-    index("imageIdIndex").on(table.imageId),
-    index("quizIdIndex").on(table.quizId)
-  ]
-);
+export const Question = object({
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  imageId: pipe(optional(string()), references(Image, "id")),
+  priority: pipe(number(), integer()),
+  question: string(),
+  quizId: pipe(string(), references(Quiz, "id")),
+  time: pipe(number(), integer())
+});
 
-export const Choice = sqliteTable(
-  "Choice",
-  {
-    answer: text("answer").notNull(),
-    correct: integer("correct").notNull(),
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    priority: integer("priority").notNull(),
-    questionId: text("questionId")
-      .notNull()
-      .references(() => Question.id, {
-        onDelete: "cascade",
-        onUpdate: "cascade"
-      })
-  },
-  (table) => [index("questionIdIndex").on(table.questionId)]
-);
+export const Choice = object({
+  answer: string(),
+  correct: pipe(number(), integer()),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  priority: pipe(number(), integer()),
+  questionId: pipe(string(), references(Question, "id"))
+});
 
-export const Host = sqliteTable(
-  "Host",
-  {
-    createdAt: integer("createdAt").notNull(),
-    pin: integer("pin")
-      .primaryKey()
-      .$defaultFn(() => Math.floor(Math.random() * 1e7)),
-    quizId: text("quizId")
-      .notNull()
-      .references(() => Quiz.id, { onDelete: "cascade", onUpdate: "cascade" })
-  },
-  (table) => [index("quizIdIndex").on(table.quizId)]
-);
+export const Host = object({
+  createdAt: pipe(number(), integer()),
+  pin: pipe(
+    optional(number(), () => Math.floor(Math.random() * 1e7)),
+    integer(),
+    primary()
+  ),
+  quizId: pipe(string(), references(Quiz, "id"))
+});
 
-export const Play = sqliteTable(
-  "Play",
-  {
-    createdAt: integer("createdAt").notNull(),
-    hostPin: integer("hostPin")
-      .notNull()
-      .references(() => Host.pin, { onDelete: "cascade", onUpdate: "cascade" }),
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    userId: text("userId")
-      .notNull()
-      .references(() => User.id, { onDelete: "cascade", onUpdate: "cascade" })
-  },
-  (table) => [
-    index("hostPinIndex").on(table.hostPin),
-    index("userIdIndex").on(table.userId)
-  ]
-);
+export const Play = object({
+  createdAt: pipe(number(), integer()),
+  hostPin: pipe(number(), integer(), references(Host, "pin")),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  userId: pipe(string(), references(User, "id"))
+});
 
-export const Ask = sqliteTable(
-  "Ask",
-  {
-    createdAt: integer("createdAt").notNull(),
-    hostPin: integer("hostPin")
-      .notNull()
-      .references(() => Host.pin, { onDelete: "cascade", onUpdate: "cascade" }),
-    questionId: text("questionId")
-      .notNull()
-      .references(() => Question.id, {
-        onDelete: "cascade",
-        onUpdate: "cascade"
-      })
-  },
-  (table) => [
-    index("hostPinIndex").on(table.hostPin),
-    index("questionIdIndex").on(table.questionId)
-  ]
-);
+export const Ask = object({
+  createdAt: pipe(number(), integer()),
+  hostPin: pipe(number(), integer(), references(Host, "pin")),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  questionId: pipe(string(), references(Question, "id"))
+});
 
-export const Pick = sqliteTable(
-  "Pick",
-  {
-    choiceId: text("choiceId")
-      .notNull()
-      .references(() => Choice.id, {
-        onDelete: "cascade",
-        onUpdate: "cascade"
-      }),
-    createdAt: integer("createdAt").notNull(),
-    playId: text("playId")
-      .notNull()
-      .references(() => Play.id, { onDelete: "cascade", onUpdate: "cascade" })
-  },
-  (table) => [
-    index("choiceIdIndex").on(table.choiceId),
-    index("playIdIndex").on(table.playId)
-  ]
-);
+export const Pick = object({
+  choiceId: pipe(string(), references(Choice, "id")),
+  createdAt: pipe(number(), integer()),
+  id: pipe(
+    optional(string(), () => crypto.randomUUID()),
+    primary()
+  ),
+  playId: pipe(string(), references(Play, "id"))
+});

@@ -1,29 +1,27 @@
-import { drizzle } from "drizzle-orm/better-sqlite3";
 import orderBy from "lodash/orderBy.js";
 import { ok } from "node:assert/strict";
 
-import { relations } from "./relations.js";
+import { sqlite } from "../evikit/sqlite.js";
+import * as schema from "./schema.js";
 
-export const db = drizzle("data/local.db", { relations });
+export const db = sqlite("data/local.db", { schema });
 
-export async function dbSelect() {
+export function dbSelect() {
   const now = Date.now();
-  const User = await db.query.User.findMany();
-  const Quiz = (
-    await db.query.Quiz.findMany({
-      with: {
-        cover: true,
-        Host: {
-          with: {
-            Ask: true,
-            Play: { with: { Pick: true } }
-          }
-        },
-        Question: { with: { Choice: true, Image: true } },
-        theme: true
-      }
-    })
-  ).map((quiz) => ({
+  const User = db.User.select();
+  const Quiz = db.Quiz.select({
+    with: {
+      cover: true,
+      Host: {
+        with: {
+          Ask: true,
+          Play: { with: { Pick: true } }
+        }
+      },
+      Question: { with: { Choice: true, Image: true } },
+      theme: true
+    }
+  }).map((quiz) => ({
     ...quiz,
     Host: quiz.Host.map((host) => ({
       ...host,

@@ -1,23 +1,22 @@
-import { createSelectSchema } from "drizzle-valibot";
-import { array, boolean, nullable, number, object, optional } from "valibot";
+import { array, boolean, number, object, optional } from "valibot";
 
 import * as schema from "./schema.js";
 
 export const dbSelectQuestion = object({
-  ...createSelectSchema(schema.Question).entries,
-  Choice: array(createSelectSchema(schema.Choice)),
-  Image: nullable(createSelectSchema(schema.Image))
+  ...schema.Question.entries,
+  Choice: array(schema.Choice),
+  Image: optional(schema.Image)
 });
 
 export const dbSelectHost = object({
-  ...createSelectSchema(schema.Host).entries,
-  Ask: array(createSelectSchema(schema.Ask)),
+  ...schema.Host.entries,
+  Ask: array(schema.Ask),
   Play: array(
     object({
-      ...createSelectSchema(schema.Play).entries,
-      Pick: array(createSelectSchema(schema.Pick)),
+      ...schema.Play.entries,
+      Pick: array(schema.Pick),
       score: object({ streak: number(), sum: number() }),
-      user: createSelectSchema(schema.User)
+      user: schema.User
     })
   ),
   question: optional(
@@ -30,13 +29,13 @@ export const dbSelectHost = object({
 });
 
 export const dbSelectQuiz = object({
-  ...createSelectSchema(schema.Quiz).entries,
-  cover: nullable(createSelectSchema(schema.Image)),
+  ...schema.Quiz.entries,
+  cover: optional(schema.Image),
   Host: array(dbSelectHost),
   Question: array(dbSelectQuestion),
-  theme: nullable(createSelectSchema(schema.Image))
+  theme: optional(schema.Image)
 });
 
-export const dbSelectUser = createSelectSchema(schema.User);
+export const dbSelectUser = schema.User;
 
 export const dbSelectNow = number();

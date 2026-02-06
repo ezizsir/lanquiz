@@ -1,10 +1,10 @@
 # EviKit
 
-[Preact](https://preactjs.com/) SSR framework using [Express](https://expressjs.com/) and [Vite](https://vite.dev/). For small web apps hosted on a VPS or in local network.
+[Preact](https://preactjs.com/) SSR framework using a [node:sqlite](https://nodejs.org/api/sqlite.html) ORM and [Vite](https://vite.dev/). For small web apps hosted on a VPS or in local network.
 
 **FIXME** This is a **planned** API. It's implemented inside the [Lanquiz](https://codeberg.org/nykula/lanquiz) repo, but isn't exported as a package yet.
 
-Vite is a good foundation for building a server-rendered monolith SPA with an JSON API and client hydration. I made a few modules that help me build such an SPA on top of Node.js, Preact, Express and popular libraries from their ecosystems. An SPA built with EviKit can:
+Vite is a good foundation for building a server-rendered monolith SPA with an JSON API and client hydration. I made a few modules that help me build such an SPA on top of Node.js, Preact, [Express](https://expressjs.com/), [Valibot](https://valibot.dev/) and popular libraries from their ecosystems. An SPA built with EviKit can:
 
 - For each `/path`, fetch `/api/path` and SSR the page
 - Send urlencoded forms and refresh `/api/path` without a full page reload
@@ -59,14 +59,11 @@ npm init -y
 npm i classnames express hoofd preact preact-iso valibot
 npm i -D cross-env vite vite-bundle-analyzer
 
-# Database.
-npm i better-sqlite3 drizzle-kit@^1.0.0-beta drizzle-orm@^1.0.0-beta drizzle-valibot@^1.0.0-beta
-
 # API documentation.
 npm i swagger-ui-express
 
 # Type safety.
-npm i -D @types/better-sqlite3 @types/express @types/node @types/swagger-ui-express typescript
+npm i -D @types/express @types/node @types/swagger-ui-express typescript
 ```
 
 Second, configure strict JSDoc type checking using TypeScript at `tsconfig.json`:
@@ -80,80 +77,36 @@ npx tsc --init --outDir dist --allowJs --checkJs --noEmit --esModuleInterop
 Let's start by modelling a relational database schema. We have a question with multiple text choice options. Create `src/lib/db/schema.js`:
 
 ```js
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { primary, references } from "evikit/db";
+import { number, integer, object, optional, pipe, string } from "valibot";
 
-export const Question = sqliteTable("Question", {
-  createdAt: integer("createdAt").notNull(),
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  text: text("text").notNull()
+export const Question = object({
+  createdAt: pipe(number(), integer()),
+  id: pipe(optional(string(), () => crypto.randomUUID()), primary()),
+  text: string()
 });
 
-export const Choice = sqliteTable(
-  "Choice",
-  {
-    id: text("id")
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-    questionId: text("id")
-      .notNull()
-      .references(() => Question.id, {
-        onDelete: "cascade",
-        onUpdate: "cascade"
-      }),
-    text: text("text").notNull(),
-    votes: integer("votes").notNull()
-  },
-  (table) => [index("questionIdIndex").on(table.questionId)]
-);
-```
-
-Then `src/lib/db/relations.js`:
-
-```js
-import { defineRelations } from "drizzle-orm";
-
-import * as schema from "./schema.js";
-
-export const relations = defineRelations(schema, (r) => ({
-  Choice: {
-    Question: r.one.Question({ from: r.Choice.questionId, to: r.Question.id })
-  },
-
-  Question: { Choice: r.many.Choice() }
-}));
-```
-
-Configure automatic migrations at `drizzle.config.js`:
-
-```sh
-export default defineConfig({
-  dbCredentials: { url: "data/local.db" },
-  dialect: "sqlite",
-  schema: "./src/lib/db/schema.js",
-  strict: true,
-  verbose: true
+export const Choice = object({
+  id: pipe(optional(string(), () => crypto.randomUUID()), primary()),
+  questionId: pipe(string(), references(Question, "id"))
+  text: string()
+  votes: pipe(number(), integer())
 });
 ```
-
-Load migrations into your database:
-
-```sh
-npx drizzle-kit push
-```
-
-You can add this command as `db:push` script in your `package.json`.
 
 Export the database at `src/lib/db/index.js`:
 
 ```js
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { sqlite } from "evikit/sqlite";
 
-import { relations } from "./relations.js";
+import { schema } from "./schema.js";
 
-export const db = drizzle("data/local.db", { relations });
+export const db = sqlite("data/local.db", { schema });
 ```
+
+- See ChoiceServer below for an example of `upsert` returning a created row.
+- See QuestionIdServer below for an example of `select` with a join.
+- See VoteServer below for an example of `update` and `delete`.
 
 ### Routing
 
@@ -372,7 +325,6 @@ We want a home page that lists all questions. It will consist of a JSON API serv
 Declare API input and output types in `src/routes/api/types.js`:
 
 ```js
-import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
 import * as schema from "../../lib/db/schema.js";
@@ -384,9 +336,7 @@ export const HomeGet = {
     lang: string()
   }),
   outputs: {
-    200: object({
-      Question: array(createSelectSchema(schema.Question))
-    })
+    200: object({ Question: array(schema.Question) })
   }
 };
 ```
@@ -398,19 +348,18 @@ import { getI18n } from "evikit";
 import { endpoint, json } from "evikit/server";
 
 import { db } from "../../lib/db/index.js";
-import * as schema from "../../lib/db/schema.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    let Question = await db.query.Question.findMany();
+    let Question = db.Question.select();
     if (!Question.length) {
-      await db.insert(schema.Question).values({
+      db.Question.upsert({
         createdAt: Date.now(),
         text: i18n.gettext("What's up?")
       });
-      Question = await db.query.Question.findMany();
+      Question = db.Question.select();
     }
     return json({ Question });
   })
@@ -458,7 +407,6 @@ Our question page will list one question with all its choices. It will give the 
 API input/output types: `src/routes/api/question/[id]/types.js`:
 
 ```js
-import { createSelectSchema } from "drizzle-valibot";
 import { array, object, string } from "valibot";
 
 import * as schema from "../../../../lib/db/schema.js";
@@ -468,8 +416,8 @@ export const QuestionIdGet = {
   outputs: {
     200: object({
       question: object({
-        ...createSelectSchema(schema.Question).entries,
-        Choice: array(createSelectSchema(schema.Choice))
+        ...schema.Question.entries,
+        Choice: array(schema.Choice)
       })
     }),
     404: string()
@@ -490,9 +438,11 @@ import { QuestionIdGet } from "./types.js";
 export const QuestionIdServer = {
   get: endpoint(QuestionIdGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const Question = await db.query.Question.findMany({
+    const Question = db.Question.select({
       with: { Choice: true }
     });
+    // It maps join results to objects, for example you can get:
+    // Question[0]?.Choice[0]?.text
     const question = Question.find(({ id }) => id == input.id);
     if (!question) {
       return text(i18n.gettext("Question does not exist"), 404);
@@ -572,17 +522,21 @@ export const ChoiceServer = {
   post: endpoint(ChoicePost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
 
-    const Question = await db.query.Question.findMany();
+    const Question = db.Question.select();
     const question = Question.find(({ id }) => id == input.questionId);
     if (!question) {
       return text(i18n.gettext("Question does not exist"), 400);
     }
 
-    const [choice] = await db
-      .insert(Choice)
-      .values({ questionId: question.id, text: input.text, votes: 1 })
-      .returning();
+    const [choice] = db.Choice.upsert({
+      questionId: question.id,
+      text: input.text,
+      votes: 1
+    });
     ok(choice);
+    // The returned choice has a generated id.
+    // To replace an existing choice, don't omit the optional id.
+    // To create multiple choices, pass multiple arguments to upsert.
 
     return redirect(`/question/${encodeURIComponent(question.id)}`, 302, {
       cookies: {
@@ -657,16 +611,19 @@ export const VoteServer = {
       );
     }
 
-    const Choice = await db.query.Choice.findMany();
+    const Choice = db.Choice.select();
     const choice = Choice.find(({ id }) => id == input.choiceId);
     if (!choice) {
       return text(i18n.gettext("You didn't select a choice"), 400);
     }
 
-    await db
-      .update(Choice)
-      .set({ votes: choice.votes + 1 })
-      .where(eq(Choice.id, choice.id));
+    db.Choice.update({
+      set: { votes: choice.votes + 1 },
+      where: { id: choice.id }
+      // To update multiple choices, pass an array of ids to `where.id`.
+    });
+    // To delete a choice: `db.Choice.delete({ id: choice.id })`.
+    // To delete multiple choices, pass an array of ids to `id`.
 
     return redirect(`/question/${encodeURIComponent(question.id)}`, 302);
   })

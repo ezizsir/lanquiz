@@ -4,7 +4,7 @@ import { AllHostsGet } from "./types.js";
 
 export const AllHostsServer = {
   get: endpoint(AllHostsGet, async () => {
-    const { Quiz } = await dbSelect();
+    const { Quiz } = dbSelect();
     return json({ Host: Quiz.flatMap(({ Host }) => Host) });
   })
 };

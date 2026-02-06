@@ -4,7 +4,7 @@ import { HomeGet } from "./types.js";
 
 export const HomeServer = {
   get: endpoint(HomeGet, async ({ input: { playId } }) => {
-    const { now, Quiz } = await dbSelect();
+    const { now, Quiz } = dbSelect();
     const play = Quiz.flatMap(({ Host, title }) =>
       Host.flatMap(({ Play }) =>
         Play.flatMap((play) =>

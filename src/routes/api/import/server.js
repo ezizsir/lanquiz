@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { ok } from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -18,7 +17,6 @@ import {
 } from "valibot";
 
 import { db, dbSelect } from "../../../lib/db/index.js";
-import * as schema from "../../../lib/db/schema.js";
 import { getI18n } from "../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { ImportPost } from "./types.js";
@@ -67,33 +65,16 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
   const storageId = `${createHash("sha256").update(buffer).digest("hex")}.${ext}`;
   await writeFile(`storage/${storageId}`, buffer);
 
-  await db
-    .insert(schema.Image)
-    .values({ alt, createdAt, height, id: url, storageId, width })
-    .onConflictDoUpdate({
-      set: { alt, createdAt, height, storageId, width },
-      target: schema.Image.id
-    });
+  db.Image.upsert({ alt, createdAt, height, id: url, storageId, width });
 
   if (crop) {
-    await db
-      .insert(schema.Crop)
-      .values({
-        imageId: url,
-        originX: crop.origin.x,
-        originY: crop.origin.y,
-        targetX: crop.target.x,
-        targetY: crop.target.y
-      })
-      .onConflictDoUpdate({
-        set: {
-          originX: crop.origin.x,
-          originY: crop.origin.y,
-          targetX: crop.target.x,
-          targetY: crop.target.y
-        },
-        target: schema.Crop.imageId
-      });
+    db.Crop.upsert({
+      imageId: url,
+      originX: crop.origin.x,
+      originY: crop.origin.y,
+      targetX: crop.target.x,
+      targetY: crop.target.y
+    });
   }
 }
 
@@ -104,7 +85,7 @@ export const ImportServer = {
     const kahoot = up(fetch, () => ({ baseUrl: host }));
 
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = await dbSelect();
+    const { now, Quiz } = dbSelect();
     let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
     if (!quizId) {
       let { creatorUsername, title } = input;
@@ -197,48 +178,33 @@ export const ImportServer = {
       });
     }
     const creatorUsername = `@${encodeURIComponent(creator_username)}@kahoot.it`;
-    await db
-      .insert(schema.Quiz)
-      .values({
-        coverId: cover,
-        createdAt: now,
-        creatorUsername,
-        description,
-        id: quizId,
-        slug,
-        title
-      })
-      .onConflictDoUpdate({
-        set: {
-          coverId: cover,
-          createdAt: now,
-          creatorUsername,
-          description,
-          slug,
-          title
-        },
-        target: schema.Quiz.id
-      });
+    db.Quiz.upsert({
+      coverId: cover,
+      createdAt: now,
+      creatorUsername,
+      description,
+      id: quizId,
+      slug,
+      title
+    });
 
     for (const { Host, id, Question } of Quiz.filter(
       ({ id }) => id == quizId
     )) {
       for (const { pin } of Host) {
-        await db.delete(schema.Ask).where(eq(schema.Ask.hostPin, pin));
+        db.Ask.delete({ hostPin: pin });
       }
       for (const { pin, Play } of Host) {
         for (const { id: playId } of Play) {
-          await db.delete(schema.Pick).where(eq(schema.Pick.playId, playId));
+          db.Pick.delete({ playId });
         }
-        await db.delete(schema.Play).where(eq(schema.Play.hostPin, pin));
+        db.Play.delete({ hostPin: pin });
       }
-      await db.delete(schema.Host).where(eq(schema.Host.quizId, id));
+      db.Host.delete({ quizId: [id] });
       for (const { id: questionId } of Question) {
-        await db
-          .delete(schema.Choice)
-          .where(eq(schema.Choice.questionId, questionId));
+        db.Choice.delete({ questionId });
       }
-      await db.delete(schema.Question).where(eq(schema.Question.quizId, id));
+      db.Question.delete({ quizId: id });
     }
     let questionPriority = 0;
     for (const {
@@ -271,20 +237,17 @@ export const ImportServer = {
           url: media[0].url
         });
       }
-      const [insert] = await db
-        .insert(schema.Question)
-        .values({
-          imageId: media?.length && media[0] ? media[0].url : image,
-          priority: questionPriority++,
-          question: alt,
-          quizId: quizId,
-          time
-        })
-        .returning();
+      const [insert] = db.Question.upsert({
+        imageId: media?.length && media[0] ? media[0].url : image,
+        priority: questionPriority++,
+        question: alt,
+        quizId: quizId,
+        time
+      });
       ok(insert);
       let choicePriority = 0;
       for (const { answer, correct } of choices || []) {
-        await db.insert(schema.Choice).values({
+        db.Choice.upsert({
           answer: sanitizeHtml(answer, { allowedAttributes, allowedTags }),
           correct: Number(correct),
           priority: choicePriority++,
@@ -316,10 +279,7 @@ export const ImportServer = {
         metadata: { height: 0, width: 0 }, // FIXME
         url
       });
-      await db
-        .update(schema.Quiz)
-        .set({ themeId: url })
-        .where(eq(schema.Quiz.id, quizId));
+      db.Quiz.update({ set: { themeId: url }, where: { id: quizId } });
     }
 
     return redirect(

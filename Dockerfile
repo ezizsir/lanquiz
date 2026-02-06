@@ -27,7 +27,6 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/lang ./lang
 COPY --from=build /app/src ./src
 COPY --from=build /app/static ./static
-COPY --from=build /app/drizzle.config.js ./drizzle.config.js
 COPY --from=build /app/index.js ./index.js
 EXPOSE 8000
-CMD ["sh", "-c", "npm run db:push -- --force && node index.js"]
+CMD ["node", "index.js"]

@@ -1,7 +1,4 @@
-import { eq } from "drizzle-orm";
-
 import { db, dbSelect } from "../../../../lib/db/index.js";
-import * as schema from "../../../../lib/db/schema.js";
 import { getI18n } from "../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../lib/evikit/server.js";
 import { QuestionIdPost } from "./types.js";
@@ -22,7 +19,7 @@ export const QuestionIdServer = {
     ).map(([, value]) => value);
 
     const i18n = await getI18n(input.lang);
-    const { Quiz } = await dbSelect();
+    const { Quiz } = dbSelect();
     const found = Quiz.flatMap((quiz) =>
       quiz.Question.flatMap((question) =>
         question.id == input.id ? { question, quiz } : undefined
@@ -36,10 +33,10 @@ export const QuestionIdServer = {
     const { question, quiz } = found;
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
 
-    await db
-      .update(schema.Question)
-      .set({ question: input.question, time: Number(input.time) })
-      .where(eq(schema.Question.id, input.id));
+    db.Question.update({
+      set: { question: input.question, time: Number(input.time) },
+      where: { id: input.id }
+    });
 
     for (const { id, priority } of [
       ...Choice,
@@ -53,21 +50,19 @@ export const QuestionIdServer = {
         : 0;
       if (answer) {
         if (id) {
-          await db
-            .update(schema.Choice)
-            .set({ answer, correct, priority })
-            .where(eq(schema.Choice.id, id));
+          db.Choice.update({
+            set: { answer, correct, priority },
+            where: { id }
+          });
         } else {
-          await db
-            .insert(schema.Choice)
-            .values({ answer, correct, priority, questionId: input.id });
+          db.Choice.upsert({ answer, correct, priority, questionId: input.id });
         }
       } else if (id) {
-        await db.delete(schema.Choice).where(eq(schema.Choice.id, id));
+        db.Choice.delete({ id });
       }
     }
     for (const { id } of Choice.slice(inputAnswer.length)) {
-      await db.delete(schema.Choice).where(eq(schema.Choice.id, id));
+      db.Choice.delete({ id });
     }
 
     return redirect(

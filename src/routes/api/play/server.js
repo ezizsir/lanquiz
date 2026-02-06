@@ -2,7 +2,6 @@ import shuffle from "lodash/shuffle.js";
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../lib/db/index.js";
-import * as schema from "../../../lib/db/schema.js";
 import { getI18n } from "../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { PlayPost } from "./types.js";
@@ -11,7 +10,7 @@ export const PlayServer = {
   post: endpoint(PlayPost, async ({ input }) => {
     const { hostPin } = input;
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = await dbSelect();
+    const { now, Quiz } = dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ pin }) => pin == Number(hostPin))
     );
@@ -27,36 +26,34 @@ export const PlayServer = {
       }
       return redirect(`/play/${encodeURIComponent(input.playId)}`, 302);
     }
-    const [user] = await db
-      .insert(schema.User)
-      .values({
-        createdAt: now,
-        emoji: shuffle([
-          "🐱",
-          "🦊",
-          "🐯",
-          "🦬",
-          "🐭",
-          "🦔",
-          "🐧",
-          "🦆",
-          "🦇",
-          "🦖",
-          "🐸",
-          "🐞",
-          "🐠",
-          "🐍",
-          "🐢",
-          "🐻",
-          "🐨"
-        ]).shift()
-      })
-      .returning();
+    const [user] = db.User.upsert({
+      createdAt: now,
+      emoji: shuffle([
+        "🐱",
+        "🦊",
+        "🐯",
+        "🦬",
+        "🐭",
+        "🦔",
+        "🐧",
+        "🦆",
+        "🦇",
+        "🦖",
+        "🐸",
+        "🐞",
+        "🐠",
+        "🐍",
+        "🐢",
+        "🐻",
+        "🐨"
+      ]).shift()
+    });
     ok(user);
-    const [play] = await db
-      .insert(schema.Play)
-      .values({ createdAt: now, hostPin: host.pin, userId: user.id })
-      .returning();
+    const [play] = db.Play.upsert({
+      createdAt: now,
+      hostPin: host.pin,
+      userId: user.id
+    });
     ok(play);
     return redirect(`/play/${encodeURIComponent(play.id)}`, 302, {
       cookies: { playId: { value: play.id } }

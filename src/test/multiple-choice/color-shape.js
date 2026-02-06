@@ -1,5 +1,4 @@
 import { render, waitFor } from "@testing-library/preact";
-import { eq, inArray } from "drizzle-orm";
 import { ok } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, test } from "node:test";
@@ -8,83 +7,64 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import * as schema from "../../lib/db/schema.js";
 import { getI18n } from "../../lib/evikit/i18n.js";
 import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 
 test("Answers are color-coded and shape-coded. System setting for dark theme is respected.", async () => {
-  const [quiz] = await db
-    .insert(schema.Quiz)
-    .values({
-      createdAt: Date.now(),
-      creatorUsername: randomBytes(8).toString("hex"),
-      description: randomBytes(8).toString("hex"),
-      slug: randomBytes(8).toString("hex"),
-      title: randomBytes(8).toString("hex")
-    })
-    .returning();
+  const [quiz] = db.Quiz.upsert({
+    createdAt: Date.now(),
+    creatorUsername: randomBytes(8).toString("hex"),
+    description: randomBytes(8).toString("hex"),
+    slug: randomBytes(8).toString("hex"),
+    title: randomBytes(8).toString("hex")
+  });
   ok(quiz);
 
-  const [question] = await db
-    .insert(schema.Question)
-    .values({
-      priority: 0,
-      question: randomBytes(8).toString("hex"),
-      quizId: quiz.id,
-      time: 60e3
-    })
-    .returning();
+  const [question] = db.Question.upsert({
+    priority: 0,
+    question: randomBytes(8).toString("hex"),
+    quizId: quiz.id,
+    time: 60e3
+  });
   ok(question);
 
-  const [choice0, choice1, choice2, choice3] = await db
-    .insert(schema.Choice)
-    .values([
-      {
-        answer: randomBytes(8).toString("hex"),
-        correct: 1,
-        priority: 0,
-        questionId: question.id
-      },
-      {
-        answer: randomBytes(8).toString("hex"),
-        correct: 0,
-        priority: 1,
-        questionId: question.id
-      },
-      {
-        answer: randomBytes(8).toString("hex"),
-        correct: 1,
-        priority: 2,
-        questionId: question.id
-      },
-      {
-        answer: randomBytes(8).toString("hex"),
-        correct: 0,
-        priority: 3,
-        questionId: question.id
-      }
-    ])
-    .returning();
+  const [choice0, choice1, choice2, choice3] = db.Choice.upsert(
+    {
+      answer: randomBytes(8).toString("hex"),
+      correct: 1,
+      priority: 0,
+      questionId: question.id
+    },
+    {
+      answer: randomBytes(8).toString("hex"),
+      correct: 0,
+      priority: 1,
+      questionId: question.id
+    },
+    {
+      answer: randomBytes(8).toString("hex"),
+      correct: 1,
+      priority: 2,
+      questionId: question.id
+    },
+    {
+      answer: randomBytes(8).toString("hex"),
+      correct: 0,
+      priority: 3,
+      questionId: question.id
+    }
+  );
   ok(choice0);
   ok(choice1);
   ok(choice2);
   ok(choice3);
 
-  after(async () => {
-    await db.delete(schema.Question).where(eq(schema.Question.id, question.id));
-    await db.delete(schema.Quiz).where(eq(schema.Quiz.id, quiz.id));
-    await db
-      .delete(schema.Choice)
-      .where(
-        inArray(schema.Choice.id, [
-          choice0.id,
-          choice1.id,
-          choice2.id,
-          choice3.id
-        ])
-      );
+  after(() => {
+    db.Question.delete({ id: question.id });
+    db.Quiz.delete({ id: quiz.id });
+    db.Choice.delete({ id: [choice0.id, choice1.id, choice2.id, choice3.id] });
   });
 
   const { origin } = await temporary({ api });

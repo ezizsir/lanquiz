@@ -1,7 +1,6 @@
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { PlayIdPickPost } from "./types.js";
@@ -10,7 +9,7 @@ export const PlayIdPickServer = {
   post: endpoint(PlayIdPickPost, async ({ input }) => {
     const { choiceId } = input;
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = await dbSelect();
+    const { now, Quiz } = dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
@@ -40,9 +39,7 @@ export const PlayIdPickServer = {
     ) {
       return text(i18n.gettext("Already picked"), 400);
     }
-    await db
-      .insert(schema.Pick)
-      .values({ choiceId, createdAt: now, playId: input.id });
+    db.Pick.upsert({ choiceId, createdAt: now, playId: input.id });
     return redirect(`/play/${encodeURIComponent(play.id)}`, 302);
   })
 };

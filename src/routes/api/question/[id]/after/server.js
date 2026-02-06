@@ -1,7 +1,4 @@
-import { eq } from "drizzle-orm";
-
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import * as schema from "../../../../../lib/db/schema.js";
 import { getI18n } from "../../../../../lib/evikit/i18n.js";
 import { endpoint, redirect, text } from "../../../../../lib/evikit/server.js";
 import { QuestionIdAfterPost } from "./types.js";
@@ -9,7 +6,7 @@ import { QuestionIdAfterPost } from "./types.js";
 export const QuestionIdAfterServer = {
   post: endpoint(QuestionIdAfterPost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = await dbSelect();
+    const { Quiz } = dbSelect();
 
     const found = Quiz.flatMap((quiz) =>
       quiz.Question.flatMap((question) =>
@@ -40,10 +37,7 @@ export const QuestionIdAfterServer = {
       id,
       priority
     }))) {
-      await db
-        .update(schema.Question)
-        .set({ priority })
-        .where(eq(schema.Question.id, id));
+      db.Question.update({ set: { priority }, where: { id } });
     }
 
     return redirect(

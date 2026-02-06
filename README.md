@@ -108,7 +108,6 @@ If you want to use the container without `compose`, the latest version is availa
 ```sh
 npm install
 npm run build
-npm run db:push -- --force
 npm start
 ```
 

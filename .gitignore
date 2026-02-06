@@ -32,3 +32,6 @@ vite.config.ts.timestamp-*
 
 # Apparently dependency chains on GNU/Linux and Windows are different.
 package-lock.json
+
+# Editor
+*kate-swp

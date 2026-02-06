@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { div, i, li, ol, span } from "./evikit/html.js";
 import { useI18n } from "./evikit/i18n.js";
 
-/** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji: string | null, name: string | null, nick: string | null } }[], user?: { nick: string | null } | null }} props */
+/** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji?: string | undefined, name?: string | undefined, nick?: string | undefined } }[], user?: { nick?: string | undefined } | undefined }} props */
 export function Score({ all, Play, user }) {
   const i18n = useI18n();
   return ol(
