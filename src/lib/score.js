@@ -15,9 +15,12 @@ export function Score({ all, Play, user }) {
           { class: "list-row", key: play.id },
           div(
             { class: "font-thin tabular-nums text-3xl" },
-            all || index < 3 ? `#${index + 1}` : "(:",
+            all || index < 3 ? `#${index + 1}` : "👍",
             play.score.sum
-              ? span({ class: "opacity-30" }, `: ${play.score.sum}`)
+              ? span(
+                  { class: "opacity-30" },
+                  `${all || index < 3 ? ":" : ""} ${play.score.sum}`
+                )
               : undefined
           ),
           div(
