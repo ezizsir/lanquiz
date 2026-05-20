@@ -35,14 +35,22 @@ export function endpoint({ input, outputs }, handler) {
   return {
     handler: async (req, res) => {
       try {
-        /** @type {Record<string, string>} */
+        /** @type {Record<string, string | string[]>} */
         const body = {};
         if (req.headers["content-type"]) {
           const busboy = new Busboy({
             headers: /** @type {any} */ (req.headers)
           });
           busboy.on("field", (name, value) => {
-            body[name] = value;
+            body[name] =
+              typeof body[name] == "undefined"
+                ? value
+                : [
+                    ...(typeof body[name] == "string"
+                      ? [body[name]]
+                      : body[name]),
+                    value
+                  ];
           });
           await new Promise((resolve, reject) => {
             busboy.on("error", reject).on("finish", resolve);
