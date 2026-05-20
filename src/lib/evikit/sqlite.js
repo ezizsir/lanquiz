@@ -6,7 +6,7 @@ import { flatten, relations } from "./db.js";
 
 /** @type {import("./db-generic.js").DbFactory} */
 export function sqlite(path, { schema }) {
-  const database = new DatabaseSync(path);
+  const database = new DatabaseSync(path, { timeout: 1000 });
   const flat = flatten(relations(schema));
 
   const haveTables = /** @type {{ name: string }[]} */ (
