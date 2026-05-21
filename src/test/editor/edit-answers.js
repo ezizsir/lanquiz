@@ -12,7 +12,7 @@ import { Router } from "../../lib/evikit/index.js";
 import { jsdom, temporary } from "../../lib/test.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 
-test("The host can edit quiz answers.", async () => {
+test("The host can edit quiz titles, descriptions, questions, times and answers", async () => {
   const [quiz] = db.Quiz.upsert({
     createdAt: Date.now(),
     creatorUsername: randomBytes(8).toString("hex"),
@@ -82,21 +82,37 @@ test("The host can edit quiz answers.", async () => {
 
   await waitFor(() => details.getAllByText(i18n.gettext("Edit")).length);
   const edit = details.getAllByText(i18n.gettext("Edit"));
-  edit.shift(); // Skip quiz title edit button, keep question edit buttons.
-  ok(edit.length == [question].length);
-  edit[0].click();
+  ok(edit.length == ["quiz", "question"].length);
 
-  await waitFor(() => details.getAllByRole("textbox").length);
-  const inputs = details.getAllByRole("textbox");
-  inputs.shift(); // Skip question title input, keep choice inputs.
-  inputs[0].value = "foobar";
-  inputs[1].value = "foobaz";
-  inputs[2].value = "bazqux";
-  inputs[3].value = "abcdef";
-  details.getByText(i18n.gettext("Save")).click();
-  await waitFor(() => details.getByText(question.question));
-  await waitFor(() => details.getByText("foobar"));
-  await waitFor(() => details.getByText("foobaz"));
-  await waitFor(() => details.getByText("bazqux"));
-  await waitFor(() => details.getByText("abcdef"));
+  edit[0].click();
+  {
+    await waitFor(() => details.getAllByRole("textbox").length);
+    details.getByLabelText(i18n.gettext("Title")).value = "title";
+    details.getByLabelText(i18n.gettext("Description")).value = "description";
+    details.getByText(i18n.gettext("Save")).click();
+  }
+  {
+    await waitFor(() => details.getByText("title"));
+    details.getByText("description");
+  }
+
+  edit[1].click();
+  {
+    await waitFor(() => details.getAllByRole("textbox").length);
+    details.getByLabelText(i18n.ngettext("%1 min", "%1 min", 2, 2)).click();
+    details.getByLabelText(i18n.gettext("Question %1", 1)).value = "question";
+    details.getByPlaceholderText(i18n.gettext("Answer %1", 1)).value = "foobar";
+    details.getByPlaceholderText(i18n.gettext("Answer %1", 2)).value = "abcdef";
+    details.getByPlaceholderText(i18n.gettext("Answer %1", 3)).value = "qwerty";
+    details.getByPlaceholderText(i18n.gettext("Answer %1", 4)).value = ":)";
+    details.getByText(i18n.gettext("Save")).click();
+  }
+  {
+    await waitFor(() => details.getByText("question"));
+    details.getByText("foobar");
+    details.getByText("abcdef");
+    details.getByText("qwerty");
+    details.getByText(":)");
+    details.getByText(i18n.ngettext("%1 s", "%1 s", 120, 120));
+  }
 });
