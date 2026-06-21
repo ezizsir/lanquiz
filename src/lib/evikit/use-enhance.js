@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { parse } from "valibot";
 
+import { jsdomCookie } from "./jsdom-cookie.js";
 import { useQueryClient } from "./query.js";
 
 /**
@@ -44,11 +45,16 @@ export function useEnhance(schema, onSuccess) {
         body: body.toString(),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/x-www-form-urlencoded"
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jsdomCookie.setCookie.join("; ")
         },
         method: form.method,
         redirect: "manual" // Do not follow, just run callback.
       });
+      const setCookie = response.headers.getSetCookie();
+      if (setCookie.length) {
+        jsdomCookie.setCookie = [...jsdomCookie.setCookie, ...setCookie];
+      }
       if (response.status >= 400) {
         throw new Error(await response.text());
       }

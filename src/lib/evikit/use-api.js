@@ -1,6 +1,7 @@
 import { useRoute } from "preact-iso";
 import { parse } from "valibot";
 
+import { jsdomCookie } from "./jsdom-cookie.js";
 import { useQuery } from "./query.js";
 
 /** @param {{ lang?: string, origin: string | undefined, path: string, schema?: any }} props */
@@ -13,7 +14,12 @@ export function queryApi({ lang, origin, path, schema }) {
       const response = await fetch(
         (origin || "") +
           path.replace(/^\//, "/api/").replace(/^\/api\/$/, "/api"),
-        { headers: lang ? { "Accept-Language": lang } : {} }
+        {
+          headers: {
+            ...(lang ? { "Accept-Language": lang } : {}),
+            Cookie: jsdomCookie.setCookie.join("; ")
+          }
+        }
       );
       if (response.status >= 400) {
         const error = new Error(await response.text());

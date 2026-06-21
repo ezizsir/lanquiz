@@ -128,7 +128,9 @@ export const ImportServer = {
                   description: optional(string()),
                   image: optional(string()),
                   imageMetadata: optional(ImageMetadata),
-                  layout: optional(picklist(["CLASSIC", "TOP_IMAGE", "TRUE_FALSE"])),
+                  layout: optional(
+                    picklist(["CLASSIC", "TOP_IMAGE", "TRUE_FALSE"])
+                  ),
                   media: optional(
                     array(
                       object({
@@ -153,7 +155,7 @@ export const ImportServer = {
       if (isResponseError(e) && e.status == 400) {
         return text(i18n.gettext("Unsupported URL"), 400);
       } else if (isValidationError(e)) {
-        console.error(e)
+        console.error(e);
         return text(i18n.gettext("Quiz has unsupported features"), 400);
       } else {
         throw e;
