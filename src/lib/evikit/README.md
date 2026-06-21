@@ -128,6 +128,7 @@ Code an error page at `src/routes/error.js`:
 
 ```js
 import { a, h1, main, p, useI18n, useStatus } from "evikit";
+import { useMeta, useTitle } from "hoofd/preact";
 
 /** @param {{ children?: import("preact").ComponentChildren, error?: unknown }} props */
 export function ErrorPage({ children, error }) {
@@ -137,7 +138,7 @@ export function ErrorPage({ children, error }) {
   useTitle(status);
 
   return main(
-    p({ class: "nav" }, a({ href: `/` }, i18n.gettext("Questions"))),
+    p({ class: "nav" }, a({ href: "/" }, i18n.gettext("Questions"))),
     h1({ class: "title" }, status),
     children
   );
