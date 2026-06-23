@@ -99,7 +99,7 @@ Export the database at `src/lib/db/index.js`:
 ```js
 import { sqlite } from "evikit/sqlite";
 
-import { schema } from "./schema.js";
+import * as schema from "./schema.js";
 
 export const db = sqlite("data/local.db", { schema });
 ```
