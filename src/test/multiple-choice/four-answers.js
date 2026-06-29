@@ -71,7 +71,7 @@ test("A quiz can have multiple-choice questions with up to four answers, multipl
 
   const { origin } = await temporary({ api });
 
-  jsdom(`${origin}/`);
+  await jsdom(`${origin}/`);
   const home = render(
     h(
       Router,
@@ -81,7 +81,7 @@ test("A quiz can have multiple-choice questions with up to four answers, multipl
   );
   await waitFor(() => home.getByText(quiz.title));
 
-  const { alert } = jsdom(
+  const { alert } = await jsdom(
     `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
   );
   const details = render(

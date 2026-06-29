@@ -69,7 +69,7 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
 
   const { origin } = await temporary({ api });
 
-  jsdom(
+  await jsdom(
     `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
   );
   const details = render(

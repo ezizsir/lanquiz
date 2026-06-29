@@ -69,7 +69,7 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
 
   const { origin } = await temporary({ api });
   const i18n = await getI18n();
-  jsdom(
+  await jsdom(
     `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
   );
   const details = render(

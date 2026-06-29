@@ -62,7 +62,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
 
   // Join the quiz.
   {
-    const { setHref } = jsdom(`${origin}/`);
+    const { setHref } = await jsdom(`${origin}/`);
     const homePage = render(
       h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
     );
@@ -82,7 +82,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
 
     const href = setHref.mock.calls[0]?.arguments[0];
     deepEqual(href, `/play/${encodeURIComponent(play.id)}`);
-    jsdom(`${origin}${href}`);
+    await jsdom(`${origin}${href}`);
     const playIdPage = render(
       h(
         Router,
@@ -97,7 +97,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
 
   // Ask a question.
   {
-    jsdom(`${origin}/host/${encodeURIComponent(host.pin)}`);
+    await jsdom(`${origin}/host/${encodeURIComponent(host.pin)}`);
     const hostPinPage = render(
       h(
         Router,
@@ -120,7 +120,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
 
   // Re-join the quiz.
   {
-    const { setHref } = jsdom(`${origin}/`);
+    const { setHref } = await jsdom(`${origin}/`);
     const homePage = render(
       h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
     );
@@ -135,7 +135,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
 
     const href = setHref.mock.calls[0]?.arguments[0];
     deepEqual(href, `/play/${encodeURIComponent(play.id)}`); // Same play.
-    jsdom(`${origin}${href}`);
+    await jsdom(`${origin}${href}`);
     const playIdPage = render(
       h(
         Router,

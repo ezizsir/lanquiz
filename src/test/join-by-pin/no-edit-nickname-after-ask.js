@@ -65,7 +65,7 @@ test("Players can edit nicknames until the first question is asked.", async () =
   const { origin } = await temporary({ api });
   const i18n = await getI18n();
 
-  const { setHref } = jsdom(`${origin}/`);
+  const { setHref } = await jsdom(`${origin}/`);
   const homePage = render(
     h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
   );
@@ -87,7 +87,7 @@ test("Players can edit nicknames until the first question is asked.", async () =
 
   const href = setHref.mock.calls[0]?.arguments[0];
   deepEqual(href, `/play/${encodeURIComponent(play.id)}`);
-  jsdom(`${origin}${href}`);
+  await jsdom(`${origin}${href}`);
   const playIdPage = render(
     h(
       Router,

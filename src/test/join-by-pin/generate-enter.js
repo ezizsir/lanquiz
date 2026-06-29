@@ -66,7 +66,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
 
   // Start a quiz.
   {
-    const { setHref } = jsdom(
+    const { setHref } = await jsdom(
       `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
     );
     const detailsSlugId = render(
@@ -91,7 +91,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
 
     const href = setHref.mock.calls[0]?.arguments[0];
     ok(href);
-    jsdom(`${origin}${href}`);
+    await jsdom(`${origin}${href}`);
     const hostPinPage = render(
       h(
         Router,
@@ -106,7 +106,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
 
   // Join the quiz.
   {
-    const { setHref } = jsdom(`${origin}/`);
+    const { setHref } = await jsdom(`${origin}/`);
     const homePage = render(
       h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
     );
@@ -126,7 +126,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
 
     const href = setHref.mock.calls[0]?.arguments[0];
     equal(href, `/play/${encodeURIComponent(play.id)}`);
-    jsdom(`${origin}${href}`);
+    await jsdom(`${origin}${href}`);
     const playIdPage = render(
       h(
         Router,

@@ -4,9 +4,12 @@ import { ok } from "node:assert/strict";
 import { createServer } from "node:http";
 import { after, mock } from "node:test";
 
-/** @param {string} url */
-export function jsdom(url) {
-  const { window } = new JSDOM("", { url });
+/**
+ * @param {string} url
+ * @param {{ fetch: boolean }} [props]
+ */
+export async function jsdom(url, { fetch } = { fetch: false }) {
+  const { window } = fetch ? await JSDOM.fromURL(url) : new JSDOM("", { url });
   const alert = mock.fn();
   const setHref = mock.fn();
   const location = new Proxy(window.location, {

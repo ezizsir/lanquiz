@@ -62,7 +62,7 @@ test("Every user starts with a random emoji and a new editable nickname for each
 
   // Join the quiz.
   {
-    const { setHref } = jsdom(`${origin}/`);
+    const { setHref } = await jsdom(`${origin}/`);
     const homePage = render(
       h(Router, { i18n, origin }, h(Route, { component: HomePage, path: "/" }))
     );
@@ -84,7 +84,7 @@ test("Every user starts with a random emoji and a new editable nickname for each
 
     const href = setHref.mock.calls[0]?.arguments[0];
     deepEqual(href, `/play/${encodeURIComponent(play.id)}`);
-    jsdom(`${origin}${href}`);
+    await jsdom(`${origin}${href}`);
     const playIdPage = render(
       h(
         Router,
@@ -112,7 +112,7 @@ test("Every user starts with a random emoji and a new editable nickname for each
 
   // Reload the page.
   {
-    jsdom(`${origin}/play/${encodeURIComponent(play.id)}`);
+    await jsdom(`${origin}/play/${encodeURIComponent(play.id)}`);
     const playIdPage = render(
       h(
         Router,
