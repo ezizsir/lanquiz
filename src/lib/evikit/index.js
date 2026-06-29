@@ -23,7 +23,7 @@ import { queryApi } from "./use-api.js";
  * @param {(props: { dehydratedState?: ReturnType<import("./query.js").dehydrate> | undefined, i18n: ReturnType<import("./i18n.js").useI18n> } ) => import("preact").VNode} App
  * @param {string} renderTarget
  */
-export function hydrate(App, renderTarget) {
+export async function hydrate(App, renderTarget) {
   if (typeof window !== "undefined") {
     const app = document.querySelector(renderTarget);
     if (!app) {
@@ -35,21 +35,26 @@ export function hydrate(App, renderTarget) {
       data = JSON.parse(prerender.textContent);
       prerender.remove();
     }
-    Po.set(
-      async (lang) =>
-        await (
-          await fetch(`${location.origin}/po/${encodeURIComponent(lang)}`)
-        ).json()
-    );
-    (async () => {
-      iso(
-        h(App, {
-          dehydratedState: data?.dehydratedState,
-          i18n: await getI18n(...navigator.languages)
-        }),
-        app
+
+    // If api and hydrate run in the same process, keep value from api.
+    // Avoid infinite recursion.
+    if (!Po.value) {
+      Po.set(
+        async (lang) =>
+          await (
+            await fetch(`${location.origin}/po/${encodeURIComponent(lang)}`)
+          ).json()
       );
-    })();
+    }
+
+    iso(
+      h(App, {
+        dehydratedState: data?.dehydratedState,
+        // `window` matters. We want JSDOM navigator in tests, not Node.js one.
+        i18n: await getI18n(...window.navigator.languages)
+      }),
+      app
+    );
   }
 }
 
