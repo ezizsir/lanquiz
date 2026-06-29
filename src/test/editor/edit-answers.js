@@ -83,12 +83,22 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
   await waitFor(() => details.getAllByText(i18n.gettext("Edit")).length);
   const edit = details.getAllByText(i18n.gettext("Edit"));
   ok(edit.length == ["quiz", "question"].length);
+  ok(edit[0]);
+  ok(edit[1]);
+
+  /**
+   * @param {HTMLElement} element
+   * @param {string} value
+   */
+  const value = (element, value) => {
+    /** @type {HTMLInputElement} */ (element).value = value;
+  };
 
   edit[0].click();
   {
     await waitFor(() => details.getAllByRole("textbox").length);
-    details.getByLabelText(i18n.gettext("Title")).value = "title";
-    details.getByLabelText(i18n.gettext("Description")).value = "description";
+    value(details.getByLabelText(i18n.gettext("Title")), "title");
+    value(details.getByLabelText(i18n.gettext("Description")), "description");
     details.getByText(i18n.gettext("Save")).click();
   }
   {
@@ -100,11 +110,11 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
   {
     await waitFor(() => details.getAllByRole("textbox").length);
     details.getByLabelText(i18n.ngettext("%1 min", "%1 min", 2, 2)).click();
-    details.getByLabelText(i18n.gettext("Question %1", 1)).value = "question";
-    details.getByPlaceholderText(i18n.gettext("Answer %1", 1)).value = "foobar";
-    details.getByPlaceholderText(i18n.gettext("Answer %1", 2)).value = "abcdef";
-    details.getByPlaceholderText(i18n.gettext("Answer %1", 3)).value = "qwerty";
-    details.getByPlaceholderText(i18n.gettext("Answer %1", 4)).value = ":)";
+    value(details.getByLabelText(i18n.gettext("Question %1", 1)), "question");
+    value(details.getByPlaceholderText(i18n.gettext("Answer %1", 1)), "foobar");
+    value(details.getByPlaceholderText(i18n.gettext("Answer %1", 2)), "abcdef");
+    value(details.getByPlaceholderText(i18n.gettext("Answer %1", 3)), "qwerty");
+    value(details.getByPlaceholderText(i18n.gettext("Answer %1", 4)), ":)");
     details.getByText(i18n.gettext("Save")).click();
   }
   {
