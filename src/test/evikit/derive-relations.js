@@ -90,7 +90,7 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
   // @ts-expect-error Image has no circular relation.
   ok(!f.Image.Image);
 
-  const db = sqlite(":memory:", { schema });
+  const db = sqlite({ schema });
 
   const [quiz0, quiz1] = db.Quiz.upsert(
     { createdAt: Date.now(), slug: "", title: ":)" },

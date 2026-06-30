@@ -20,7 +20,7 @@
     "accept-language": "^3.0.20",
     "classnames": "^2.5.1",
     "compression": "^1.8.1",
-    "evikit": "^1.0.1",
+    "evikit": "^2.0.0",
     "express": "^5.2.1",
     "file-type": "^22.0.1",
     "gettext-parser": "^9.0.2",

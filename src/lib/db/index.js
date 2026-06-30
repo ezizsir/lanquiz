@@ -2,9 +2,10 @@ import { sqlite } from "evikit/sqlite";
 import orderBy from "lodash/orderBy.js";
 import { ok } from "node:assert/strict";
 
+import pkg from "../../../package.json" with { type: "json" };
 import * as schema from "./schema.js";
 
-export const db = sqlite("data/local.db", { schema });
+export const db = sqlite({ pkg, schema });
 
 export function dbSelect() {
   const now = Date.now();
