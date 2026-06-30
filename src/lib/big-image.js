@@ -1,7 +1,5 @@
+import { button, dialog, div, form, img, useI18n } from "evikit";
 import { useEffect, useState } from "preact/hooks";
-
-import { button, dialog, div, form, img } from "./evikit/html.js";
-import { useI18n } from "./evikit/i18n.js";
 
 /** @param {{ bigImage: { alt: string, height: number, src: string, width: number } | undefined, setBigImage: (bigImage: undefined) => void }} props */
 export function BigImageDialog({ bigImage, setBigImage }) {

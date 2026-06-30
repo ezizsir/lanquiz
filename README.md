@@ -176,4 +176,4 @@ You should have received a copy of the GNU Affero General Public License along w
 
 ### EviKit
 
-[Framework parts](src/lib/evikit/README.md) of this codebase are under a more permissive MIT license.
+[Framework parts](https://codeberg.org/nykula/evikit) that have been extracted from this codebase are under a more permissive MIT license.

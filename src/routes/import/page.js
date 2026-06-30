@@ -1,5 +1,3 @@
-import { useTitle } from "hoofd/preact";
-
 import {
   a,
   button,
@@ -9,9 +7,10 @@ import {
   h1,
   input,
   label,
-  p
-} from "../../lib/evikit/html.js";
-import { useI18n } from "../../lib/evikit/i18n.js";
+  p,
+  useI18n
+} from "evikit";
+import { useTitle } from "hoofd/preact";
 
 export function ImportPage() {
   const i18n = useI18n();

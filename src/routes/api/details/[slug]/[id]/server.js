@@ -1,11 +1,7 @@
+import { getI18n } from "evikit";
+import { endpoint, json, redirect, text } from "evikit/server";
+
 import { db, dbSelect } from "../../../../../lib/db/index.js";
-import { getI18n } from "../../../../../lib/evikit/i18n.js";
-import {
-  endpoint,
-  json,
-  redirect,
-  text
-} from "../../../../../lib/evikit/server.js";
 import { DetailsSlugIdGet, DetailsSlugIdPost } from "./types.js";
 
 export const DetailsSlugIdServer = {

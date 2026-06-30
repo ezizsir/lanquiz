@@ -1,7 +1,5 @@
 import classNames from "classnames";
-
-import { div, i, li, ol, span } from "./evikit/html.js";
-import { useI18n } from "./evikit/i18n.js";
+import { div, i, li, ol, span, useI18n } from "evikit";
 
 /** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji?: string | undefined, name?: string | undefined, nick?: string | undefined } }[], user?: { nick?: string | undefined } | undefined }} props */
 export function Score({ all, Play, user }) {

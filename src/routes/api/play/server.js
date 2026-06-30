@@ -1,9 +1,9 @@
+import { getI18n } from "evikit";
+import { endpoint, redirect, text } from "evikit/server";
 import shuffle from "lodash/shuffle.js";
 import { ok } from "node:assert/strict";
 
 import { db, dbSelect } from "../../../lib/db/index.js";
-import { getI18n } from "../../../lib/evikit/i18n.js";
-import { endpoint, redirect, text } from "../../../lib/evikit/server.js";
 import { PlayPost } from "./types.js";
 
 export const PlayServer = {

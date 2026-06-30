@@ -1,11 +1,11 @@
+import { hydrate, Router } from "evikit";
 import { ok } from "node:assert";
 import test from "node:test";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
-import { hydrate, Router } from "../../lib/evikit/index.js";
-import { jsdom, temporary } from "../../lib/test.js";
+import { jsdom, temporary } from "../../lib/testing.js";
 import { ErrorPage } from "../../routes/error.js";
 
 test("Show the language chosen by the user in browser settings", async () => {
@@ -23,7 +23,7 @@ test("Show the language chosen by the user in browser settings", async () => {
     }
   });
 
-  /** @param {{ dehydratedState?: ReturnType<import("../../lib/evikit/query.js").dehydrate> | undefined, i18n: ReturnType<import("../../lib/evikit/i18n.js").useI18n> }} props */
+  /** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, i18n: ReturnType<import("evikit").useI18n> }} props */
   function App({ dehydratedState, i18n }) {
     return h(
       Router,

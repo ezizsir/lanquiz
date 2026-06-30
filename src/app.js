@@ -1,8 +1,7 @@
+import { a, div, hydrate, p, Router, ssr } from "evikit";
 import { h } from "preact";
 import { Route } from "preact-iso";
 
-import { a, div, p } from "./lib/evikit/html.js";
-import { hydrate, Router, ssr } from "./lib/evikit/index.js";
 import { acceptLanguages } from "./lib/index.js";
 import { CreatePage } from "./routes/create/page.js";
 import { DetailsSlugIdPage } from "./routes/details/[slug]/[id]/page.js";
@@ -19,7 +18,7 @@ export async function prerender(data) {
   return ssr(App, data);
 }
 
-/** @param {{ dehydratedState?: ReturnType<import("./lib/evikit/query.js").dehydrate> | undefined, i18n: ReturnType<import("./lib/evikit/i18n.js").useI18n> }} props */
+/** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, i18n: ReturnType<import("evikit").useI18n> }} props */
 function App({ dehydratedState, i18n }) {
   return div(
     null,

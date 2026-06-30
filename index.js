@@ -1,11 +1,11 @@
 import compression from "compression";
+import { listen, production } from "evikit/server";
 import express from "express";
 import { readFile } from "node:fs/promises";
 import swaggerUi from "swagger-ui-express";
 
 import { api } from "./src/api.js";
 import { prerender } from "./src/app.js";
-import { listen, production } from "./src/lib/evikit/server.js";
 
 const app = express();
 app.use(compression());

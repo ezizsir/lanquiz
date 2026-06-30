@@ -1,8 +1,8 @@
+import { getI18n } from "evikit";
+import { endpoint, json, text } from "evikit/server";
 import { ok } from "node:assert/strict";
 
 import { dbSelect } from "../../../../lib/db/index.js";
-import { getI18n } from "../../../../lib/evikit/i18n.js";
-import { endpoint, json, text } from "../../../../lib/evikit/server.js";
 import { HostPinGet } from "./types.js";
 
 export const HostPinServer = {

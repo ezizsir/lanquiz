@@ -1,6 +1,4 @@
 import classNames from "classnames";
-import { Fragment, h } from "preact";
-
 import {
   button,
   circle,
@@ -10,9 +8,10 @@ import {
   path,
   span,
   svg,
-  title
-} from "./evikit/html.js";
-import { useI18n } from "./evikit/i18n.js";
+  title,
+  useI18n
+} from "evikit";
+import { Fragment, h } from "preact";
 
 /** @param {{ answer: string, busy?: boolean, correct: number | undefined, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
 export function Pick({

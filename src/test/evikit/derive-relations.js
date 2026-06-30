@@ -1,14 +1,8 @@
+import { flatten, primary, references, relations } from "evikit/db";
+import { sqlite } from "evikit/sqlite";
 import { ok } from "node:assert/strict";
 import test from "node:test";
 import { integer, number, object, optional, pipe, string } from "valibot";
-
-import {
-  flatten,
-  primary,
-  references,
-  relations
-} from "../../lib/evikit/db.js";
-import { sqlite } from "../../lib/evikit/sqlite.js";
 
 const Image = object({
   id: pipe(

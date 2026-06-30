@@ -1,4 +1,5 @@
 import { render, waitFor } from "@testing-library/preact";
+import { getI18n, Router } from "evikit";
 import { deepStrictEqual } from "node:assert";
 import { ok } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -8,9 +9,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { getI18n } from "../../lib/evikit/i18n.js";
-import { Router } from "../../lib/evikit/index.js";
-import { jsdom, temporary } from "../../lib/test.js";
+import { jsdom, temporary } from "../../lib/testing.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 import { HomePage } from "../../routes/page.js";
 

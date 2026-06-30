@@ -1,6 +1,5 @@
+import { primary, references } from "evikit/db";
 import { integer, number, object, optional, pipe, string } from "valibot";
-
-import { primary, references } from "../../lib/evikit/db.js";
 
 export const User = object({
   createdAt: pipe(number(), integer()),

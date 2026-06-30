@@ -1,5 +1,6 @@
+import { endpoint, json } from "evikit/server";
+
 import { dbSelect } from "../../lib/db/index.js";
-import { endpoint, json } from "../../lib/evikit/server.js";
 import { HomeGet } from "./types.js";
 
 export const HomeServer = {

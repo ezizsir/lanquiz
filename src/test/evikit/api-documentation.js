@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 import swaggerUi from "swagger-ui-express";
 
 import { api } from "../../api.js";
-import { temporary } from "../../lib/test.js";
+import { temporary } from "../../lib/testing.js";
 
 test("Generate API documentation with a Swagger overview", async () => {
   const { origin } = await temporary({ api });

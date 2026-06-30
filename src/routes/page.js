@@ -1,7 +1,4 @@
 import classNames from "classnames";
-import { useTitle } from "hoofd/preact";
-import { h } from "preact";
-
 import {
   a,
   div,
@@ -13,11 +10,14 @@ import {
   label,
   li,
   ol,
-  p
-} from "../lib/evikit/html.js";
-import { useI18n } from "../lib/evikit/i18n.js";
-import { useApi } from "../lib/evikit/use-api.js";
-import { useEnhance } from "../lib/evikit/use-enhance.js";
+  p,
+  useApi,
+  useEnhance,
+  useI18n
+} from "evikit";
+import { useTitle } from "hoofd/preact";
+import { h } from "preact";
+
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";

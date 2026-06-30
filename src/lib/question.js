@@ -1,7 +1,4 @@
 import classNames from "classnames";
-import { Fragment, h } from "preact";
-import { useEffect, useState } from "preact/hooks";
-
 import {
   a,
   div,
@@ -13,9 +10,11 @@ import {
   input,
   label,
   p,
-  span
-} from "./evikit/html.js";
-import { useI18n } from "./evikit/i18n.js";
+  span,
+  useI18n
+} from "evikit";
+import { Fragment, h } from "preact";
+import { useEffect, useState } from "preact/hooks";
 
 /** @param {{ thumbnail: boolean | undefined }} props */
 export function questionCardTitle({ thumbnail }) {
@@ -164,7 +163,7 @@ export function QuestionHeader({
   );
 }
 
-/** @param {{ image: import("valibot").InferInput<typeof import("./db/schema.js").Image> | undefined, i18n: ReturnType<import("./evikit/i18n.js").useI18n> }} props */
+/** @param {{ image: import("valibot").InferInput<typeof import("./db/schema.js").Image> | undefined, i18n: ReturnType<import("evikit").useI18n> }} props */
 export function questionImageOrFavicon({ i18n, image }) {
   const src = image ? `/storage/${image.storageId}` : "/static/favicon.svg";
   if (!image) {

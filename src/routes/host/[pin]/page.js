@@ -1,9 +1,4 @@
 import classNames from "classnames";
-import { useTitle } from "hoofd/preact";
-import { Fragment, h } from "preact";
-import { useEffect } from "preact/hooks";
-
-import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import {
   a,
   button,
@@ -12,12 +7,17 @@ import {
   h1,
   li,
   ol,
-  p
-} from "../../../lib/evikit/html.js";
-import { useI18n } from "../../../lib/evikit/i18n.js";
-import { useQueryClient } from "../../../lib/evikit/query.js";
-import { useApi } from "../../../lib/evikit/use-api.js";
-import { useEnhance } from "../../../lib/evikit/use-enhance.js";
+  p,
+  useApi,
+  useEnhance,
+  useI18n,
+  useQueryClient
+} from "evikit";
+import { useTitle } from "hoofd/preact";
+import { Fragment, h } from "preact";
+import { useEffect } from "preact/hooks";
+
+import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import {

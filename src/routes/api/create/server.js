@@ -1,8 +1,8 @@
+import { endpoint, redirect } from "evikit/server";
 import { ok } from "node:assert/strict";
 import Slug from "slug";
 
 import { db } from "../../../lib/db/index.js";
-import { endpoint, redirect } from "../../../lib/evikit/server.js";
 import { CreatePost } from "./types.js";
 
 export const CreateServer = {

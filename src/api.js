@@ -1,5 +1,6 @@
+import { route, router } from "evikit/server";
+
 import pkg from "../package.json" with { type: "json" };
-import { route, router } from "./lib/evikit/server.js";
 import { acceptLanguages } from "./lib/index.js";
 import { AllHostsServer } from "./routes/api/all-hosts/server.js";
 import { CreateServer } from "./routes/api/create/server.js";

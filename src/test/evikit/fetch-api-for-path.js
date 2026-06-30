@@ -1,3 +1,5 @@
+import { h1, hydrate, Router, ssr, useApi } from "evikit";
+import { endpoint, json, production, route, router } from "evikit/server";
 import express from "express";
 import { deepEqual, ok } from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -6,17 +8,7 @@ import { h } from "preact";
 import { Route } from "preact-iso";
 import { object, string } from "valibot";
 
-import { h1 } from "../../lib/evikit/html.js";
-import { hydrate, Router, ssr } from "../../lib/evikit/index.js";
-import {
-  endpoint,
-  json,
-  production,
-  route,
-  router
-} from "../../lib/evikit/server.js";
-import { useApi } from "../../lib/evikit/use-api.js";
-import { jsdom } from "../../lib/test.js";
+import { jsdom } from "../../lib/testing.js";
 
 test("For each `/path`, fetch `/api/path` and SSR the page", async () => {
   const EchoValueGet = {
@@ -46,7 +38,7 @@ test("For each `/path`, fetch `/api/path` and SSR the page", async () => {
     return h1(null, noMatchingApiText);
   }
 
-  /** @param {{ dehydratedState?: ReturnType<import("../../lib/evikit/query.js").dehydrate> | undefined, i18n: ReturnType<import("../../lib/evikit/i18n.js").useI18n> }} props */
+  /** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, i18n: ReturnType<import("evikit").useI18n> }} props */
   function App({ dehydratedState, i18n }) {
     return h(
       Router,
