@@ -1,7 +1,7 @@
 {
   "name": "lanquiz",
   "description": "Host quizzes in LAN from a laptop",
-  "version": "1.2.3",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite dev",
