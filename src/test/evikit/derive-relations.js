@@ -128,4 +128,7 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
   db.Quiz.delete({ id: [quiz0.id, quiz1.id] });
   db.Quiz.delete({ title: created.map(({ title }) => title) });
   db.Image.select();
+
+  // Empty props for single-entity schema must not result in "never" types.
+  ok(!sqlite({ schema: { Image } }).Image.select()[0]?.id);
 });
