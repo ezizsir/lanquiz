@@ -17,8 +17,8 @@ test("Have SEO meta descriptions", async () => {
     outputs: { 200: object({ description: string(), title: string() }) }
   };
 
-  const title = randomBytes(8).toString("hex");
-  const description = randomBytes(8).toString("hex");
+  const title = randomBytes(8).toString("hex") + " don't";
+  const description = randomBytes(8).toString("hex") + " don't";
   function api() {
     return router(
       { pkg: { name: randomBytes(8).toString("hex"), version: "1.0.0" } },
