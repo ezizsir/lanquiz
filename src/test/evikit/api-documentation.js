@@ -29,10 +29,9 @@ test("Generate API documentation with a Swagger overview", async () => {
       $schema: "http://json-schema.org/draft-07/schema#",
       properties: {
         hostPin: { type: "string" },
-        lang: { type: "string" },
         playId: { type: "string" }
       },
-      required: ["hostPin", "lang"],
+      required: ["hostPin"],
       type: "object"
     }
   );
