@@ -1,8 +1,8 @@
 import { route, router } from "evikit/server";
 
 import pkg from "../package.json" with { type: "json" };
+import { db } from "./lib/db/index.js";
 import { acceptLanguages } from "./lib/index.js";
-import { AllHostsServer } from "./routes/api/all-hosts/server.js";
 import { CreateServer } from "./routes/api/create/server.js";
 import { DetailsSlugIdDeleteServer } from "./routes/api/details/[slug]/[id]/delete/server.js";
 import { DetailsSlugIdHostServer } from "./routes/api/details/[slug]/[id]/host/server.js";
@@ -24,9 +24,8 @@ acceptLanguages();
 
 export function api() {
   return router(
-    { pkg },
+    { db, pkg },
     route("/api", HomeServer),
-    route("/api/all-hosts", AllHostsServer),
     route("/api/create", CreateServer),
     route("/api/details/:slug/:id", DetailsSlugIdServer),
     route("/api/details/:slug/:id/delete", DetailsSlugIdDeleteServer),

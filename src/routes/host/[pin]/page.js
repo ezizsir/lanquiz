@@ -10,12 +10,10 @@ import {
   p,
   useApi,
   useEnhance,
-  useI18n,
-  useQueryClient
+  useI18n
 } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
-import { useEffect } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { Loading } from "../../../lib/loading.js";
@@ -32,34 +30,9 @@ import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
   const { data } = useApi(HostPinGet);
-  const queryClient = useQueryClient();
   const askPost = useEnhance(HostPinAskPost);
   const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
-
-  useEffect(() => {
-    let length = 0;
-    let isFetching = false;
-    const interval = setInterval(async () => {
-      if (!isFetching) {
-        isFetching = true;
-        let text;
-        try {
-          text = await (await fetch(`${location.origin}/api/all-hosts`)).text();
-        } finally {
-          isFetching = false;
-        }
-        if (text) {
-          const newLength = text.length;
-          if (newLength != length) {
-            length = newLength;
-            queryClient.invalidateQueries();
-          }
-        }
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const question = data?.host.question;
   const ask = data?.host.Ask.find(
