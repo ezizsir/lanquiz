@@ -115,9 +115,9 @@ export function PlayIdPage() {
                     ),
                     input({
                       class: "input",
+                      defaultValue: data.user.nick || "",
                       id: "nick",
-                      name: "nick",
-                      value: data.user.nick || ""
+                      name: "nick"
                     })
                   ),
                   p(
@@ -160,9 +160,9 @@ export function PlayIdPage() {
                     " ",
                     input({
                       class: "input",
+                      defaultValue: data.user.name || "",
                       id: "name",
-                      name: "name",
-                      value: data.user.name || ""
+                      name: "name"
                     }),
                     ` (${i18n.gettext("If result is good")})`
                   ),

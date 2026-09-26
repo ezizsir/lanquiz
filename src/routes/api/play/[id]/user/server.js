@@ -24,10 +24,10 @@ export const PlayIdUserServer = {
     ok(play);
     const user = User.find(({ id }) => id == play.userId);
     ok(user);
-    if (nick) {
+    if (nick != undefined) {
       db.User.update({ set: { nick }, where: { id: user.id } });
     }
-    if (name) {
+    if (name != undefined) {
       db.User.update({ set: { name }, where: { id: user.id } });
     }
     return redirect(`/play/${encodeURIComponent(play.id)}`, 302);
