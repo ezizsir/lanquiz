@@ -1,6 +1,6 @@
 import { flatten, primary, references, relations } from "evikit/db";
 import { sqlite } from "evikit/sqlite";
-import { ok } from "node:assert/strict";
+import { deepStrictEqual, ok } from "node:assert";
 import test from "node:test";
 import { integer, number, object, optional, pipe, string } from "valibot";
 
@@ -91,13 +91,21 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
   ok(!f.Image.Image);
 
   const db = sqlite({ schema });
+  const now = Date.now();
 
   const [quiz0, quiz1] = db.Quiz.upsert(
-    { createdAt: Date.now(), slug: "", title: ":)" },
-    { createdAt: Date.now(), slug: "", title: "(:" }
+    { createdAt: now - 1e3, slug: "", title: ":)" },
+    { createdAt: now, slug: "", title: "(:" }
   );
   ok(quiz0);
   ok(quiz1);
+
+  deepStrictEqual(
+    db.Quiz.select({
+      where: { createdAt: { gte: now - 1e3, lt: now } }
+    }).map(({ id }) => id),
+    [quiz0.id]
+  );
 
   const [host] = db.Host.upsert({ quizId: quiz0.id });
   ok(host);
