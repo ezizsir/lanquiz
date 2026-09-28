@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import swaggerUi from "swagger-ui-express";
 
 import { api } from "./src/api.js";
-import { prerender } from "./src/app.js";
+import { prerender } from "./src/prerender.js";
 
 const app = express();
 app.use(compression());
