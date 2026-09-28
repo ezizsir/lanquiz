@@ -18,6 +18,7 @@ import {
 import { useTitle } from "hoofd/preact";
 import { h } from "preact";
 
+import { Footer } from "../lib/footer.js";
 import { Loading } from "../lib/loading.js";
 import { questionImageOrFavicon } from "../lib/question.js";
 import { defaultThemeGradient, themeStyle } from "../lib/theme.js";
@@ -168,7 +169,9 @@ export function HomePage() {
               )
             )
           )
-        )
+        ),
+
+        h(Footer, null)
       )
     : h(Loading, null);
 }

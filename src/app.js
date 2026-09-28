@@ -1,6 +1,4 @@
-import { a, div, hydrate, p, Router, ssr } from "evikit";
-import { h } from "preact";
-import { Route } from "preact-iso";
+import { route, ssr } from "evikit";
 
 import { acceptLanguages } from "./lib/index.js";
 import { CreatePage } from "./routes/create/page.js";
@@ -13,39 +11,12 @@ import { PlayIdPage } from "./routes/play/[id]/page.js";
 
 acceptLanguages();
 
-/** @param {{ lang?: string, url: string }} data */
-export async function prerender(data) {
-  return ssr(App, data);
-}
-
-/** @param {{ dehydratedState?: ReturnType<import("evikit").dehydrate> | undefined, i18n: ReturnType<import("evikit").useI18n> }} props */
-function App({ dehydratedState, i18n }) {
-  return div(
-    null,
-    h(
-      Router,
-      { dehydratedState, i18n },
-      h(Route, { component: HomePage, path: "/" }),
-      h(Route, { component: CreatePage, path: "/create" }),
-      h(Route, { component: DetailsSlugIdPage, path: "/details/:slug/:id" }),
-      h(Route, { component: HostPinPage, path: "/host/:pin" }),
-      h(Route, { component: ImportPage, path: "/import" }),
-      h(Route, { component: PlayIdPage, path: "/play/:id" }),
-      h(Route, { component: ErrorPage, default: true })
-    ),
-    p(
-      { class: "my-4 px-4" },
-      a(
-        {
-          class: "link link-secondary",
-          href: "https://codeberg.org/nykula/lanquiz",
-          rel: "noopener noreferrer",
-          target: "_blank"
-        },
-        "Lanquiz"
-      )
-    )
-  );
-}
-
-hydrate(App, "#app");
+export const prerender = ssr(
+  { ErrorPage },
+  route("/", HomePage),
+  route("/create", CreatePage),
+  route("/details/:slug/:id", DetailsSlugIdPage),
+  route("/host/:pin", HostPinPage),
+  route("/import", ImportPage),
+  route("/play/:id", PlayIdPage)
+);

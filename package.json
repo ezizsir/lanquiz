@@ -18,7 +18,7 @@
     "accept-language": "^3.0.20",
     "classnames": "^2.5.1",
     "compression": "^1.8.2",
-    "evikit": "^2.8.0",
+    "evikit": "^2.10.1",
     "express": "^5.2.1",
     "file-type": "^22.1.1",
     "hoofd": "^1.7.3",

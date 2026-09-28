@@ -20,6 +20,7 @@ import { Fragment, h } from "preact";
 import { useEffect } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
+import { Footer } from "../../../lib/footer.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import {
@@ -258,7 +259,9 @@ export function PlayIdPage() {
             )
           : undefined,
 
-        h(BigImageDialog, { bigImage, setBigImage })
+        h(BigImageDialog, { bigImage, setBigImage }),
+
+        h(Footer, null)
       )
     : h(Loading, null);
 }

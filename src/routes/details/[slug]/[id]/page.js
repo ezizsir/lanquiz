@@ -26,6 +26,7 @@ import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../../lib/big-image.js";
+import { Footer } from "../../../../lib/footer.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
 import {
@@ -575,7 +576,9 @@ export function DetailsSlugIdPage() {
             { class: "modal-backdrop", method: "dialog" },
             button(null, i18n.gettext("Close"))
           )
-        )
+        ),
+
+        h(Footer, null)
       )
     : h(Loading, null);
 }

@@ -11,6 +11,9 @@ import {
   useI18n
 } from "evikit";
 import { useTitle } from "hoofd/preact";
+import { h } from "preact";
+
+import { Footer } from "../../lib/footer.js";
 
 export function CreatePage() {
   const i18n = useI18n();
@@ -67,6 +70,7 @@ export function CreatePage() {
         })
       ),
       button({ class: "btn btn-primary mt-3" }, i18n.gettext("Create quiz"))
-    )
+    ),
+    h(Footer, null)
   );
 }
