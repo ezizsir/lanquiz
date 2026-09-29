@@ -19,7 +19,7 @@ export function dbSelect() {
           Play: { with: { Pick: true } }
         }
       },
-      Question: { with: { Choice: true, Image: true } },
+      Question: { with: { Choice: true, image: true } },
       theme: true
     }
   }).map((quiz) => ({

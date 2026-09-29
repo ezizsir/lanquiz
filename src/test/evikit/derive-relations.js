@@ -84,8 +84,8 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
   ok(r.Image.id.Quiz.coverId);
 
   const f = flatten(r);
-  ok(f.Choice.Question.name);
-  ok(f.Question.Quiz.name);
+  ok(f.Choice.question.name);
+  ok(f.Question.quiz.name);
   ok(f.Image.CoverQuiz.name);
   // @ts-expect-error Image has no circular relation.
   ok(!f.Image.Image);
@@ -114,17 +114,17 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
     with: {
       cover: true,
       Host: true,
-      Question: { with: { Choice: true, Image: true } },
+      Question: { with: { Choice: true, image: true } },
       theme: { with: { ThemeQuiz: true } }
     }
   });
   const hosts = db.Host.select({ with: { Play: true } });
-  const plays = db.Play.select({ with: { Host: true } });
+  const plays = db.Play.select({ with: { host: true } });
 
   // Smoke tests, focused on types.
   ok(hosts[0]);
   ok(!hosts[0].Play[0]);
-  ok(!plays[0]?.Host);
+  ok(!plays[0]?.host);
   ok(quizzes[0]);
   ok(quizzes[0].title);
   ok(!quizzes[0].cover);
