@@ -35,8 +35,8 @@ export const QuestionIdServer = {
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
 
     db.Question.update({
-      set: { question: input.question, time: Number(input.time) },
-      where: { id: input.id }
+      id: input.id,
+      set: { question: input.question, time: Number(input.time) }
     });
 
     for (const { id, priority } of [
@@ -51,10 +51,7 @@ export const QuestionIdServer = {
         : 0;
       if (answer) {
         if (id) {
-          db.Choice.update({
-            set: { answer, correct, priority },
-            where: { id }
-          });
+          db.Choice.update({ id, set: { answer, correct, priority } });
         } else {
           db.Choice.upsert({ answer, correct, priority, questionId: input.id });
         }

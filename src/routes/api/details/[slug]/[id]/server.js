@@ -24,8 +24,8 @@ export const DetailsSlugIdServer = {
     }
 
     db.Quiz.update({
-      set: { description: input.description, title: input.title },
-      where: { id: input.id }
+      id: input.id,
+      set: { description: input.description, title: input.title }
     });
 
     return redirect(

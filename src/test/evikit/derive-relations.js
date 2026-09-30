@@ -101,9 +101,9 @@ test("Sqlite factory derives relations from schema with foreign keys.", async ()
   ok(quiz1);
 
   deepStrictEqual(
-    db.Quiz.select({
-      where: { createdAt: { gte: now - 1e3, lt: now } }
-    }).map(({ id }) => id),
+    db.Quiz.select({ createdAt: { gte: now - 1e3, lt: now } }).map(
+      ({ id }) => id
+    ),
     [quiz0.id]
   );
 

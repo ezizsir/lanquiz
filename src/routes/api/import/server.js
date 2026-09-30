@@ -282,7 +282,7 @@ export const ImportServer = {
         metadata: { height: 0, width: 0 }, // FIXME
         url
       });
-      db.Quiz.update({ set: { themeId: url }, where: { id: quizId } });
+      db.Quiz.update({ id: quizId, set: { themeId: url } });
     }
 
     return redirect(

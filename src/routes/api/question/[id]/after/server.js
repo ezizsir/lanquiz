@@ -38,7 +38,7 @@ export const QuestionIdAfterServer = {
       id,
       priority
     }))) {
-      db.Question.update({ set: { priority }, where: { id } });
+      db.Question.update({ id, set: { priority } });
     }
 
     return redirect(
