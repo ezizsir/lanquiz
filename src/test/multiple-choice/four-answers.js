@@ -9,7 +9,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { jsdom, temporary } from "../../lib/testing.js";
+import { jsdom, logClasses, temporary } from "../../lib/testing.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 import { HomePage } from "../../routes/page.js";
 
@@ -79,6 +79,7 @@ test("A quiz can have multiple-choice questions with up to four answers, multipl
     )
   );
   await waitFor(() => home.getByText(quiz.title));
+  await logClasses(home);
 
   const { alert } = await jsdom(
     `${origin}/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
@@ -99,4 +100,5 @@ test("A quiz can have multiple-choice questions with up to four answers, multipl
   deepStrictEqual(alert.mock.calls.pop()?.arguments, ["✅"]);
   details.getByText(choice3.answer).click();
   deepStrictEqual(alert.mock.calls.pop()?.arguments, ["❌"]);
+  await logClasses(details);
 });

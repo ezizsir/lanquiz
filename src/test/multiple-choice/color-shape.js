@@ -8,7 +8,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { jsdom, temporary } from "../../lib/testing.js";
+import { jsdom, logClasses, temporary } from "../../lib/testing.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 
 test("Answers are color-coded and shape-coded. System setting for dark theme is respected.", async () => {
@@ -87,4 +87,5 @@ test("Answers are color-coded and shape-coded. System setting for dark theme is 
   ok(document.querySelector(".btn-info"));
   ok(document.querySelector(".btn-warning"));
   ok(document.querySelector(".btn-success"));
+  await logClasses(details);
 });

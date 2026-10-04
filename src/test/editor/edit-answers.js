@@ -8,7 +8,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { jsdom, temporary } from "../../lib/testing.js";
+import { jsdom, logClasses, temporary } from "../../lib/testing.js";
 import { DetailsSlugIdPage } from "../../routes/details/[slug]/[id]/page.js";
 
 test("The host can edit quiz titles, descriptions, questions, times and answers", async () => {
@@ -84,6 +84,7 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
   ok(edit.length == ["quiz", "question"].length);
   ok(edit[0]);
   ok(edit[1]);
+  await logClasses(details);
 
   /**
    * @param {HTMLElement} element
@@ -96,6 +97,7 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
   edit[0].click();
   {
     await waitFor(() => details.getAllByRole("textbox").length);
+    await logClasses(details);
     value(details.getByLabelText(i18n.gettext("Title")), "title");
     value(details.getByLabelText(i18n.gettext("Description")), "description");
     details.getByText(i18n.gettext("Save")).click();
@@ -114,6 +116,7 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
     value(details.getByPlaceholderText(i18n.gettext("Answer %1", 2)), "abcdef");
     value(details.getByPlaceholderText(i18n.gettext("Answer %1", 3)), "qwerty");
     value(details.getByPlaceholderText(i18n.gettext("Answer %1", 4)), ":)");
+    await logClasses(details);
     details.getByText(i18n.gettext("Save")).click();
   }
   {
@@ -123,5 +126,6 @@ test("The host can edit quiz titles, descriptions, questions, times and answers"
     details.getByText("qwerty");
     details.getByText(":)");
     details.getByText(i18n.ngettext("%1 s", "%1 s", 120, 120));
+    await logClasses(details);
   }
 });

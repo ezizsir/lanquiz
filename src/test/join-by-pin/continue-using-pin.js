@@ -8,7 +8,7 @@ import { Route } from "preact-iso";
 
 import { api } from "../../api.js";
 import { db } from "../../lib/db/index.js";
-import { jsdom, temporary } from "../../lib/testing.js";
+import { jsdom, logClasses, temporary } from "../../lib/testing.js";
 import { HostPinPage } from "../../routes/host/[pin]/page.js";
 import { HomePage } from "../../routes/page.js";
 import { PlayIdPage } from "../../routes/play/[id]/page.js";
@@ -78,6 +78,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
       return first;
     });
     await waitFor(() => deepEqual(setHref.mock.calls.length, 1));
+    await logClasses(homePage);
 
     const href = setHref.mock.calls[0]?.arguments[0];
     deepEqual(href, `/play/${encodeURIComponent(play.id)}`);
@@ -92,6 +93,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
     await waitFor(() =>
       playIdPage.getByText(i18n.gettext("Waiting for question..."))
     );
+    await logClasses(playIdPage);
   }
 
   // Ask a question.
@@ -115,6 +117,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
       ok(first);
       return first;
     });
+    await logClasses(hostPinPage);
   }
 
   // Re-join the quiz.
@@ -131,6 +134,7 @@ test("If player closes tab, they can continue to play by entering the same PIN w
     ok(form);
     fireEvent.submit(form);
     await waitFor(() => deepEqual(setHref.mock.calls.length, 1));
+    await logClasses(homePage);
 
     const href = setHref.mock.calls[0]?.arguments[0];
     deepEqual(href, `/play/${encodeURIComponent(play.id)}`); // Same play.
@@ -143,5 +147,6 @@ test("If player closes tab, they can continue to play by entering the same PIN w
       )
     );
     await waitFor(() => playIdPage.getByText(question.question));
+    await logClasses(playIdPage);
   }
 });

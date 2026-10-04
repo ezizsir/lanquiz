@@ -1,8 +1,36 @@
 import { cleanup } from "@testing-library/preact";
 import { JSDOM } from "jsdom";
 import { ok } from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { after, mock } from "node:test";
+
+/** @param {{ baseElement: { outerHTML: string } }} props */
+export async function logClasses({ baseElement }) {
+  await writeFile(
+    "./classes.log",
+    [
+      ...new Set([
+        ...(existsSync("./classes.log")
+          ? (await readFile("./classes.log", "utf-8")).split(/\n/g)
+          : []),
+        ...[
+          ...new Set(
+            baseElement.outerHTML
+              .matchAll(/class=(?:"([^"]+)"|'([^']+)'|([^ ]+))/g)
+              .flatMap(([, double, single, none]) =>
+                (double || single || none || "").split(" ")
+              )
+          )
+        ].map((className) => className.split(/[:!]|^!?-/).at(-1) || "")
+      ])
+    ]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b))
+      .join("\n")
+  );
+}
 
 /**
  * @param {string} url
