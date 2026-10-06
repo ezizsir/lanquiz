@@ -6,32 +6,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { after, mock } from "node:test";
 
-/** @param {{ baseElement: { outerHTML: string } }} props */
-export async function logClasses({ baseElement }) {
-  await writeFile(
-    "./classes.log",
-    [
-      ...new Set([
-        ...(existsSync("./classes.log")
-          ? (await readFile("./classes.log", "utf-8")).split(/\n/g)
-          : []),
-        ...[
-          ...new Set(
-            baseElement.outerHTML
-              .matchAll(/class=(?:"([^"]+)"|'([^']+)'|([^ ]+))/g)
-              .flatMap(([, double, single, none]) =>
-                (double || single || none || "").split(" ")
-              )
-          )
-        ].map((className) => className.split(/[:!]|^!?-/).at(-1) || "")
-      ])
-    ]
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b))
-      .join("\n")
-  );
-}
-
 /**
  * @param {string} url
  * @param {{ fetch: boolean }} [props]
@@ -64,6 +38,32 @@ export async function jsdom(url, { fetch } = { fetch: false }) {
     await cleanup();
   });
   return { alert, setHref };
+}
+
+/** @param {{ baseElement: { outerHTML: string } }} props */
+export async function logClasses({ baseElement }) {
+  await writeFile(
+    "./classes.log",
+    [
+      ...new Set([
+        ...(existsSync("./classes.log")
+          ? (await readFile("./classes.log", "utf-8")).split(/\n/g)
+          : []),
+        ...[
+          ...new Set(
+            baseElement.outerHTML
+              .matchAll(/class=(?:"([^"]+)"|'([^']+)'|([^ ]+))/g)
+              .flatMap(([, double, single, none]) =>
+                (double || single || none || "").split(" ")
+              )
+          )
+        ].map((className) => className.split(/[:!]|^!?-/).at(-1) || "")
+      ])
+    ]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b))
+      .join("\n")
+  );
 }
 
 /** @param {{ api(): { onRequest(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse<import("node:http").IncomingMessage>): void } }} props */
