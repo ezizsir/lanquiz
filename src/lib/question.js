@@ -19,10 +19,8 @@ import { useEffect, useState } from "preact/hooks";
 /** @param {{ thumbnail: boolean | undefined }} props */
 export function questionCardTitle({ thumbnail }) {
   return classNames(
-    "card-title justify-center rounded",
-    thumbnail
-      ? "h-32 md:h-24 2xl:h-48 px-4"
-      : "2xl:mt-8 2xl:py-10 lg:text-3xl 2xl:text-5xl p-4 w-full"
+    "flex font-semibold items-center justify-center p-4 rounded text-center w-full",
+    thumbnail ? "h-32 md:h-24" : "text-xl lg:text-3xl"
   );
 }
 
@@ -50,7 +48,7 @@ export function QuestionHeader({
     null,
     image
       ? figure(
-          { class: "mb-4 pt-6" },
+          { class: "flex justify-center mb-4" },
           a(
             {
               href: image.src,
@@ -113,7 +111,7 @@ export function QuestionHeader({
       ? fieldset(
           { class: "fieldset" },
           label(
-            { class: "fieldset-legend justify-center -mb-4" },
+            { class: "fieldset-legend justify-center -mb-4 w-full" },
             i18n.gettext("Time")
           ),
           div(
@@ -127,7 +125,7 @@ export function QuestionHeader({
               p(
                 { key: value },
                 label(
-                  { class: "label px-4 py-2" },
+                  { class: "label p-4" },
                   input({
                     defaultChecked: value == time,
                     name: "time",
@@ -142,10 +140,7 @@ export function QuestionHeader({
           )
         )
       : p(
-          {
-            class:
-              "my-2 dark:text-base-100 flex-initial text-center 2xl:text-2xl"
-          },
+          { class: "my-2 dark:text-base-100 text-center" },
           pickedAny
             ? i18n.gettext("Waiting for next question...")
             : askedAt
@@ -181,5 +176,4 @@ export function questionImageOrFavicon({ i18n, image }) {
   return { ...image, src };
 }
 
-export const questionChoice =
-  "card-actions grid grid-cols-1 md:grid-cols-2 gap-4 2xl:gap-6 w-full";
+export const questionChoice = "grid grid-cols-1 md:grid-cols-2 gap-4";

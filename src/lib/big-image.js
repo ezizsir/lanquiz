@@ -21,9 +21,7 @@ export function BigImageDialog({ bigImage, setBigImage }) {
       form(
         { method: "dialog" },
         button(
-          {
-            class: "absolute bg-base-100 btn btn-sm btn-ghost right-2 top-2"
-          },
+          { class: "absolute bg-base-100 btn btn-ghost right-2 top-2" },
           i18n.gettext("Close")
         )
       ),

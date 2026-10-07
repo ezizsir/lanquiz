@@ -57,7 +57,7 @@ export async function logClasses({ baseElement }) {
                 (double || single || none || "").split(" ")
               )
           )
-        ].map((className) => className.split(/[:!]|^!?-/).at(-1) || "")
+        ]
       ])
     ]
       .filter(Boolean)

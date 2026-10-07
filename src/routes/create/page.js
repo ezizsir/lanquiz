@@ -19,12 +19,12 @@ export function CreatePage() {
   const i18n = useI18n();
   useTitle(i18n.gettext("Create quiz"));
   return div(
-    { class: "px-4" },
+    { class: "p-4" },
     p(
-      { class: "mb-4 mt-4" },
+      { class: "mb-4" },
       a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-4xl" }, i18n.gettext("Create")),
+    h1({ class: "text-xl lg:text-4xl" }, i18n.gettext("Create")),
     form(
       { action: "/api/create", method: "POST" },
       fieldset(
@@ -69,7 +69,7 @@ export function CreatePage() {
           required: true
         })
       ),
-      button({ class: "btn btn-primary mt-3" }, i18n.gettext("Create quiz"))
+      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Create quiz"))
     ),
     h(Footer, null)
   );

@@ -19,12 +19,12 @@ export function ImportPage() {
   const i18n = useI18n();
   useTitle(i18n.gettext("Import quiz"));
   return div(
-    { class: "px-4" },
+    { class: "p-4" },
     p(
-      { class: "mb-4 mt-4" },
+      { class: "mb-4" },
       a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-4xl" }, i18n.gettext("Import")),
+    h1({ class: "text-xl lg:text-4xl" }, i18n.gettext("Import")),
     form(
       { action: "/api/import", method: "POST" },
       fieldset(
@@ -59,7 +59,7 @@ export function ImportPage() {
           placeholder: "nykula"
         })
       ),
-      button({ class: "btn btn-primary mt-3" }, i18n.gettext("Import quiz"))
+      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Import quiz"))
     ),
     h(Footer, null)
   );

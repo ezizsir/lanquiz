@@ -102,8 +102,8 @@ export function Pick({
         index == 2 && "btn-warning text-white dark:text-warning-content",
         index == 3 && "btn-success text-white dark:text-success-content",
         busy && "btn-disabled",
-        !thumbnail && "h-24 md:h-16 2xl:h-36",
-        "2xl:rounded-xl",
+        "h-auto",
+        "p-4",
         "w-full"
       ),
       onClick: () => {
@@ -113,12 +113,7 @@ export function Pick({
     shape,
 
     span({
-      class: classNames(
-        "flex-1",
-        thumbnail
-          ? "text-[0.75rem] md:text-[0.45rem] lg:text-[0.5rem]"
-          : "text-lg lg:text-xl 2xl:text-3xl"
-      ),
+      class: classNames(thumbnail ? "text-sm" : "text-lg lg:text-xl", "w-full"),
       dangerouslySetInnerHTML: { __html: answer }
     }),
 
@@ -154,7 +149,7 @@ export function Pick({
 /** @param {{ alt: string, children?: import("preact").ComponentChildren, thumbnail: boolean | undefined, viewBox: string }} props */
 function Shape({ alt, children, thumbnail, viewBox }) {
   return span(
-    { class: thumbnail ? "text-xl" : "text-3xl 2xl:text-5xl" },
+    { class: thumbnail ? "text-xl" : "lg:text-3xl" },
     svg(
       {
         class: "h-[1em] w-[1em]",

@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import {
   a,
+  b,
   button,
   div,
   form,
@@ -70,26 +71,21 @@ export function HostPinPage() {
     ? div(
         {
           class: classNames(
-            "bg-center bg-cover card min-h-screen rounded-none shadow-sm",
+            "bg-center bg-cover min-h-screen shadow-sm p-4",
             defaultThemeGradient
           ),
           style: themeStyle({ theme: data.quiz.theme })
         },
         finished && question && (question.expired || !question.unanswered)
-          ? div(
-              { class: "mt-4 px-4" },
+          ? h(
+              Fragment,
+              null,
               p(
                 { class: "mb-2" },
-                a(
-                  {
-                    class: "link",
-                    href: `/`
-                  },
-                  i18n.gettext("Quiz list")
-                )
+                a({ class: "link", href: `/` }, i18n.gettext("Quiz list"))
               ),
               h1(
-                { class: "text-3xl 2xl:text-5xl" },
+                { class: "text-xl lg:text-3xl" },
                 i18n.gettext("Quiz finished")
               )
             )
@@ -97,26 +93,23 @@ export function HostPinPage() {
 
         data.unasked.length == data.quiz.Question.length
           ? div(
-              { class: "bg-base-100 card mx-4 mt-4 shadow-sm" },
-              div(
-                { class: "card-body" },
-                h1(
-                  { class: "mb-4 text-5xl" },
-                  i18n.gettext("Game PIN") + ": " + data.host.pin
-                ),
-                data.unasked.length
-                  ? h(
-                      Fragment,
-                      null,
-                      data.host.Play.length ? next : undefined,
-                      h(
-                        "p",
-                        { class: data.host.Play.length ? "mt-4" : undefined },
-                        i18n.gettext("Waiting for players...")
-                      )
+              { class: "bg-base-100 p-6 rounded-lg shadow-sm" },
+              h1(
+                { class: "mb-4 text-xl lg:text-4xl" },
+                i18n.gettext("Game PIN") + ": " + b(null, data.host.pin)
+              ),
+              data.unasked.length
+                ? h(
+                    Fragment,
+                    null,
+                    data.host.Play.length ? next : undefined,
+                    h(
+                      "p",
+                      { class: data.host.Play.length ? "mt-4" : undefined },
+                      i18n.gettext("Waiting for players...")
                     )
-                  : "🤔"
-              )
+                  )
+                : "🤔"
             )
           : undefined,
 
@@ -126,7 +119,7 @@ export function HostPinPage() {
           ? div(
               {
                 class: classNames(
-                  "card-body flex-initial",
+                  "flex mb-6",
                   data.unasked.length != data.quiz.Question.length &&
                     "justify-center"
                 )
@@ -135,67 +128,52 @@ export function HostPinPage() {
             )
           : undefined,
 
-        question
+        question && !finished
           ? div(
-              {
-                class: "card-body items-center text-center",
-                key: question.id
-              },
-              finished
-                ? undefined
-                : h(
-                    Fragment,
-                    null,
-                    h(QuestionHeader, {
-                      askedAt: ask?.createdAt,
-                      image:
-                        question.expired || !question.unanswered
-                          ? undefined
-                          : questionImageOrFavicon({
-                              i18n,
-                              image: question.Image
-                            }),
-                      onImageClick: setBigImage,
-                      question: question.question,
-                      time: question.time
-                    }),
+              { class: "flex flex-col gap-2" },
+              h(QuestionHeader, {
+                askedAt: ask?.createdAt,
+                image:
+                  question.expired || !question.unanswered
+                    ? undefined
+                    : questionImageOrFavicon({
+                        i18n,
+                        image: question.Image
+                      }),
+                onImageClick: setBigImage,
+                question: question.question,
+                time: question.time
+              }),
 
-                    ol(
-                      { class: questionChoice },
-                      question.Choice.sort(
-                        (a, b) => a.priority - b.priority
-                      ).map((choice, index) =>
-                        li(
-                          { key: choice.id },
-                          h(Pick, {
-                            answer: choice.answer,
-                            correct:
-                              (question.expired || !question.unanswered) &&
-                              choice.correct
-                                ? choice.correct
-                                : undefined,
-                            index,
-                            onClick: () => {
-                              alert(choice.correct ? "✅" : "❌");
-                            }
-                          })
-                        )
-                      )
+              ol(
+                { class: questionChoice },
+                question.Choice.sort((a, b) => a.priority - b.priority).map(
+                  (choice, index) =>
+                    li(
+                      { class: "contents", key: choice.id },
+                      h(Pick, {
+                        answer: choice.answer,
+                        correct:
+                          (question.expired || !question.unanswered) &&
+                          choice.correct
+                            ? choice.correct
+                            : undefined,
+                        index,
+                        onClick: () => {
+                          alert(choice.correct ? "✅" : "❌");
+                        }
+                      })
                     )
-                  ),
-
-              question.expired || !question.unanswered
-                ? h(Score, { Play: data.host.Play.slice(0, 3) })
-                : undefined
+                )
+              )
             )
           : undefined,
 
-        !question
-          ? div(
-              { class: "card-body items-center text-center" },
-              h(Score, { all: true, Play: data.host.Play })
-            )
+        question && (question.expired || !question.unanswered)
+          ? h(Score, { Play: data.host.Play.slice(0, 3) })
           : undefined,
+
+        !question ? h(Score, { all: true, Play: data.host.Play }) : undefined,
 
         h(BigImageDialog, { bigImage, setBigImage }),
 

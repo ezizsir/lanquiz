@@ -30,7 +30,6 @@ import { Footer } from "../../../../lib/footer.js";
 import { Loading } from "../../../../lib/loading.js";
 import { Pick } from "../../../../lib/pick.js";
 import {
-  questionCardTitle,
   QuestionHeader,
   questionImageOrFavicon
 } from "../../../../lib/question.js";
@@ -152,9 +151,8 @@ export function DetailsSlugIdPage() {
 
   return data
     ? div(
-        { class: "px-4" },
+        { class: "p-4" },
         (() => {
-          const headerClass = "mt-4";
           const headerInner = h(
             Fragment,
             null,
@@ -183,7 +181,10 @@ export function DetailsSlugIdPage() {
                     name: "title"
                   })
                 )
-              : h1({ class: "font-semibold mb-4 text-4xl" }, data.quiz.title),
+              : h1(
+                  { class: "font-semibold mb-4 text-xl lg:text-4xl" },
+                  data.quiz.title
+                ),
 
             edit
               ? fieldset(
@@ -218,7 +219,6 @@ export function DetailsSlugIdPage() {
                   form(
                     {
                       action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
-                      class: "inline",
                       method: "POST",
                       onSubmit: hostPost.onSubmit
                     },
@@ -246,7 +246,6 @@ export function DetailsSlugIdPage() {
                 form(
                   {
                     action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}/delete`,
-                    class: "inline",
                     method: "POST",
                     onSubmit: (event) => {
                       event.preventDefault();
@@ -259,7 +258,7 @@ export function DetailsSlugIdPage() {
                     {
                       class: classNames(
                         "btn btn-warning",
-                        deletePost.busy && "disabled"
+                        deletePost.busy && "btn-disabled"
                       )
                     },
                     i18n.gettext("Delete")
@@ -269,7 +268,7 @@ export function DetailsSlugIdPage() {
 
             edit &&
               p(
-                { class: "my-4" },
+                { class: "flex gap-2 my-4" },
                 button(
                   {
                     class: classNames(
@@ -282,8 +281,8 @@ export function DetailsSlugIdPage() {
                 button(
                   {
                     class: classNames(
-                      "btn btn-secondary ml-2",
-                      editPost.busy && "disabled"
+                      "btn btn-secondary",
+                      editPost.busy && "btn-disabled"
                     ),
                     onClick: () => {
                       setPreviousEdit(edit);
@@ -300,22 +299,20 @@ export function DetailsSlugIdPage() {
             ? form(
                 {
                   action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}`,
-                  class: headerClass,
                   method: "POST",
                   onSubmit: editPost.onSubmit
                 },
                 headerInner
               )
-            : header({ class: headerClass }, headerInner);
+            : header(null, headerInner);
         })(),
 
         ol(
           {
-            class:
-              "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 questions mt-6"
+            class: "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-6"
           },
           Question.map((question, index) => {
-            const cardBody = "card-body items-center text-center";
+            const cardBody = "flex flex-col gap-2 items-center p-6 text-center";
             const cardBodyInner = h(
               Fragment,
               null,
@@ -330,8 +327,7 @@ export function DetailsSlugIdPage() {
               }),
               ol(
                 {
-                  class:
-                    "card-actions grid grid-cols-1 md:grid-cols-2 gap-2 w-full"
+                  class: "grid grid-cols-1 md:grid-cols-2 gap-2 w-full"
                 },
                 [
                   ...question.Choice.sort((a, b) => a.priority - b.priority),
@@ -348,7 +344,7 @@ export function DetailsSlugIdPage() {
                   .slice(0, Math.max(4, question.Choice.length))
                   .map((choice, index) =>
                     li(
-                      { key: choice.id },
+                      { class: "contents", key: choice.id },
                       h(Pick, {
                         answer: choice.answer,
                         correct:
@@ -419,7 +415,7 @@ export function DetailsSlugIdPage() {
                       {
                         class: classNames(
                           "btn btn-warning",
-                          deleteQuestionPost.busy && "disabled"
+                          deleteQuestionPost.busy && "btn-disabled"
                         )
                       },
                       i18n.gettext("Delete")
@@ -428,12 +424,12 @@ export function DetailsSlugIdPage() {
                 ),
               editQuestionId == question.id &&
                 p(
-                  { class: "mt-4" },
+                  { class: "flex gap-2 mt-4" },
                   button(
                     {
                       class: classNames(
                         "btn btn-primary",
-                        editQuestionPost.busy && "disabled"
+                        editQuestionPost.busy && "btn-disabled"
                       )
                     },
                     i18n.gettext("Save")
@@ -441,8 +437,8 @@ export function DetailsSlugIdPage() {
                   button(
                     {
                       class: classNames(
-                        "btn btn-secondary ml-2",
-                        editQuestionPost.busy && "disabled"
+                        "btn btn-secondary",
+                        editQuestionPost.busy && "btn-disabled"
                       ),
                       onClick: () => {
                         setPreviousEditQuestionId(editQuestionId);
@@ -458,7 +454,7 @@ export function DetailsSlugIdPage() {
             return li(
               {
                 class: classNames(
-                  "card bg-center bg-cover shadow-sm",
+                  "bg-center bg-cover rounded-lg shadow-sm",
                   defaultThemeGradient
                 ),
                 key: question.id,
@@ -478,11 +474,14 @@ export function DetailsSlugIdPage() {
             );
           }),
           li(
-            { class: "card bg-primary shadow-sm" },
+            {
+              class:
+                "bg-primary flex items-center justify-center rounded-lg shadow-sm"
+            },
             form(
               {
                 action: "/api/question",
-                class: "card-body justify-center text-center",
+                class: "flex justify-center text-center",
                 method: "POST",
                 onSubmit: createQuestionPost.onSubmit
               },
@@ -492,9 +491,8 @@ export function DetailsSlugIdPage() {
                 button(
                   {
                     class: classNames(
-                      questionCardTitle({ thumbnail: true }),
-                      createQuestionPost.busy && "disabled",
-                      "border-none btn btn-primary shadow-none w-full"
+                      createQuestionPost.busy && "btn-disabled",
+                      "font-semibold link text-lg text-primary-content"
                     )
                   },
                   i18n.gettext("Create question")
@@ -522,10 +520,7 @@ export function DetailsSlugIdPage() {
             form(
               { method: "dialog" },
               button(
-                {
-                  class:
-                    "absolute bg-base-100 btn btn-sm btn-ghost right-2 top-2"
-                },
+                { class: "absolute bg-base-100 btn btn-ghost right-2 top-2" },
                 i18n.gettext("Close")
               )
             ),
@@ -563,7 +558,7 @@ export function DetailsSlugIdPage() {
                       {
                         class: classNames(
                           "btn btn-primary",
-                          movePost.busy && "disabled"
+                          movePost.busy && "btn-disabled"
                         )
                       },
                       i18n.gettext("Save")

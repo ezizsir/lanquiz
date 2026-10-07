@@ -32,15 +32,15 @@ export function HomePage() {
   useTitle("Lanquiz");
 
   const cardTitle =
-    "card-title justify-center h-32 md:h-24 2xl:h-48 p-4 rounded";
+    "flex font-semibold items-center justify-center h-32 md:h-24 p-4 rounded text-lg";
 
   return data
     ? div(
-        null,
+        { class: "p-4" },
         form(
           {
             action: "/api/play",
-            class: "p-4",
+            class: "mb-4",
             method: "POST",
             onSubmit: playPost.onSubmit
           },
@@ -65,7 +65,7 @@ export function HomePage() {
             })
           ),
           p(
-            { class: "mt-3" },
+            { class: "mt-4" },
             h(
               "button",
               {
@@ -80,7 +80,7 @@ export function HomePage() {
         ),
 
         div(
-          { class: "p-4" },
+          { class: "my-4" },
           p({ class: "mb-2" }, i18n.gettext("or")),
           data.play
             ? p(
@@ -106,19 +106,18 @@ export function HomePage() {
         ),
         ol(
           {
-            class:
-              "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6 gap-4 pt-4 px-4"
+            class: "gap-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-4"
           },
           li(
-            { class: "card bg-primary shadow-sm" },
-            div(
-              { class: "card-body justify-center text-center" },
-              h2(
-                { class: cardTitle },
-                a(
-                  { class: "link text-primary-content", href: "/create" },
-                  i18n.gettext("Create quiz")
-                )
+            {
+              class:
+                "bg-primary flex items-center justify-center rounded-lg shadow-sm"
+            },
+            h2(
+              { class: cardTitle },
+              a(
+                { class: "link text-primary-content", href: "/create" },
+                i18n.gettext("Create quiz")
               )
             )
           ),
@@ -126,7 +125,7 @@ export function HomePage() {
             li(
               {
                 class: classNames(
-                  "card bg-center bg-cover shadow-sm",
+                  "bg-center bg-cover flex flex-col gap-4 p-6 rounded-lg shadow-sm text-center",
                   defaultThemeGradient
                 ),
                 key: quiz.id,
@@ -138,7 +137,7 @@ export function HomePage() {
                   image: quiz.cover
                 });
                 return figure(
-                  { class: "pt-6" },
+                  { class: "flex justify-center" },
                   img({
                     alt: image.alt,
                     class: classNames(
@@ -153,20 +152,17 @@ export function HomePage() {
                   })
                 );
               })(),
-              div(
-                { class: "card-body text-center" },
-                h2(
-                  { class: classNames(cardTitle, "bg-base-100 shadow-sm") },
-                  a(
-                    {
-                      class: "link link-secondary",
-                      href: `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
-                    },
-                    quiz.title
-                  )
-                ),
-                p({ class: "mt-2" }, quiz.creatorUsername)
-              )
+              h2(
+                { class: classNames(cardTitle, "bg-base-100 shadow-sm") },
+                a(
+                  {
+                    class: "link link-secondary",
+                    href: `/details/${encodeURIComponent(quiz.slug)}/${encodeURIComponent(quiz.id)}`
+                  },
+                  quiz.title
+                )
+              ),
+              p(null, quiz.creatorUsername)
             )
           )
         ),

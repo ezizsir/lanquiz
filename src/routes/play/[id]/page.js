@@ -72,25 +72,23 @@ export function PlayIdPage() {
     ? div(
         {
           class: classNames(
-            "bg-center bg-cover card min-h-screen rounded-none shadow-sm",
+            "bg-center bg-cover min-h-screen shadow-sm p-4",
             defaultThemeGradient
           ),
           style: themeStyle({ theme: data.quiz.theme })
         },
         finished
-          ? div(
-              { class: "mt-4 px-4" },
+          ? h(
+              Fragment,
+              null,
               p(
                 { class: "mb-2" },
-                a(
-                  {
-                    class: "link",
-                    href: `/`
-                  },
-                  i18n.gettext("Quiz list")
-                )
+                a({ class: "link", href: `/` }, i18n.gettext("Quiz list"))
               ),
-              h1({ class: "text-3xl" }, i18n.gettext("Quiz finished"))
+              h1(
+                { class: "text-xl lg:text-3xl" },
+                i18n.gettext("Quiz finished")
+              )
             )
           : undefined,
 
@@ -98,41 +96,34 @@ export function PlayIdPage() {
           ? form(
               {
                 action: `/api/play/${encodeURIComponent(play.id)}/user`,
-                class: "bg-base-100 card mt-4 mx-4 shadow-sm",
+                class: "bg-base-100 p-6 rounded-lg shadow-sm",
                 method: "POST",
                 onSubmit: userPost.onSubmit
               },
-              div(
-                { class: "card-body" },
-                p(null, data.user.emoji),
-                h(
-                  Fragment,
-                  null,
-                  fieldset(
-                    { class: "fieldset" },
-                    label(
-                      { class: "fieldset-legend", for: "nick" },
-                      i18n.gettext("Nick")
-                    ),
-                    input({
-                      class: "input",
-                      defaultValue: data.user.nick || "",
-                      id: "nick",
-                      name: "nick"
-                    })
-                  ),
-                  p(
-                    null,
-                    button(
-                      {
-                        class: classNames(
-                          "btn btn-primary mt-3",
-                          userPost.busy && "btn-disabled"
-                        )
-                      },
-                      i18n.gettext("Save")
+              p(null, data.user.emoji),
+              fieldset(
+                { class: "fieldset" },
+                label(
+                  { class: "fieldset-legend", for: "nick" },
+                  i18n.gettext("Nick")
+                ),
+                input({
+                  class: "input",
+                  defaultValue: data.user.nick || "",
+                  id: "nick",
+                  name: "nick"
+                })
+              ),
+              p(
+                null,
+                button(
+                  {
+                    class: classNames(
+                      "btn btn-primary mt-4",
+                      userPost.busy && "btn-disabled"
                     )
-                  )
+                  },
+                  i18n.gettext("Save")
                 )
               )
             )
@@ -142,42 +133,39 @@ export function PlayIdPage() {
           ? form(
               {
                 action: `/api/play/${encodeURIComponent(play.id)}/user`,
-                class: "bg-base-100 card mt-4 mx-4 shadow-sm",
+                class: "bg-base-100 mt-4 p-6 rounded-lg shadow-sm",
                 method: "POST",
                 onSubmit: userPost.onSubmit
               },
+              p(null, data.user.emoji),
               div(
-                { class: "card-body" },
-                p(null, data.user.emoji),
-                div(
-                  null,
-                  p(null, data.user.nick),
-                  fieldset(
-                    { class: "fieldset" },
-                    label(
-                      { class: "fieldset-legend", for: "name" },
-                      i18n.gettext("Real name")
-                    ),
-                    " ",
-                    input({
-                      class: "input",
-                      defaultValue: data.user.name || "",
-                      id: "name",
-                      name: "name"
-                    }),
-                    ` (${i18n.gettext("If result is good")})`
+                null,
+                p(null, data.user.nick),
+                fieldset(
+                  { class: "fieldset" },
+                  label(
+                    { class: "fieldset-legend", for: "name" },
+                    i18n.gettext("Real name")
                   ),
-                  p(
-                    null,
-                    button(
-                      {
-                        class: classNames(
-                          "btn btn-primary mt-3",
-                          userPost.busy && "btn-disabled"
-                        )
-                      },
-                      i18n.gettext("Save")
-                    )
+                  " ",
+                  input({
+                    class: "input",
+                    defaultValue: data.user.name || "",
+                    id: "name",
+                    name: "name"
+                  }),
+                  ` (${i18n.gettext("If result is good")})`
+                ),
+                p(
+                  null,
+                  button(
+                    {
+                      class: classNames(
+                        "btn btn-primary mt-4",
+                        userPost.busy && "btn-disabled"
+                      )
+                    },
+                    i18n.gettext("Save")
                   )
                 )
               )
@@ -185,78 +173,69 @@ export function PlayIdPage() {
           : undefined,
 
         !question && data.unasked.length
-          ? p(
-              { class: "card-body flex-initial" },
-              i18n.gettext("Waiting for question...")
+          ? p({ class: "mt-4" }, i18n.gettext("Waiting for question..."))
+          : undefined,
+
+        question && !finished
+          ? div(
+              { class: "flex flex-col gap-2" },
+              h(QuestionHeader, {
+                askedAt: ask?.createdAt,
+                image:
+                  question.expired || !question.unanswered
+                    ? undefined
+                    : questionImageOrFavicon({
+                        i18n,
+                        image: question.Image
+                      }),
+                onImageClick: setBigImage,
+                pickedAny,
+                question: question.question,
+                time: question.time
+              }),
+
+              ol(
+                { class: questionChoice },
+                question.Choice.sort((a, b) => a.priority - b.priority).map(
+                  (choice, index) =>
+                    li(
+                      { class: "contents", key: choice.id },
+                      form(
+                        {
+                          action: `/api/play/${encodeURIComponent(play.id)}/pick`,
+                          class: "contents",
+                          method: "POST",
+                          onSubmit: pickPost.onSubmit
+                        },
+                        input({
+                          name: "choiceId",
+                          type: "hidden",
+                          value: choice.id
+                        }),
+                        h(Pick, {
+                          answer: choice.answer,
+                          busy: pickPost.busy,
+                          correct: (() => {
+                            const pickedCurrent = play?.Pick.some(
+                              ({ choiceId }) => choiceId == choice.id
+                            );
+                            return pickedCurrent ||
+                              ((pickedAny || question.expired) &&
+                                choice.correct)
+                              ? choice.correct
+                              : undefined;
+                          })(),
+                          index
+                        })
+                      )
+                    )
+                )
+              )
             )
           : undefined,
 
-        question
-          ? div(
-              { class: "card-body items-center text-center" },
-              finished
-                ? undefined
-                : h(
-                    Fragment,
-                    null,
-                    h(QuestionHeader, {
-                      askedAt: ask?.createdAt,
-                      image:
-                        question.expired || !question.unanswered
-                          ? undefined
-                          : questionImageOrFavicon({
-                              i18n,
-                              image: question.Image
-                            }),
-                      onImageClick: setBigImage,
-                      pickedAny,
-                      question: question.question,
-                      time: question.time
-                    }),
-
-                    ol(
-                      { class: questionChoice },
-                      question.Choice.sort(
-                        (a, b) => a.priority - b.priority
-                      ).map((choice, index) =>
-                        li(
-                          { key: choice.id },
-                          form(
-                            {
-                              action: `/api/play/${encodeURIComponent(play.id)}/pick`,
-                              method: "POST",
-                              onSubmit: pickPost.onSubmit
-                            },
-                            input({
-                              name: "choiceId",
-                              type: "hidden",
-                              value: choice.id
-                            }),
-                            h(Pick, {
-                              answer: choice.answer,
-                              busy: pickPost.busy,
-                              correct: (() => {
-                                const pickedCurrent = play?.Pick.some(
-                                  ({ choiceId }) => choiceId == choice.id
-                                );
-                                return pickedCurrent ||
-                                  ((pickedAny || question.expired) &&
-                                    choice.correct)
-                                  ? choice.correct
-                                  : undefined;
-                              })(),
-                              index
-                            })
-                          )
-                        )
-                      )
-                    )
-                  ),
-
-              question.expired || !question.unanswered
-                ? h(Score, { Play: data.host.Play, user: data.user })
-                : undefined
-            )
+        question && (question.expired || !question.unanswered)
+          ? h(Score, { Play: data.host.Play, user: data.user })
           : undefined,
 
         h(BigImageDialog, { bigImage, setBigImage }),
