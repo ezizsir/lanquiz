@@ -98,9 +98,7 @@ test("The host selects a quiz and starts it by generating a PIN. Users join by e
         h(Route, { component: HostPinPage, path: "/host/:pin" })
       )
     );
-    await waitFor(() =>
-      hostPinPage.getByText(i18n.gettext("Game PIN") + ": " + host.pin)
-    );
+    await waitFor(() => hostPinPage.getByText(host.pin));
   }
 
   // Join the quiz.

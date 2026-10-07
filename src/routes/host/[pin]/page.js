@@ -96,7 +96,8 @@ export function HostPinPage() {
               { class: "bg-base-100 p-6 rounded-lg shadow-sm" },
               h1(
                 { class: "mb-4 text-xl lg:text-4xl" },
-                i18n.gettext("Game PIN") + ": " + b(null, data.host.pin)
+                i18n.gettext("Game PIN") + ": ",
+                b(null, data.host.pin)
               ),
               data.unasked.length
                 ? h(
