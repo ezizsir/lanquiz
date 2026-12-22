@@ -5,9 +5,11 @@ import {
   fieldset,
   form,
   h1,
+  h2,
   input,
   label,
   p,
+  textarea,
   useI18n
 } from "evikit";
 import { useTitle } from "hoofd/preact";
@@ -57,6 +59,41 @@ export function ImportPage() {
           id: "creatorUsername",
           name: "creatorUsername",
           placeholder: "nykula"
+        })
+      ),
+      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Import quiz"))
+    ),
+    h2({ class: "mt-8 text-lg" }, i18n.gettext("Import from a quiz file")),
+    form(
+      {
+        action: "/api/import/json",
+        enctype: "multipart/form-data",
+        method: "POST"
+      },
+      fieldset(
+        { class: "fieldset" },
+        label(
+          { class: "fieldset-legend", for: "file" },
+          i18n.gettext("Quiz file")
+        ),
+        input({
+          accept: ".json,application/json",
+          class: "file-input",
+          id: "file",
+          name: "file",
+          type: "file"
+        })
+      ),
+      p({ class: "pt-2" }, i18n.gettext("or paste JSON")),
+      fieldset(
+        { class: "fieldset" },
+        label({ class: "fieldset-legend", for: "json" }, i18n.gettext("JSON")),
+        textarea({
+          class: "textarea w-full",
+          id: "json",
+          name: "json",
+          placeholder: "{ ... }",
+          rows: 6
         })
       ),
       button({ class: "btn btn-primary mt-4" }, i18n.gettext("Import quiz"))

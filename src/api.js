@@ -1,3 +1,4 @@
+import "urlpattern-polyfill";
 import { route, router } from "evikit/server";
 
 import pkg from "../package.json" with { type: "json" };
@@ -9,7 +10,9 @@ import { DetailsSlugIdHostServer } from "./routes/api/details/[slug]/[id]/host/s
 import { DetailsSlugIdServer } from "./routes/api/details/[slug]/[id]/server.js";
 import { HostPinAskServer } from "./routes/api/host/[pin]/ask/server.js";
 import { HostPinServer } from "./routes/api/host/[pin]/server.js";
+import { ImportJsonServer } from "./routes/api/import/json/server.js";
 import { ImportServer } from "./routes/api/import/server.js";
+import { JoinPinServer } from "./routes/api/join/[pin]/server.js";
 import { PlayIdPickServer } from "./routes/api/play/[id]/pick/server.js";
 import { PlayIdServer } from "./routes/api/play/[id]/server.js";
 import { PlayIdUserServer } from "./routes/api/play/[id]/user/server.js";
@@ -33,6 +36,7 @@ export function api() {
     route("/api/host/:pin", HostPinServer),
     route("/api/host/:pin/ask", HostPinAskServer),
     route("/api/import", ImportServer),
+    route("/api/import/json", ImportJsonServer),
     route("/api/play", PlayServer),
     route("/api/play/:id", PlayIdServer),
     route("/api/play/:id/pick", PlayIdPickServer),
@@ -40,6 +44,7 @@ export function api() {
     route("/api/question", QuestionServer),
     route("/api/question/:id", QuestionIdServer),
     route("/api/question/:id/after", QuestionIdAfterServer),
-    route("/api/question/:id/delete", QuestionIdDeleteServer)
+    route("/api/question/:id/delete", QuestionIdDeleteServer),
+    route("/join/:pin", JoinPinServer)
   );
 }

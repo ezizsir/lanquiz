@@ -1,0 +1,43 @@
+{
+  "title": "Solar System Warm-Up",
+  "description": "Four quick questions about the planets",
+  "author": "teacher",
+  "questions": [
+    {
+      "question": "Which planet is known as the <b>Red Planet</b>?",
+      "time": 20,
+      "choices": [
+        { "answer": "Mars", "correct": true },
+        { "answer": "Venus", "correct": false },
+        { "answer": "Jupiter", "correct": false },
+        { "answer": "Mercury", "correct": false }
+      ]
+    },
+    {
+      "question": "Which planet is the largest in our Solar System?",
+      "time": 20,
+      "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jupiter_and_its_shrunken_Great_Red_Spot.jpg?width=800",
+      "imageAlt": "Jupiter and its Great Red Spot seen from space",
+      "choices": [
+        { "answer": "Jupiter", "correct": true },
+        { "answer": "Saturn", "correct": false },
+        { "answer": "Neptune", "correct": false },
+        { "answer": "Earth", "correct": false }
+      ]
+    },
+    {
+      "question": "The Sun is a star.",
+      "time": 10,
+      "choices": [
+        { "answer": "True", "correct": true },
+        { "answer": "False", "correct": false }
+      ]
+    },
+    {
+      "question": "Saturn is famous for its rings.",
+      "time": 10,
+      "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_during_Equinox.jpg?width=800",
+      "imageAlt": "Saturn during its equinox, its rings seen almost edge-on"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import "urlpattern-polyfill";
 import { h1, hydrate, Router, ssr, useApi } from "evikit";
 import { endpoint, json, production, route, router } from "evikit/server";
 import express from "express";

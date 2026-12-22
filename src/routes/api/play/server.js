@@ -1,9 +1,9 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
-import shuffle from "lodash/shuffle.js";
 import { ok } from "node:assert/strict";
 
-import { db, dbSelect } from "../../../lib/db/index.js";
+import { dbSelect } from "../../../lib/db/index.js";
+import { joinPlay } from "../../../lib/join.js";
 import { PlayPost } from "./types.js";
 
 export const PlayServer = {
@@ -26,35 +26,7 @@ export const PlayServer = {
       }
       return redirect(`/play/${encodeURIComponent(input.playId)}`, 302);
     }
-    const [user] = db.User.upsert({
-      createdAt: now,
-      emoji: shuffle([
-        "🐱",
-        "🦊",
-        "🐯",
-        "🦬",
-        "🐭",
-        "🦔",
-        "🐧",
-        "🦆",
-        "🦇",
-        "🦖",
-        "🐸",
-        "🐞",
-        "🐠",
-        "🐍",
-        "🐢",
-        "🐻",
-        "🐨"
-      ]).shift()
-    });
-    ok(user);
-    const [play] = db.Play.upsert({
-      createdAt: now,
-      hostPin: host.pin,
-      userId: user.id
-    });
-    ok(play);
+    const play = joinPlay({ host, now });
     return redirect(`/play/${encodeURIComponent(play.id)}`, 302, {
       cookies: { playId: { value: play.id } }
     });

@@ -197,3 +197,39 @@ msgid_plural "%1 in a row"
 msgstr[0] "%1 поспіль"
 msgstr[1] "%1 поспіль"
 msgstr[2] "%1 поспіль"
+
+msgid "Scan to join"
+msgstr "Скануйте, щоб приєднатися"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "Photo description"
+msgstr "Опис фото"
+
+msgid "Remove photo"
+msgstr "Вилучити фото"
+
+msgid "Image is too large"
+msgstr "Зображення завелике"
+
+msgid "Unsupported image"
+msgstr "Непідтримуване зображення"
+
+msgid "Please choose a quiz file"
+msgstr "Виберіть файл вікторини"
+
+msgid "Unsupported quiz file"
+msgstr "Непідтримуваний файл вікторини"
+
+msgid "Import from a quiz file"
+msgstr "Імпорт із файлу вікторини"
+
+msgid "Quiz file"
+msgstr "Файл вікторини"
+
+msgid "or paste JSON"
+msgstr "або вставте JSON"
+
+msgid "JSON"
+msgstr "JSON"

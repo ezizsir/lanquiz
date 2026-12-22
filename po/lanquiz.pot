@@ -194,3 +194,39 @@ msgid "%1 in a row"
 msgid_plural "%1 in a row"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Scan to join"
+msgstr ""
+
+msgid "Photo"
+msgstr ""
+
+msgid "Photo description"
+msgstr ""
+
+msgid "Remove photo"
+msgstr ""
+
+msgid "Image is too large"
+msgstr ""
+
+msgid "Unsupported image"
+msgstr ""
+
+msgid "Please choose a quiz file"
+msgstr ""
+
+msgid "Unsupported quiz file"
+msgstr ""
+
+msgid "Import from a quiz file"
+msgstr ""
+
+msgid "Quiz file"
+msgstr ""
+
+msgid "or paste JSON"
+msgstr ""
+
+msgid "JSON"
+msgstr ""

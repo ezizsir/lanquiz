@@ -1,3 +1,4 @@
+import "urlpattern-polyfill";
 import { fireEvent, render, waitFor } from "@testing-library/preact";
 import {
   button,

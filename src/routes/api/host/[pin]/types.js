@@ -11,6 +11,7 @@ export const HostPinGet = {
   outputs: {
     200: object({
       host: dbSelectHost,
+      origin: string(),
       quiz: dbSelectQuiz,
       unasked: array(dbSelectQuestion)
     }),

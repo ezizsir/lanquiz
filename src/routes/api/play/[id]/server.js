@@ -8,7 +8,7 @@ import { PlayIdGet } from "./types.js";
 export const PlayIdServer = {
   get: endpoint(PlayIdGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz, User } = dbSelect();
+    const { Quiz } = dbSelect();
     const quiz = Quiz.find(({ Host }) =>
       Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
     );
@@ -24,7 +24,7 @@ export const PlayIdServer = {
     );
     const play = host.Play.find(({ id }) => id == input.id);
     ok(play);
-    const user = User.find(({ id }) => id == play.userId);
+    const user = play.user;
     ok(user);
     return json({ host, quiz, unasked, user });
   })

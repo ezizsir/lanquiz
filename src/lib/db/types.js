@@ -5,7 +5,7 @@ import * as schema from "./schema.js";
 export const dbSelectQuestion = object({
   ...schema.Question.entries,
   Choice: array(schema.Choice),
-  Image: optional(schema.Image)
+  image: optional(schema.Image)
 });
 
 export const dbSelectHost = object({

@@ -13,14 +13,16 @@ import {
 } from "evikit";
 import { Fragment, h } from "preact";
 
-/** @param {{ answer: string, busy?: boolean, correct: number | undefined, edit?: boolean, index: number, onClick?: () => void, thumbnail?: boolean }} props */
+/** @param {{ answer: string, busy?: boolean, correct: number | undefined, disabled?: boolean, edit?: boolean, index: number, onClick?: () => void, picked?: boolean, thumbnail?: boolean }} props */
 export function Pick({
   answer,
   busy,
   correct,
+  disabled,
   edit,
   index,
   onClick,
+  picked,
   thumbnail
 }) {
   const i18n = useI18n();
@@ -102,12 +104,14 @@ export function Pick({
         index == 2 && "btn-warning text-white dark:text-warning-content",
         index == 3 && "btn-success text-white dark:text-success-content",
         busy && "btn-disabled",
+        disabled && "btn-disabled",
+        picked && "ring-4 ring-base-content",
         "h-auto",
         "p-4",
         "w-full"
       ),
       onClick: () => {
-        if (!busy && onClick) onClick();
+        if (!busy && !disabled && onClick) onClick();
       }
     },
     shape,

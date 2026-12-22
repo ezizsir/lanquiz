@@ -2,6 +2,7 @@ import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 
 import { db, dbSelect } from "../../../../../../lib/db/index.js";
+import { removeImageIfUnused } from "../../../../../../lib/image.js";
 import { DetailsSlugIdDeletePost } from "./types.js";
 
 export const DetailsSlugIdDeleteServer = {
@@ -15,6 +16,13 @@ export const DetailsSlugIdDeleteServer = {
     }
 
     db.Quiz.delete({ id: quiz.id });
+    for (const imageId of [
+      quiz.coverId,
+      quiz.themeId,
+      ...quiz.Question.map(({ imageId }) => imageId)
+    ]) {
+      await removeImageIfUnused(imageId);
+    }
 
     return redirect("/", 302);
   })

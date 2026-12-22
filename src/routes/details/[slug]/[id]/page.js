@@ -318,7 +318,9 @@ export function DetailsSlugIdPage() {
               null,
               h(QuestionHeader, {
                 edit: editQuestionId == question.id,
-                image: questionImageOrFavicon({ i18n, image: question.Image }),
+                image: questionImageOrFavicon({ i18n, image: question.image }),
+                imageAlt: question.image?.alt,
+                imageRemovable: !!question.image,
                 index,
                 onImageClick: setBigImage,
                 question: question.question,
@@ -465,6 +467,7 @@ export function DetailsSlugIdPage() {
                     {
                       action: `/api/question/${encodeURIComponent(question.id)}`,
                       class: cardBody,
+                      enctype: "multipart/form-data",
                       method: "POST",
                       onSubmit: editQuestionPost.onSubmit
                     },

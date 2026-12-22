@@ -17,7 +17,7 @@ import {
 } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { Footer } from "../../../lib/footer.js";
@@ -46,13 +46,20 @@ export function PlayIdPage() {
   const ask = data?.host.Ask.find(
     ({ questionId }) => questionId == question?.id
   );
-  const finished =
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1e3);
+    return () => clearInterval(interval);
+  }, []);
+  const expired = !!(
     question &&
-    (question.expired || !question.unanswered) &&
-    !data?.unasked.length;
+    (question.expired || (ask && ask.createdAt + question.time <= now))
+  );
+  const revealed = !!(question && (expired || !question.unanswered));
+  const finished = question && revealed && !data?.unasked.length;
 
   const play = data?.host.Play.find(({ userId }) => userId == data?.user.id);
-  const pickedAny = play?.Pick.some(({ choiceId }) =>
+  const pickedAny = !!play?.Pick.some(({ choiceId }) =>
     question?.Choice.some(({ id }) => id == choiceId)
   );
 
@@ -181,13 +188,12 @@ export function PlayIdPage() {
               { class: "flex flex-col gap-2" },
               h(QuestionHeader, {
                 askedAt: ask?.createdAt,
-                image:
-                  question.expired || !question.unanswered
-                    ? undefined
-                    : questionImageOrFavicon({
-                        i18n,
-                        image: question.Image
-                      }),
+                image: revealed
+                  ? undefined
+                  : questionImageOrFavicon({
+                      i18n,
+                      image: question.image
+                    }),
                 onImageClick: setBigImage,
                 pickedAny,
                 question: question.question,
@@ -197,8 +203,11 @@ export function PlayIdPage() {
               ol(
                 { class: questionChoice },
                 question.Choice.sort((a, b) => a.priority - b.priority).map(
-                  (choice, index) =>
-                    li(
+                  (choice, index) => {
+                    const pickedCurrent = !!play?.Pick.some(
+                      ({ choiceId }) => choiceId == choice.id
+                    );
+                    return li(
                       { class: "contents", key: choice.id },
                       form(
                         {
@@ -215,26 +224,23 @@ export function PlayIdPage() {
                         h(Pick, {
                           answer: choice.answer,
                           busy: pickPost.busy,
-                          correct: (() => {
-                            const pickedCurrent = play?.Pick.some(
-                              ({ choiceId }) => choiceId == choice.id
-                            );
-                            return pickedCurrent ||
-                              ((pickedAny || question.expired) &&
-                                choice.correct)
+                          correct:
+                            revealed && (pickedCurrent || choice.correct)
                               ? choice.correct
-                              : undefined;
-                          })(),
-                          index
+                              : undefined,
+                          disabled: pickedAny && !pickedCurrent,
+                          index,
+                          picked: pickedCurrent
                         })
                       )
-                    )
+                    );
+                  }
                 )
               )
             )
           : undefined,
 
-        question && (question.expired || !question.unanswered)
+        question && revealed
           ? h(Score, { Play: data.host.Play, user: data.user })
           : undefined,
 

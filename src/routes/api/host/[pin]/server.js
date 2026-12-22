@@ -3,6 +3,7 @@ import { endpoint, json, text } from "evikit/server";
 import { ok } from "node:assert/strict";
 
 import { dbSelect } from "../../../../lib/db/index.js";
+import { lanOrigin } from "../../../../lib/lan-url.js";
 import { HostPinGet } from "./types.js";
 
 export const HostPinServer = {
@@ -21,6 +22,6 @@ export const HostPinServer = {
     const unasked = quiz.Question.filter(
       ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
     );
-    return json({ host, quiz, unasked });
+    return json({ host, origin: lanOrigin(), quiz, unasked });
   })
 };

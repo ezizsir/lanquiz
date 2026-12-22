@@ -1,7 +1,14 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
+import sanitizeHtml from "sanitize-html";
 
 import { db, dbSelect } from "../../../../lib/db/index.js";
+import {
+  allowedImageExtension,
+  maxImageBytes,
+  removeImageIfUnused,
+  storeImageBuffer
+} from "../../../../lib/image.js";
 import { QuestionIdPost } from "./types.js";
 
 export const QuestionIdServer = {
@@ -34,10 +41,47 @@ export const QuestionIdServer = {
     const { question, quiz } = found;
     const Choice = question.Choice.sort((a, b) => a.priority - b.priority);
 
-    db.Question.update({
-      id: input.id,
-      set: { question: input.question, time: Number(input.time) }
+    /** @type {{ imageId?: string | undefined, question: string, time: number }} */
+    const set = { question: input.question, time: Number(input.time) };
+    /** @type {string | undefined} */
+    let replacedImageId;
+    const plainQuestion = sanitizeHtml(input.question, {
+      allowedAttributes: {},
+      allowedTags: []
     });
+    if (input.image) {
+      const buffer = Buffer.from(await input.image.arrayBuffer());
+      if (buffer.length > maxImageBytes) {
+        return text(i18n.gettext("Image is too large"), 400);
+      }
+      if (!(await allowedImageExtension(buffer))) {
+        return text(i18n.gettext("Unsupported image"), 400);
+      }
+      const image = await storeImageBuffer({
+        alt: input.imageAlt?.trim() || plainQuestion,
+        buffer,
+        createdAt: Date.now()
+      });
+      set.imageId = image.id;
+      replacedImageId = question.imageId;
+    } else if (input.removeImage) {
+      set.imageId = undefined;
+      replacedImageId = question.imageId;
+    }
+
+    db.Question.update({ id: input.id, set });
+
+    if (
+      !input.image &&
+      !input.removeImage &&
+      question.image &&
+      input.imageAlt != undefined
+    ) {
+      const alt = input.imageAlt.trim() || plainQuestion || question.image.alt;
+      if (alt != question.image.alt) {
+        db.Image.update({ id: question.image.id, set: { alt } });
+      }
+    }
 
     for (const { id, priority } of [
       ...Choice,
@@ -61,6 +105,10 @@ export const QuestionIdServer = {
     }
     for (const { id } of Choice.slice(inputAnswer.length)) {
       db.Choice.delete({ id });
+    }
+
+    if (replacedImageId && replacedImageId != set.imageId) {
+      await removeImageIfUnused(replacedImageId);
     }
 
     return redirect(

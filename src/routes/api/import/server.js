@@ -1,9 +1,6 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
-import { fileTypeFromBuffer } from "file-type";
 import { ok } from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { writeFile } from "node:fs/promises";
 import sanitizeHtml from "sanitize-html";
 import { isResponseError, isValidationError, up } from "up-fetch";
 import {
@@ -13,12 +10,12 @@ import {
   number,
   object,
   optional,
-  parse,
   picklist,
   string
 } from "valibot";
 
 import { db, dbSelect } from "../../../lib/db/index.js";
+import { downloadImage } from "../../../lib/image.js";
 import { ImportPost } from "./types.js";
 
 const allowedTags = ["b", "i"];
@@ -55,17 +52,7 @@ async function cacheImage({ alt, createdAt, metadata, url }) {
   const { crop, height = 0, width = 0 } = metadata;
   alt = metadata.altText || alt;
 
-  const buffer = Buffer.from(
-    await (await (await fetch(url)).blob()).arrayBuffer()
-  );
-  const fileType = await fileTypeFromBuffer(buffer);
-  ok(fileType);
-  const { ext } = fileType;
-  parse(picklist(["gif", "jpg", "png", "webp"]), ext);
-  const storageId = `${createHash("sha256").update(buffer).digest("hex")}.${ext}`;
-  await writeFile(`storage/${storageId}`, buffer);
-
-  db.Image.upsert({ alt, createdAt, height, id: url, storageId, width });
+  await downloadImage({ alt, createdAt, height, url, width });
 
   if (crop) {
     db.Crop.upsert({
@@ -143,7 +130,7 @@ export const ImportServer = {
                   question: optional(string()),
                   time: optional(number()),
                   title: optional(string()),
-                  type: picklist(["multiple_select_quiz", "quiz", "content"])
+                  type: string()
                 })
               ),
               themeId: nullish(string())
@@ -170,8 +157,17 @@ export const ImportServer = {
         slug,
         title
       },
-      kahoot: { questions, themeId }
+      kahoot: { questions: kahootQuestions, themeId }
     } = restKahootsIdCard;
+    const supported = new Set(["content", "multiple_select_quiz", "quiz"]);
+    for (const type of new Set(
+      kahootQuestions.map(({ type }) => type).filter(type => !supported.has(type))
+    )) {
+      console.warn(`Import skipped unsupported question type: ${type}`);
+    }
+    const filteredQuestions = kahootQuestions.filter(({ type }) =>
+      supported.has(type)
+    );
     if (cover && coverMetadata) {
       await cacheImage({
         alt: `${title}. ${description}`,
@@ -219,7 +215,7 @@ export const ImportServer = {
       question,
       time = 10e3,
       title
-    } of questions) {
+    } of filteredQuestions) {
       const alt = sanitizeHtml(
         [question, title, description].filter(Boolean).join(" - "),
         { allowedAttributes, allowedTags }

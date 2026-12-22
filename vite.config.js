@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 import { analyzer } from "vite-bundle-analyzer";
 
 import { api } from "./src/api.js";
+import { bypassProxyForLan } from "./src/lib/proxy.js";
+
+bypassProxyForLan();
 
 export default defineConfig({
   plugins: [

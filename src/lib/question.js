@@ -24,11 +24,13 @@ export function questionCardTitle({ thumbnail }) {
   );
 }
 
-/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (import("valibot").InferInput<typeof import("./db/schema.js").Image> & { src: string }) | undefined, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (import("valibot").InferInput<typeof import("./db/schema.js").Image> & { src: string }) | undefined, imageAlt?: string | undefined, imageRemovable?: boolean | undefined, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
 export function QuestionHeader({
   askedAt,
   edit,
   image,
+  imageAlt,
+  imageRemovable,
   index,
   onImageClick,
   pickedAny,
@@ -106,6 +108,50 @@ export function QuestionHeader({
           },
           span({ dangerouslySetInnerHTML: { __html: question } })
         ),
+
+    edit
+      ? [
+          fieldset(
+            { class: "fieldset w-full", key: "image" },
+            label(
+              { class: "fieldset-legend", for: "image" },
+              i18n.gettext("Photo")
+            ),
+            input({
+              accept: "image/gif,image/jpeg,image/png,image/webp",
+              class: "file-input w-full",
+              id: "image",
+              name: "image",
+              type: "file"
+            })
+          ),
+          fieldset(
+            { class: "fieldset w-full", key: "imageAlt" },
+            label(
+              { class: "fieldset-legend", for: "imageAlt" },
+              i18n.gettext("Photo description")
+            ),
+            input({
+              class: "input w-full",
+              defaultValue: imageAlt ?? "",
+              id: "imageAlt",
+              name: "imageAlt"
+            })
+          ),
+          imageRemovable &&
+            label(
+              { class: "label", for: "removeImage", key: "removeImage" },
+              input({
+                class: "checkbox checkbox-neutral",
+                id: "removeImage",
+                name: "removeImage",
+                type: "checkbox",
+                value: "1"
+              }),
+              i18n.gettext("Remove photo")
+            )
+        ]
+      : undefined,
 
     edit
       ? fieldset(

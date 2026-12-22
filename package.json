@@ -4,12 +4,12 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "tsc && vite build",
-    "start": "cross-env NODE_ENV=production node --env-file=.env index.js",
+    "dev": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vite dev",
+    "build": "tsc && cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vite build",
+    "start": "cross-env NODE_ENV=production node --disable-warning=ExperimentalWarning --env-file=.env index.js",
     "format": "prettier --write . && eslint --fix .",
     "lint": "prettier --check . && eslint .",
-    "test": "node --test",
+    "test": "node --disable-warning=ExperimentalWarning --test",
     "extract": "evikit-extract"
   },
   "author": "Denys Nykula <nykula@ukr.net>",
@@ -22,13 +22,16 @@
     "express": "^5.2.1",
     "file-type": "^22.1.1",
     "hoofd": "^1.7.3",
+    "image-size": "^2.4.0",
     "lodash": "^4.18.1",
     "preact": "^10.29.8",
     "preact-iso": "^2.12.2",
+    "qrcode-generator": "^2.0.4",
     "sanitize-html": "^2.17.7",
     "slug": "^12.0.1",
     "swagger-ui-express": "^5.0.1",
     "up-fetch": "^2.6.1",
+    "urlpattern-polyfill": "^10.1.0",
     "valibot": "^1.5.0"
   },
   "devDependencies": {

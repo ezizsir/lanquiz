@@ -15,11 +15,13 @@ import {
 } from "evikit";
 import { useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
+import { useEffect, useState } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { Footer } from "../../../lib/footer.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
+import { QrCode } from "../../../lib/qr.js";
 import {
   questionChoice,
   QuestionHeader,
@@ -40,10 +42,20 @@ export function HostPinPage() {
   const ask = data?.host.Ask.find(
     ({ questionId }) => questionId == question?.id
   );
-  const finished =
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1e3);
+    return () => clearInterval(interval);
+  }, []);
+  const expired = !!(
     question &&
-    (question.expired || !question.unanswered) &&
-    !data?.unasked.length;
+    (question.expired || (ask && ask.createdAt + question.time <= now))
+  );
+  const revealed = !!(question && (expired || !question.unanswered));
+  const finished = question && revealed && !data?.unasked.length;
+  const joinUrl = data
+    ? `${data.origin}/join/${encodeURIComponent(data.host.pin)}`
+    : "";
 
   useTitle(
     finished ? i18n.gettext("Quiz finished") : data?.quiz.title || "..."
@@ -76,7 +88,7 @@ export function HostPinPage() {
           ),
           style: themeStyle({ theme: data.quiz.theme })
         },
-        finished && question && (question.expired || !question.unanswered)
+        finished && question && revealed
           ? h(
               Fragment,
               null,
@@ -94,29 +106,45 @@ export function HostPinPage() {
         data.unasked.length == data.quiz.Question.length
           ? div(
               { class: "bg-base-100 p-6 rounded-lg shadow-sm" },
-              h1(
-                { class: "mb-4 text-xl lg:text-4xl" },
-                i18n.gettext("Game PIN") + ": ",
-                b(null, data.host.pin)
-              ),
-              data.unasked.length
-                ? h(
-                    Fragment,
-                    null,
-                    data.host.Play.length ? next : undefined,
-                    h(
-                      "p",
-                      { class: data.host.Play.length ? "mt-4" : undefined },
-                      i18n.gettext("Waiting for players...")
-                    )
+              div(
+                { class: "flex flex-col gap-6 md:flex-row md:items-center" },
+                div(
+                  { class: "flex-1" },
+                  h1(
+                    { class: "mb-4 text-xl lg:text-4xl" },
+                    i18n.gettext("Game PIN") + ": ",
+                    b(null, data.host.pin)
+                  ),
+                  data.unasked.length
+                    ? h(
+                        Fragment,
+                        null,
+                        data.host.Play.length ? next : undefined,
+                        h(
+                          "p",
+                          { class: data.host.Play.length ? "mt-4" : undefined },
+                          i18n.gettext("Waiting for players...")
+                        )
+                      )
+                    : "🤔"
+                ),
+                div(
+                  { class: "flex flex-col items-center gap-2 w-48" },
+                  h(QrCode, { text: joinUrl }),
+                  p({ class: "text-sm" }, i18n.gettext("Scan to join")),
+                  a(
+                    {
+                      class: "link text-center text-xs break-all",
+                      href: joinUrl
+                    },
+                    joinUrl
                   )
-                : "🤔"
+                )
+              )
             )
           : undefined,
 
-        question &&
-          (question.expired || !question.unanswered) &&
-          data.unasked.length
+        question && revealed && data.unasked.length
           ? div(
               {
                 class: classNames(
@@ -134,13 +162,12 @@ export function HostPinPage() {
               { class: "flex flex-col gap-2" },
               h(QuestionHeader, {
                 askedAt: ask?.createdAt,
-                image:
-                  question.expired || !question.unanswered
-                    ? undefined
-                    : questionImageOrFavicon({
-                        i18n,
-                        image: question.Image
-                      }),
+                image: revealed
+                  ? undefined
+                  : questionImageOrFavicon({
+                      i18n,
+                      image: question.image
+                    }),
                 onImageClick: setBigImage,
                 question: question.question,
                 time: question.time
@@ -155,8 +182,7 @@ export function HostPinPage() {
                       h(Pick, {
                         answer: choice.answer,
                         correct:
-                          (question.expired || !question.unanswered) &&
-                          choice.correct
+                          revealed && choice.correct
                             ? choice.correct
                             : undefined,
                         index,
@@ -170,7 +196,7 @@ export function HostPinPage() {
             )
           : undefined,
 
-        question && (question.expired || !question.unanswered)
+        question && revealed
           ? h(Score, { Play: data.host.Play.slice(0, 3) })
           : undefined,
 

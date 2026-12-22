@@ -9,6 +9,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 ### Multiple-choice quizzes
 
 - Import quizzes from [Kahoot](https://kahoot.com/) by URL, or by title plus author nickname.
+- Import quizzes from a JSON quiz file written by an AI assistant — see [docs/quiz-format.md](docs/quiz-format.md) for the format and prompt, and [docs/sample-quiz.json](docs/sample-quiz.json) for a sample.
 - A quiz can have multiple-choice questions with up to four answers, multiple can be correct.
 - Answers are color-coded and shape-coded. System setting for dark theme is respected.
 - A question can have simple HTML formatting, sanitized on server during import.
@@ -17,6 +18,7 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 ### Join by PIN
 
 - The host selects a quiz and starts it by generating a PIN. Users join by entering the PIN to play.
+- The host's Game PIN screen also shows a QR code that connects players on the same Wi-Fi in one scan.
 - If player closes tab, they can continue to play by entering the same PIN without losing progress.
 - Every user starts with a random emoji and a new editable nickname for each play.
 - Players can edit nicknames until the first question is asked.
@@ -43,12 +45,13 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 
 ### Learning from mistakes
 
-- Each player sees the correct answer after picking any or after a question is finished.
-- After each finished question, the host can explain the answer and ask the next question.
+- Players don't learn right or wrong until the question ends: time runs out or everyone has answered.
+- Each player then sees the correct answer, and the host can explain the answer and ask the next question.
 
 ### Themes and images
 
 - A quiz can have a background and a cover. A question can have an image with alt text.
+- The host can upload a photo for a question from the computer in the editor, with alt text, and replace or remove it later.
 - Fallback is the Lanquiz logo: [network-blue by Michal Konstantynowicz](static/favicon.svg).
 - Giphy sticker in question is imported as an image.
 - Clicking a small image opens a dialog with big image.
@@ -116,6 +119,18 @@ If you use Termux, instead of `npm install`, try:
 ```sh
 pkg install -y binutils-is-llvm build-essential
 GYP_DEFINES=android_ndk_path= npm install
+```
+
+### Imports through a proxy
+
+Kahoot and quiz file imports use the Node.js environment proxy when it is enabled
+(`NODE_USE_ENV_PROXY=1`). The server adds its own LAN addresses to `NO_PROXY` at
+startup, so pages, players and the server's own LAN renders stay direct while
+only external requests go through the proxy. On Windows PowerShell:
+
+```powershell
+$env:NODE_USE_ENV_PROXY="1"; $env:HTTP_PROXY="http://127.0.0.1:10808"; $env:HTTPS_PROXY="http://127.0.0.1:10808"; $env:NO_PROXY="localhost,127.0.0.1"
+npm start
 ```
 
 ## Development
