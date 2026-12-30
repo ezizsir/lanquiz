@@ -1,26 +1,29 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 
-import { db, dbSelect } from "../../../../../../lib/db/index.js";
+import {
+  db,
+  selectQuestionsByQuizId,
+  selectQuizById
+} from "../../../../../../lib/db/index.js";
 import { removeImageIfUnused } from "../../../../../../lib/image.js";
 import { DetailsSlugIdDeletePost } from "./types.js";
 
 export const DetailsSlugIdDeleteServer = {
   post: endpoint(DetailsSlugIdDeletePost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
-
-    const quiz = Quiz.find((quiz) => quiz.id == input.id);
+    const quiz = selectQuizById(input.id);
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
     }
-
-    db.Quiz.delete({ id: quiz.id });
-    for (const imageId of [
+    const imageIds = [
       quiz.coverId,
       quiz.themeId,
-      ...quiz.Question.map(({ imageId }) => imageId)
-    ]) {
+      ...selectQuestionsByQuizId(quiz.id).map(({ imageId }) => imageId)
+    ];
+
+    db.Quiz.delete({ id: quiz.id });
+    for (const imageId of imageIds) {
       await removeImageIfUnused(imageId);
     }
 

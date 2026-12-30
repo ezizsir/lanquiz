@@ -2,7 +2,7 @@ import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 import sanitizeHtml from "sanitize-html";
 
-import { db, dbSelect } from "../../../../lib/db/index.js";
+import { db, selectQuestionDetails } from "../../../../lib/db/index.js";
 import {
   allowedImageExtension,
   maxImageBytes,
@@ -27,14 +27,7 @@ export const QuestionIdServer = {
     ).map(([, value]) => value);
 
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
-    const found = Quiz.flatMap((quiz) =>
-      quiz.Question.flatMap((question) =>
-        question.id == input.id ? { question, quiz } : undefined
-      )
-    )
-      .filter(Boolean)
-      .at(0);
+    const found = selectQuestionDetails(input.id);
     if (!found) {
       return text(i18n.gettext("Question not found"), 404);
     }

@@ -10,6 +10,7 @@
     "format": "prettier --write . && eslint --fix .",
     "lint": "prettier --check . && eslint .",
     "test": "node --disable-warning=ExperimentalWarning --test",
+    "bench": "node --disable-warning=ExperimentalWarning scripts/bench.mjs",
     "extract": "evikit-extract"
   },
   "author": "Denys Nykula <nykula@ukr.net>",

@@ -54,12 +54,22 @@ function detectedOrigin() {
   return `http://${address}:${port}`;
 }
 
+/** @type {string[] | undefined} */
+let cachedAddresses;
+let cachedAddressesAt = 0;
+
 /** @returns {string[]} */
 function localIPv4Addresses() {
-  return Object.values(networkInterfaces())
+  const now = Date.now();
+  if (cachedAddresses && now - cachedAddressesAt < 5000) {
+    return cachedAddresses;
+  }
+  cachedAddresses = Object.values(networkInterfaces())
     .flatMap((infos) => infos || [])
     .filter(({ family, internal }) => !internal && family == "IPv4")
     .map(({ address }) => address);
+  cachedAddressesAt = now;
+  return cachedAddresses;
 }
 
 /** @param {string[]} addresses */

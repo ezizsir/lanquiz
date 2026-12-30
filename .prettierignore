@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Agent plans (Markdown, not app source)
+/.hermes/

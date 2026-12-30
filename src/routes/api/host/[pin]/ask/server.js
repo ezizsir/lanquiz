@@ -1,32 +1,23 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
-import { ok } from "node:assert/strict";
 
-import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { db, selectNextQuestion } from "../../../../../lib/db/index.js";
 import { HostPinAskPost } from "./types.js";
 
 export const HostPinAskServer = {
   post: endpoint(HostPinAskPost, async ({ input }) => {
     const inputPin = Number(input.pin);
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = dbSelect();
-    const quiz = Quiz.find(({ Host }) =>
-      Host.find(({ pin }) => pin == inputPin)
-    );
-    if (!quiz) {
+    const found = selectNextQuestion(inputPin);
+    if (!found) {
       return text(i18n.gettext("Quiz not found by PIN"), 400);
     }
-    const host = quiz.Host.find(({ pin }) => pin == inputPin);
-    ok(host);
-    const unasked = quiz.Question.filter(
-      ({ id }) => !host.Ask.some(({ questionId }) => questionId == id)
-    );
-    const question = unasked.shift();
+    const { host, question } = found;
     if (!question) {
       return text(i18n.gettext("No more questions in quiz"), 400);
     }
     db.Ask.upsert({
-      createdAt: now,
+      createdAt: Date.now(),
       hostPin: host.pin,
       questionId: question.id
     });

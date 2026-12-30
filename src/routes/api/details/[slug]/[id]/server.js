@@ -1,14 +1,17 @@
 import { getI18n } from "evikit";
 import { endpoint, json, redirect, text } from "evikit/server";
 
-import { db, dbSelect } from "../../../../../lib/db/index.js";
+import {
+  db,
+  selectQuizById,
+  selectQuizDetails
+} from "../../../../../lib/db/index.js";
 import { DetailsSlugIdGet, DetailsSlugIdPost } from "./types.js";
 
 export const DetailsSlugIdServer = {
   get: endpoint(DetailsSlugIdGet, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
-    const quiz = Quiz.find(({ id }) => id == input.id);
+    const quiz = selectQuizDetails(input.id);
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
     }
@@ -17,8 +20,7 @@ export const DetailsSlugIdServer = {
 
   post: endpoint(DetailsSlugIdPost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
-    const quiz = Quiz.find(({ id }) => id == input.id);
+    const quiz = selectQuizById(input.id);
     if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
     }

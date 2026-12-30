@@ -1,19 +1,19 @@
 import { array, object, string } from "valibot";
 
 import {
-  dbSelectHost,
-  dbSelectQuestion,
-  dbSelectQuiz
+  dbSelectLiveHost,
+  dbSelectLiveQuiz,
+  dbSelectQuestionStub
 } from "../../../../lib/db/types.js";
 
 export const HostPinGet = {
   input: object({ lang: string(), pin: string() }),
   outputs: {
     200: object({
-      host: dbSelectHost,
+      host: dbSelectLiveHost,
       origin: string(),
-      quiz: dbSelectQuiz,
-      unasked: array(dbSelectQuestion)
+      quiz: dbSelectLiveQuiz,
+      unasked: array(dbSelectQuestionStub)
     }),
     404: string()
   }

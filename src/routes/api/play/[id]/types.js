@@ -1,20 +1,20 @@
 import { array, object, string } from "valibot";
 
 import {
-  dbSelectHost,
-  dbSelectQuestion,
-  dbSelectQuiz,
-  dbSelectUser
+  dbSelectLiveHost,
+  dbSelectLiveQuiz,
+  dbSelectLiveUser,
+  dbSelectQuestionStub
 } from "../../../../lib/db/types.js";
 
 export const PlayIdGet = {
   input: object({ id: string(), lang: string() }),
   outputs: {
     200: object({
-      host: dbSelectHost,
-      quiz: dbSelectQuiz,
-      unasked: array(dbSelectQuestion),
-      user: dbSelectUser
+      host: dbSelectLiveHost,
+      quiz: dbSelectLiveQuiz,
+      unasked: array(dbSelectQuestionStub),
+      user: dbSelectLiveUser
     }),
     404: string()
   }

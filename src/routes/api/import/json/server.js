@@ -17,7 +17,7 @@ import {
   trim
 } from "valibot";
 
-import { db, dbSelect } from "../../../../lib/db/index.js";
+import { db } from "../../../../lib/db/index.js";
 import { downloadImage } from "../../../../lib/image.js";
 import { ImportJsonPost } from "./types.js";
 
@@ -67,7 +67,7 @@ export const ImportJsonServer = {
       return text(i18n.gettext("Unsupported quiz file"), 400);
     }
 
-    const { now } = dbSelect();
+    const now = Date.now();
 
     /** @type {Map<string, string | undefined>} */
     const imageIds = new Map();
