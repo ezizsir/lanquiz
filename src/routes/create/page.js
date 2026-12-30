@@ -5,9 +5,12 @@ import {
   fieldset,
   form,
   h1,
+  header,
   input,
   label,
+  main,
   p,
+  span,
   useI18n
 } from "evikit";
 import { useTitle } from "hoofd/preact";
@@ -19,57 +22,78 @@ export function CreatePage() {
   const i18n = useI18n();
   useTitle(i18n.gettext("Create quiz"));
   return div(
-    { class: "p-4" },
-    p(
-      { class: "mb-4" },
-      a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
+    { class: "shell shell-narrow" },
+    header(
+      { class: "topbar" },
+      a(
+        { class: "brand", href: "/" },
+        span({ "aria-hidden": "true", class: "brand-mark" }),
+        "Lanquiz"
+      ),
+      a({ class: "back-link", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-xl lg:text-4xl" }, i18n.gettext("Create")),
-    form(
-      { action: "/api/create", method: "POST" },
-      fieldset(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "title" },
-          i18n.gettext("Title")
-        ),
-        input({
-          class: "input",
-          id: "title",
-          name: "title",
-          placeholder: i18n.gettext("IT Start Lesson 4 EN"),
-          required: true
-        })
+    main(
+      { class: "flex-1" },
+      header(
+        { class: "page-head" },
+        h1({ class: "page-title" }, i18n.gettext("Create"))
       ),
-      fieldset(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "description" },
-          i18n.gettext("Description")
+      form(
+        {
+          action: "/api/create",
+          class: "paper form-stack p-5 sm:p-7",
+          method: "POST"
+        },
+        fieldset(
+          { class: "fieldset" },
+          label(
+            { class: "fieldset-legend", for: "title" },
+            i18n.gettext("Title")
+          ),
+          input({
+            class: "input w-full",
+            id: "title",
+            name: "title",
+            placeholder: i18n.gettext("IT Start Lesson 4 EN"),
+            required: true
+          })
         ),
-        input({
-          class: "input",
-          id: "description",
-          name: "description",
-          placeholder: i18n.gettext("Cybersecurity basics")
-        })
-      ),
-      p(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "creatorUsername" },
-          i18n.gettext("Author")
+        fieldset(
+          { class: "fieldset" },
+          label(
+            { class: "fieldset-legend", for: "description" },
+            i18n.gettext("Description")
+          ),
+          input({
+            class: "input w-full",
+            id: "description",
+            name: "description",
+            placeholder: i18n.gettext("Cybersecurity basics")
+          })
         ),
-        input({
-          class: "input",
-          id: "creatorUsername",
-          name: "creatorUsername",
-          pattern: "[A-Za-z][A-Za-z0-9]+",
-          placeholder: "nykula",
-          required: true
-        })
-      ),
-      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Create quiz"))
+        fieldset(
+          { class: "fieldset" },
+          label(
+            { class: "fieldset-legend", for: "creatorUsername" },
+            i18n.gettext("Author")
+          ),
+          input({
+            class: "input w-full",
+            id: "creatorUsername",
+            name: "creatorUsername",
+            pattern: "[A-Za-z][A-Za-z0-9]+",
+            placeholder: "nykula",
+            required: true
+          })
+        ),
+        p(
+          { class: "form-actions" },
+          button(
+            { class: "btn btn-primary btn-lg" },
+            i18n.gettext("Create quiz")
+          )
+        )
+      )
     ),
     h(Footer, null)
   );

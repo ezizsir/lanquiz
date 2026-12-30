@@ -13,10 +13,12 @@ import {
   input,
   label,
   li,
+  main,
   ol,
   option,
   p,
   select,
+  span,
   useApi,
   useEnhance,
   useI18n
@@ -33,7 +35,7 @@ import {
   QuestionHeader,
   questionImageOrFavicon
 } from "../../../../lib/question.js";
-import { defaultThemeGradient, themeStyle } from "../../../../lib/theme.js";
+import { themeStyle } from "../../../../lib/theme.js";
 import { DetailsSlugIdDeletePost } from "../../../api/details/[slug]/[id]/delete/types.js";
 import { DetailsSlugIdHostPost } from "../../../api/details/[slug]/[id]/host/types.js";
 import {
@@ -151,354 +153,342 @@ export function DetailsSlugIdPage() {
 
   return data
     ? div(
-        { class: "p-4" },
-        (() => {
-          const headerInner = h(
-            Fragment,
-            null,
-            p(
-              { class: edit ? undefined : "mb-4" },
-              a(
-                {
-                  class: "link link-secondary",
-                  href: `/`
-                },
-                i18n.gettext("Quiz list")
-              )
-            ),
-
-            edit
-              ? fieldset(
-                  { class: "fieldset" },
-                  label(
-                    { class: "fieldset-legend", for: "title" },
-                    i18n.gettext("Title")
-                  ),
-                  input({
-                    class: "input",
-                    defaultValue: data.quiz.title,
-                    id: "title",
-                    name: "title"
-                  })
-                )
-              : h1(
-                  { class: "font-semibold mb-4 text-xl lg:text-4xl" },
-                  data.quiz.title
-                ),
-
-            edit
-              ? fieldset(
-                  { class: "fieldset" },
-                  label(
-                    { class: "fieldset-legend", for: "description" },
-                    i18n.gettext("Description")
-                  ),
-                  input({
-                    class: "input",
-                    defaultValue: data.quiz.description,
-                    id: "description",
-                    name: "description"
-                  })
-                )
-              : data.quiz.description
-                ? p({ class: "mb-4" }, data.quiz.description)
-                : undefined,
-
-            p(
-              { class: edit ? "mt-2" : undefined },
-              data.quiz.creatorUsername,
-              " ",
-              new Date(data.quiz.createdAt).toLocaleDateString()
-            ),
-
-            !edit &&
-              !editQuestionId &&
-              p(
-                { class: "flex gap-2 my-4" },
-                Question.length > 0 &&
-                  form(
-                    {
-                      action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
-                      method: "POST",
-                      onSubmit: hostPost.onSubmit
-                    },
-                    button(
-                      {
-                        class: classNames(
-                          "btn btn-primary",
-                          hostPost.busy && "btn-disabled"
-                        )
-                      },
-                      i18n.gettext("Host quiz")
-                    )
-                  ),
-                button(
-                  {
-                    class: "btn btn-secondary",
-                    onClick: () => {
-                      setPreviousEdit(edit);
-                      setEdit(true);
-                    },
-                    type: "button"
-                  },
-                  i18n.gettext("Edit")
-                ),
-                form(
-                  {
-                    action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}/delete`,
-                    method: "POST",
-                    onSubmit: (event) => {
-                      event.preventDefault();
-                      if (confirm(i18n.gettext("Really delete?"))) {
-                        deletePost.onSubmit(event);
-                      }
-                    }
-                  },
-                  button(
-                    {
-                      class: classNames(
-                        "btn btn-warning",
-                        deletePost.busy && "btn-disabled"
-                      )
-                    },
-                    i18n.gettext("Delete")
-                  )
-                )
-              ),
-
-            edit &&
-              p(
-                { class: "flex gap-2 my-4" },
-                button(
-                  {
-                    class: classNames(
-                      "btn btn-primary",
-                      editPost.busy && "busy"
-                    )
-                  },
-                  i18n.gettext("Save")
-                ),
-                button(
-                  {
-                    class: classNames(
-                      "btn btn-secondary",
-                      editPost.busy && "btn-disabled"
-                    ),
-                    onClick: () => {
-                      setPreviousEdit(edit);
-                      setEdit(false);
-                    },
-                    type: "button"
-                  },
-                  i18n.gettext("Cancel")
-                )
-              )
-          );
-
-          return edit
+        { class: "shell" },
+        header(
+          { class: "topbar" },
+          a(
+            { class: "brand", href: "/" },
+            span({ "aria-hidden": "true", class: "brand-mark" }),
+            "Lanquiz"
+          ),
+          a({ class: "back-link", href: "/" }, i18n.gettext("Quiz list"))
+        ),
+        main(
+          { class: "flex-1" },
+          edit
             ? form(
                 {
                   action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}`,
                   method: "POST",
                   onSubmit: editPost.onSubmit
                 },
-                headerInner
-              )
-            : header(null, headerInner);
-        })(),
-
-        ol(
-          {
-            class: "gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-6"
-          },
-          Question.map((question, index) => {
-            const cardBody = "flex flex-col gap-2 items-center p-6 text-center";
-            const cardBodyInner = h(
-              Fragment,
-              null,
-              h(QuestionHeader, {
-                edit: editQuestionId == question.id,
-                image: questionImageOrFavicon({ i18n, image: question.image }),
-                imageAlt: question.image?.alt,
-                imageRemovable: !!question.image,
-                index,
-                onImageClick: setBigImage,
-                question: question.question,
-                thumbnail: true,
-                time: question.time
-              }),
-              ol(
-                {
-                  class: "grid grid-cols-1 md:grid-cols-2 gap-2 w-full"
-                },
-                [
-                  ...question.Choice.sort((a, b) => a.priority - b.priority),
-                  ...(editQuestionId == question.id
-                    ? Array.from({ length: 4 })
-                        .map((_, index) => ({
-                          answer: "",
-                          correct: 0,
-                          id: index + 1
-                        }))
-                        .slice(question.Choice.length)
-                    : [])
-                ]
-                  .slice(0, Math.max(4, question.Choice.length))
-                  .map((choice, index) =>
-                    li(
-                      { class: "contents", key: choice.id },
-                      h(Pick, {
-                        answer: choice.answer,
-                        correct:
-                          editQuestionId == question.id
-                            ? choice.correct
-                            : undefined,
-                        edit: editQuestionId == question.id,
-                        index,
-                        onClick: () => {
-                          alert(choice.correct ? "✅" : "❌");
-                        },
-                        thumbnail: true
-                      })
-                    )
-                  )
-              ),
-              !edit &&
-                !editQuestionId &&
-                p(
-                  { class: "flex flex-wrap gap-2 mt-4" },
-                  button(
-                    {
-                      class: "btn btn-primary",
-                      id: "edit-" + question.id,
-                      onClick: () => {
-                        setPreviousEditQuestionId(editQuestionId);
-                        setEditQuestionId(question.id);
-                      }
-                    },
-                    i18n.gettext("Edit")
-                  ),
-                  Question.length > 1 &&
-                    button(
-                      {
-                        class: "btn btn-secondary",
-                        id: "move-" + question.id,
-                        onClick: () => {
-                          setPreviousMove(move);
-                          setMove(question.id);
-                        }
-                      },
-                      i18n.gettext("Move")
+                header(
+                  { class: "page-head quiz-head" },
+                  fieldset(
+                    { class: "fieldset w-full" },
+                    label(
+                      { class: "fieldset-legend", for: "title" },
+                      i18n.gettext("Title")
                     ),
-                  form(
-                    {
-                      action: `/api/question/${encodeURIComponent(question.id)}/delete`,
-                      method: "POST",
-                      onSubmit: (event) => {
-                        event.preventDefault();
-                        if (
-                          (question.question == "?" &&
-                            !question.Choice.length) ||
-                          confirm(i18n.gettext("Really delete?"))
-                        ) {
-                          let questionId;
-                          for (const previous of Question) {
-                            if (previous.id == question.id) {
-                              break;
-                            }
-                            questionId = previous.id;
-                          }
-                          setRemainingId(questionId);
-                          deleteQuestionPost.onSubmit(event);
-                        }
-                      }
-                    },
+                    input({
+                      class: "input w-full",
+                      defaultValue: data.quiz.title,
+                      id: "title",
+                      name: "title"
+                    })
+                  ),
+                  fieldset(
+                    { class: "fieldset mt-3 w-full" },
+                    label(
+                      { class: "fieldset-legend", for: "description" },
+                      i18n.gettext("Description")
+                    ),
+                    input({
+                      class: "input w-full",
+                      defaultValue: data.quiz.description,
+                      id: "description",
+                      name: "description"
+                    })
+                  ),
+                  p(
+                    { class: "quiz-meta mt-4" },
+                    data.quiz.creatorUsername,
+                    span({ "aria-hidden": "true", class: "dot" }),
+                    new Date(data.quiz.createdAt).toLocaleDateString()
+                  ),
+                  p(
+                    { class: "actions" },
                     button(
                       {
                         class: classNames(
-                          "btn btn-warning",
-                          deleteQuestionPost.busy && "btn-disabled"
+                          "btn btn-primary",
+                          editPost.busy && "btn-disabled"
                         )
                       },
-                      i18n.gettext("Delete")
-                    )
-                  )
-                ),
-              editQuestionId == question.id &&
-                p(
-                  { class: "flex gap-2 mt-4" },
-                  button(
-                    {
-                      class: classNames(
-                        "btn btn-primary",
-                        editQuestionPost.busy && "btn-disabled"
-                      )
-                    },
-                    i18n.gettext("Save")
-                  ),
-                  button(
-                    {
-                      class: classNames(
-                        "btn btn-secondary",
-                        editQuestionPost.busy && "btn-disabled"
-                      ),
-                      onClick: () => {
-                        setPreviousEditQuestionId(editQuestionId);
-                        setEditQuestionId(undefined);
+                      i18n.gettext("Save")
+                    ),
+                    button(
+                      {
+                        class: classNames(
+                          "btn btn-quiet",
+                          editPost.busy && "btn-disabled"
+                        ),
+                        onClick: () => {
+                          setPreviousEdit(edit);
+                          setEdit(false);
+                        },
+                        type: "button"
                       },
-                      type: "button"
-                    },
-                    i18n.gettext("Cancel")
+                      i18n.gettext("Cancel")
+                    )
                   )
                 )
-            );
-
-            return li(
-              {
-                class: classNames(
-                  "bg-center bg-cover rounded-lg shadow-sm",
-                  defaultThemeGradient
+              )
+            : header(
+                { class: "page-head quiz-head" },
+                p(
+                  { class: "quiz-meta" },
+                  data.quiz.creatorUsername,
+                  span({ "aria-hidden": "true", class: "dot" }),
+                  new Date(data.quiz.createdAt).toLocaleDateString()
                 ),
-                key: question.id,
-                style: themeStyle({ theme: data.quiz.theme })
-              },
-              editQuestionId == question.id
-                ? form(
-                    {
-                      action: `/api/question/${encodeURIComponent(question.id)}`,
-                      class: cardBody,
-                      enctype: "multipart/form-data",
-                      method: "POST",
-                      onSubmit: editQuestionPost.onSubmit
-                    },
-                    cardBodyInner
-                  )
-                : div({ class: cardBody }, cardBodyInner)
-            );
-          }),
-          li(
-            {
-              class:
-                "bg-primary flex items-center justify-center rounded-lg shadow-sm"
-            },
-            form(
-              {
-                action: "/api/question",
-                class: "flex justify-center text-center",
-                method: "POST",
-                onSubmit: createQuestionPost.onSubmit
-              },
-              input({ name: "quizId", type: "hidden", value: data.quiz.id }),
-              h2(
-                null,
-                button(
-                  {
-                    class: classNames(
-                      createQuestionPost.busy && "btn-disabled",
-                      "font-semibold link text-lg text-primary-content"
+                h1({ class: "page-title" }, data.quiz.title),
+                data.quiz.description
+                  ? p({ class: "page-sub" }, data.quiz.description)
+                  : undefined,
+                !editQuestionId
+                  ? div(
+                      { class: "actions" },
+                      Question.length > 0
+                        ? form(
+                            {
+                              action: `/api/details/${data.quiz.slug}/${data.quiz.id}/host`,
+                              method: "POST",
+                              onSubmit: hostPost.onSubmit
+                            },
+                            button(
+                              {
+                                class: classNames(
+                                  "btn btn-primary btn-lg",
+                                  hostPost.busy && "btn-disabled"
+                                )
+                              },
+                              i18n.gettext("Host quiz")
+                            )
+                          )
+                        : undefined,
+                      button(
+                        {
+                          class: "btn btn-quiet",
+                          onClick: () => {
+                            setPreviousEdit(edit);
+                            setEdit(true);
+                          },
+                          type: "button"
+                        },
+                        i18n.gettext("Edit")
+                      ),
+                      form(
+                        {
+                          action: `/api/details/${encodeURIComponent(data.quiz.slug)}/${encodeURIComponent(data.quiz.id)}/delete`,
+                          method: "POST",
+                          onSubmit: (event) => {
+                            event.preventDefault();
+                            if (confirm(i18n.gettext("Really delete?"))) {
+                              deletePost.onSubmit(event);
+                            }
+                          }
+                        },
+                        button(
+                          {
+                            class: classNames(
+                              "btn btn-danger",
+                              deletePost.busy && "btn-disabled"
+                            )
+                          },
+                          i18n.gettext("Delete")
+                        )
+                      )
                     )
-                  },
-                  i18n.gettext("Create question")
+                  : undefined
+              ),
+
+          ol(
+            { class: "q-grid" },
+            Question.map((question, index) => {
+              const editing = editQuestionId == question.id;
+              const cardBodyInner = h(
+                Fragment,
+                null,
+                h(QuestionHeader, {
+                  edit: editing,
+                  image: questionImageOrFavicon({
+                    i18n,
+                    image: question.image
+                  }),
+                  imageAlt: question.image?.alt,
+                  imageRemovable: !!question.image,
+                  index,
+                  onImageClick: setBigImage,
+                  question: question.question,
+                  thumbnail: true,
+                  time: question.time
+                }),
+                ol(
+                  { class: "q-choices q-choices-card" },
+                  [
+                    ...question.Choice.slice().sort(
+                      (a, b) => a.priority - b.priority
+                    ),
+                    ...(editing
+                      ? Array.from({ length: 4 })
+                          .map((_, index) => ({
+                            answer: "",
+                            correct: 0,
+                            id: index + 1
+                          }))
+                          .slice(question.Choice.length)
+                      : [])
+                  ]
+                    .slice(0, Math.max(4, question.Choice.length))
+                    .map((choice, index) =>
+                      li(
+                        { class: "contents", key: choice.id },
+                        h(Pick, {
+                          answer: choice.answer,
+                          correct: editing ? choice.correct : undefined,
+                          edit: editing,
+                          index,
+                          onClick: () => {
+                            alert(choice.correct ? "✅" : "❌");
+                          },
+                          thumbnail: true
+                        })
+                      )
+                    )
+                ),
+                !edit && !editQuestionId
+                  ? p(
+                      { class: "q-card-actions" },
+                      button(
+                        {
+                          class: "btn btn-quiet btn-sm",
+                          id: "edit-" + question.id,
+                          onClick: () => {
+                            setPreviousEditQuestionId(editQuestionId);
+                            setEditQuestionId(question.id);
+                          }
+                        },
+                        i18n.gettext("Edit")
+                      ),
+                      Question.length > 1 &&
+                        button(
+                          {
+                            class: "btn btn-quiet btn-sm",
+                            id: "move-" + question.id,
+                            onClick: () => {
+                              setPreviousMove(move);
+                              setMove(question.id);
+                            }
+                          },
+                          i18n.gettext("Move")
+                        ),
+                      form(
+                        {
+                          action: `/api/question/${encodeURIComponent(question.id)}/delete`,
+                          method: "POST",
+                          onSubmit: (event) => {
+                            event.preventDefault();
+                            if (
+                              (question.question == "?" &&
+                                !question.Choice.length) ||
+                              confirm(i18n.gettext("Really delete?"))
+                            ) {
+                              let questionId;
+                              for (const previous of Question) {
+                                if (previous.id == question.id) {
+                                  break;
+                                }
+                                questionId = previous.id;
+                              }
+                              setRemainingId(questionId);
+                              deleteQuestionPost.onSubmit(event);
+                            }
+                          }
+                        },
+                        button(
+                          {
+                            class: classNames(
+                              "btn btn-danger btn-sm",
+                              deleteQuestionPost.busy && "btn-disabled"
+                            )
+                          },
+                          i18n.gettext("Delete")
+                        )
+                      )
+                    )
+                  : undefined,
+                editing
+                  ? p(
+                      { class: "q-card-actions" },
+                      button(
+                        {
+                          class: classNames(
+                            "btn btn-primary",
+                            editQuestionPost.busy && "btn-disabled"
+                          )
+                        },
+                        i18n.gettext("Save")
+                      ),
+                      button(
+                        {
+                          class: classNames(
+                            "btn btn-quiet",
+                            editQuestionPost.busy && "btn-disabled"
+                          ),
+                          onClick: () => {
+                            setPreviousEditQuestionId(editQuestionId);
+                            setEditQuestionId(undefined);
+                          },
+                          type: "button"
+                        },
+                        i18n.gettext("Cancel")
+                      )
+                    )
+                  : undefined
+              );
+
+              return li(
+                {
+                  class: classNames("paper q-card", editing && "is-editing"),
+                  key: question.id,
+                  style: themeStyle({ theme: data.quiz.theme })
+                },
+                editing
+                  ? form(
+                      {
+                        action: `/api/question/${encodeURIComponent(question.id)}`,
+                        class: "q-card-body",
+                        enctype: "multipart/form-data",
+                        method: "POST",
+                        onSubmit: editQuestionPost.onSubmit
+                      },
+                      cardBodyInner
+                    )
+                  : div({ class: "q-card-body" }, cardBodyInner)
+              );
+            }),
+            li(
+              { class: "q-card-new" },
+              form(
+                {
+                  action: "/api/question",
+                  class: "flex justify-center text-center",
+                  method: "POST",
+                  onSubmit: createQuestionPost.onSubmit
+                },
+                input({ name: "quizId", type: "hidden", value: data.quiz.id }),
+                h2(
+                  null,
+                  button(
+                    {
+                      class: classNames(
+                        createQuestionPost.busy && "btn-disabled",
+                        "create-question-btn"
+                      )
+                    },
+                    i18n.gettext("Create question")
+                  )
                 )
               )
             )
@@ -523,7 +513,7 @@ export function DetailsSlugIdPage() {
             form(
               { method: "dialog" },
               button(
-                { class: "absolute bg-base-100 btn btn-ghost right-2 top-2" },
+                { class: "btn btn-quiet btn-sm absolute right-3 top-3" },
                 i18n.gettext("Close")
               )
             ),
