@@ -7,6 +7,9 @@ node_modules
 .wrangler
 /dist
 
+# Portable teacher package (npm run package)
+/release
+
 # OS
 .DS_Store
 Thumbs.db
