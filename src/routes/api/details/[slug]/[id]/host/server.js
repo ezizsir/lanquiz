@@ -2,17 +2,17 @@ import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
 import { ok } from "node:assert/strict";
 
-import { db, dbSelect } from "../../../../../../lib/db/index.js";
+import { db, selectQuizById } from "../../../../../../lib/db/index.js";
 import { DetailsSlugIdHostPost } from "./types.js";
 
 export const DetailsSlugIdHostServer = {
   post: endpoint(DetailsSlugIdHostPost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = dbSelect();
-    if (!Quiz.some(({ id }) => id == input.id)) {
+    const quiz = selectQuizById(input.id);
+    if (!quiz) {
       return text(i18n.gettext("Quiz not found"), 404);
     }
-    const [host] = db.Host.upsert({ createdAt: now, quizId: input.id });
+    const [host] = db.Host.upsert({ createdAt: Date.now(), quizId: input.id });
     ok(host);
     return redirect(`/host/${encodeURIComponent(host.pin)}`, 302);
   })
