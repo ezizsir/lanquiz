@@ -79,6 +79,25 @@ Originally I wanted to implement Lanquiz using cargo-leptos or Dioxus, but setti
 
 If you'd like to contribute, let's discuss in an issue what we're going to implement, whom it will help and how to maintain it. If you open an issue to ask for a feature, I encourage you to try implementing it yourself; I can answer your questions about app structure.
 
+## For teachers (no technical setup)
+
+A teacher does not need Node.js, a terminal, `.env` or Docker. Build a portable package once on a computer that has Node.js 22+ installed, then hand the zip to the teacher:
+
+```sh
+npm install
+npm run package
+```
+
+This builds the app and writes `release/lanquiz-teacher/` and `release/lanquiz-teacher.zip` (~150 MB). The zip contains everything needed to run offline:
+
+- the app (`index.js`, `src/`, `dist/`, `po/`, `static/`) and its production-only `node_modules`;
+- a bundled Node.js runtime (`node.exe` on Windows, `node` on Linux, with `NODE-LICENSE.txt`);
+- `launcher.mjs`: picks a free port starting at 8000 (8001..8010 if busy), keeps the database and images inside the package (`data/` and `storage/` folders beside the launcher), detects the LAN address, prints a friendly start banner and opens the default browser;
+- `Start Lanquiz.bat` (Windows: unzip, open the folder, double-click) and `start-lanquiz.sh` (Linux/macOS: `chmod +x node start-lanquiz.sh` once, then `./start-lanquiz.sh`);
+- `README-teacher.txt`, the plain-language guide (also here: [docs/teacher-guide.md](docs/teacher-guide.md)).
+
+The package bundles the Node binary of the machine that ran `npm run package` (Windows builds produce a Windows package, Linux builds a Linux package). `npm run package -- --no-build` reuses an existing `dist/` build. `release/` is git-ignored.
+
 ## Install
 
 Don't run Lanquiz on a server with a public IP address. It is only meant for local, trusted networks.
