@@ -161,7 +161,9 @@ export const ImportServer = {
     } = restKahootsIdCard;
     const supported = new Set(["content", "multiple_select_quiz", "quiz"]);
     for (const type of new Set(
-      kahootQuestions.map(({ type }) => type).filter(type => !supported.has(type))
+      kahootQuestions
+        .map(({ type }) => type)
+        .filter((type) => !supported.has(type))
     )) {
       console.warn(`Import skipped unsupported question type: ${type}`);
     }
