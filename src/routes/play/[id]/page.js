@@ -28,6 +28,7 @@ import {
   QuestionHeader,
   questionImageOrFavicon
 } from "../../../lib/question.js";
+import { SavedToast } from "../../../lib/saved-toast.js";
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { PlayIdPickPost } from "../../api/play/[id]/pick/types.js";
@@ -37,8 +38,11 @@ import { ErrorPage } from "../../error.js";
 
 export function PlayIdPage() {
   const { data, error } = useApi(PlayIdGet);
+  const [saved, setSaved] = useState(0);
   const pickPost = useEnhance(PlayIdPickPost);
-  const userPost = useEnhance(PlayIdUserPost);
+  const userPost = useEnhance(PlayIdUserPost, () =>
+    setSaved((count) => count + 1)
+  );
   const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
 
@@ -242,6 +246,13 @@ export function PlayIdPage() {
 
         question && revealed
           ? h(Score, { Play: data.host.Play, user: data.user })
+          : undefined,
+
+        saved
+          ? h(SavedToast, {
+              key: saved,
+              message: i18n.gettext("Name saved")
+            })
           : undefined,
 
         h(BigImageDialog, { bigImage, setBigImage }),

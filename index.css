@@ -6,3 +6,34 @@
     font-size: x-large;
   }
 }
+
+/* name-saved toast */
+@keyframes saved-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -1rem) scale(0.96);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -0.5rem) scale(0.98);
+  }
+}
+.saved-toast {
+  animation: saved-toast-in 2s ease-out both;
+  left: 50%;
+  pointer-events: none;
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  z-index: 50;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved-toast {
+    animation: none;
+  }
+}
+/* end name-saved toast */

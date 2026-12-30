@@ -233,3 +233,6 @@ msgstr "або вставте JSON"
 
 msgid "JSON"
 msgstr "JSON"
+
+msgid "Name saved"
+msgstr "Ім'я збережено"

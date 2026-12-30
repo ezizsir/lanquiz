@@ -230,3 +230,6 @@ msgstr ""
 
 msgid "JSON"
 msgstr ""
+
+msgid "Name saved"
+msgstr ""
