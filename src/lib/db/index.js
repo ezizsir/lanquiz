@@ -54,14 +54,18 @@ export function dbSelect() {
                 const plus =
                   question && pick && correct
                     ? Math.floor(
-                        (1 - (pick.createdAt - ask.createdAt) / question.time) *
+                        (0.5 +
+                          0.5 *
+                            (1 -
+                              (pick.createdAt - ask.createdAt) /
+                                question.time)) *
                           500 *
                           (streak == 2
-                            ? 1.125
+                            ? 1.05
                             : streak == 3
-                              ? 1.25
+                              ? 1.1
                               : streak >= 4
-                                ? 1.5
+                                ? 1.15
                                 : 1)
                       )
                     : 0;

@@ -33,9 +33,9 @@ Highly inspired by [ClassQuiz](https://classquiz.de/). I needed something lighte
 
 - After answering each question, players see the top-3 score and their current score.
 - Players don't see what place they're on unless they're in top-3.
-- The host's screen shows the top-3 score after each question.
-- The faster the player picks the correct answer, the more points they get.
-- Also more points for multiple correct answers in a row.
+- The host's screen shows the whole leaderboard after each question.
+- The faster the player picks the correct answer, the more points they get: half the max for the slowest correct pick, the full max for an instant one.
+- Also a small bonus (up to 15%) for multiple correct answers in a row.
 - When all questions have been answered, users can enter their real names if they want.
 
 ### Live refresh

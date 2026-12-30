@@ -197,7 +197,7 @@ export function HostPinPage() {
           : undefined,
 
         question && revealed
-          ? h(Score, { Play: data.host.Play.slice(0, 3) })
+          ? h(Score, { all: true, Play: data.host.Play })
           : undefined,
 
         !question ? h(Score, { all: true, Play: data.host.Play }) : undefined,
