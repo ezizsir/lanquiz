@@ -55,7 +55,10 @@ export function PlayIdPage() {
     question &&
     (question.expired || (ask && ask.createdAt + question.time <= now))
   );
-  const revealed = !!(question && (expired || !question.unanswered));
+  const revealed = !!(
+    question &&
+    (expired || ask?.revealedAt || !question.unanswered)
+  );
   const finished = question && revealed && !data?.unasked.length;
 
   const play = data?.host.Play.find(({ userId }) => userId == data?.user.id);
@@ -228,7 +231,7 @@ export function PlayIdPage() {
                             revealed && (pickedCurrent || choice.correct)
                               ? choice.correct
                               : undefined,
-                          disabled: pickedAny && !pickedCurrent,
+                          disabled: revealed || (pickedAny && !pickedCurrent),
                           index,
                           picked: pickedCurrent
                         })

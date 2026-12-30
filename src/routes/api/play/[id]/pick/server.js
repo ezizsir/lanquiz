@@ -21,7 +21,7 @@ export const PlayIdPickServer = {
     if (!choiceIds.has(String(choiceId))) {
       return text(i18n.gettext("Answer not found"), 400);
     }
-    if (ask.createdAt <= now - question.time) {
+    if (ask.createdAt <= now - question.time || ask.revealedAt) {
       return text(i18n.gettext("No time left"), 400);
     }
     if (picks.some((pick) => choiceIds.has(String(pick.choiceId)))) {

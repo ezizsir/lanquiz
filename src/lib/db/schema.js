@@ -100,7 +100,8 @@ export const Ask = object({
     optional(string(), () => crypto.randomUUID()),
     primary()
   ),
-  questionId: pipe(string(), references(Question, "id"))
+  questionId: pipe(string(), references(Question, "id")),
+  revealedAt: optional(number())
 });
 
 export const Pick = object({

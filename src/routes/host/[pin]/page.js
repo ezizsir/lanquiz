@@ -30,11 +30,13 @@ import {
 import { Score } from "../../../lib/score.js";
 import { defaultThemeGradient, themeStyle } from "../../../lib/theme.js";
 import { HostPinAskPost } from "../../api/host/[pin]/ask/types.js";
+import { HostPinRevealPost } from "../../api/host/[pin]/reveal/types.js";
 import { HostPinGet } from "../../api/host/[pin]/types.js";
 
 export function HostPinPage() {
   const { data } = useApi(HostPinGet);
   const askPost = useEnhance(HostPinAskPost);
+  const revealPost = useEnhance(HostPinRevealPost);
   const i18n = useI18n();
   const { bigImage, setBigImage } = useBigImage();
 
@@ -51,7 +53,10 @@ export function HostPinPage() {
     question &&
     (question.expired || (ask && ask.createdAt + question.time <= now))
   );
-  const revealed = !!(question && (expired || !question.unanswered));
+  const revealed = !!(
+    question &&
+    (expired || ask?.revealedAt || !question.unanswered)
+  );
   const finished = question && revealed && !data?.unasked.length;
   const joinUrl = data
     ? `${data.origin}/join/${encodeURIComponent(data.host.pin)}`
@@ -172,6 +177,26 @@ export function HostPinPage() {
                 question: question.question,
                 time: question.time
               }),
+
+              question && !revealed
+                ? form(
+                    {
+                      action: `/api/host/${encodeURIComponent(data.host.pin)}/reveal`,
+                      class: "flex justify-center",
+                      method: "POST",
+                      onSubmit: revealPost.onSubmit
+                    },
+                    button(
+                      {
+                        class: classNames(
+                          "btn btn-warning",
+                          revealPost.busy && "btn-disabled"
+                        )
+                      },
+                      i18n.gettext("Skip question")
+                    )
+                  )
+                : undefined,
 
               ol(
                 { class: questionChoice },
