@@ -233,3 +233,6 @@ msgstr ""
 
 msgid "Skip question"
 msgstr ""
+
+msgid "Name saved"
+msgstr ""
