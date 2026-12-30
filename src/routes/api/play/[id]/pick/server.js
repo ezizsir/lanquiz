@@ -29,7 +29,8 @@ export const PlayIdPickServer = {
     if (!question.Choice.some(({ id }) => id == choiceId)) {
       return text(i18n.gettext("Answer not found"), 400);
     }
-    if (question.expired) {
+    const ask = host.Ask.sort((a, b) => a.createdAt - b.createdAt).at(-1);
+    if (question.expired || ask?.revealedAt) {
       return text(i18n.gettext("No time left"), 400);
     }
     if (
