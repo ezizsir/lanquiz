@@ -4,7 +4,7 @@ import { ok } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 
-import { db, dbSelect } from "./db/index.js";
+import { db } from "./db/index.js";
 
 export const maxImageBytes = 5 * 1024 * 1024;
 
@@ -53,14 +53,11 @@ export async function removeImageIfUnused(imageId) {
   if (!imageId) {
     return;
   }
-  const { Quiz } = dbSelect();
-  const used = Quiz.some(
-    ({ coverId, Question, themeId }) =>
-      coverId == imageId ||
-      themeId == imageId ||
-      Question.some((question) => question.imageId == imageId)
-  );
-  if (used) {
+  if (
+    db.Quiz.select({ coverId: imageId }).length ||
+    db.Quiz.select({ themeId: imageId }).length ||
+    db.Question.select({ imageId }).length
+  ) {
     return;
   }
   const [image] = db.Image.select({ id: imageId });
@@ -69,9 +66,7 @@ export async function removeImageIfUnused(imageId) {
   }
   db.Crop.delete({ imageId });
   db.Image.delete({ id: imageId });
-  const shared = db.Image.select().some(
-    (candidate) => candidate.storageId == image.storageId
-  );
+  const shared = db.Image.select({ storageId: image.storageId }).length > 0;
   if (!shared) {
     await unlink(`storage/${image.storageId}`).catch((error) => {
       const { code } = /** @type {NodeJS.ErrnoException} */ (error);

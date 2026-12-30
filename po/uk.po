@@ -233,3 +233,9 @@ msgstr "або вставте JSON"
 
 msgid "JSON"
 msgstr "JSON"
+
+msgid "Skip question"
+msgstr "Пропустити запитання"
+
+msgid "Name saved"
+msgstr "Ім'я збережено"

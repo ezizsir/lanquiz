@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { div, i, li, ol, span, useI18n } from "evikit";
+import { i, li, ol, span, useI18n } from "evikit";
 
 /** @param {{ all?: boolean, Play: { id: string, score: { streak: number, sum: number }, user: { emoji?: string | undefined, name?: string | undefined, nick?: string | undefined } }[], user?: { nick?: string | undefined } | undefined }} props */
 export function Score({ all, Play, user }) {
@@ -8,59 +8,40 @@ export function Score({ all, Play, user }) {
     ? undefined
     : ol(
         {
-          class:
-            "bg-base-100 flex flex-col mt-6 mx-auto rounded-lg shadow-sm w-fit"
+          class: classNames("score-list paper", all && "score-list-all")
         },
         Play.map(
           (play, index) =>
             (all || index < 3 || play.user.nick == user?.nick) &&
             li(
-              { class: "flex gap-4 items-center p-4", key: play.id },
-              div(
-                {
-                  class:
-                    "font-thin tabular-nums text-xl lg:text-3xl whitespace-nowrap"
-                },
-                all || index < 3 ? `#${index + 1}` : "👍",
-                play.score.sum
-                  ? span(
-                      { class: "opacity-30" },
-                      `${all || index < 3 ? ":" : ""} ${play.score.sum}`
-                    )
-                  : undefined
+              {
+                class: classNames(
+                  "score-row",
+                  play.user.nick == user?.nick && "is-self"
+                ),
+                key: play.id
+              },
+              span(
+                { class: "score-rank" },
+                all || index < 3 ? `#${index + 1}` : "👍"
               ),
-              div(
-                {
-                  class: classNames(
-                    "flex flex-col items-center justify-center w-full",
-                    !play.user.nick && !play.user.name && "text-4xl"
-                  )
-                },
-                play.user.emoji,
-                div(
-                  { class: "opacity-50 text-sm uppercase" },
-                  span(
-                    {
-                      class:
-                        play.user.nick == user?.nick
-                          ? "font-semibold"
-                          : undefined
-                    },
-                    play.user.nick
-                  ),
-                  " ",
-                  i(null, play.user.name)
-                )
+              span({ class: "score-emoji" }, play.user.emoji),
+              span(
+                { class: "score-name" },
+                span({ class: "score-nick" }, play.user.nick),
+                " ",
+                play.user.name
+                  ? i({ class: "score-real" }, play.user.name)
+                  : undefined
               ),
               play.score.streak > 1
                 ? span(
                     {
                       class: classNames(
-                        "badge",
+                        "badge score-streak",
                         play.score.streak == 2 && "badge-info",
                         play.score.streak == 3 && "badge-warning",
-                        play.score.streak >= 4 && "badge-error",
-                        "mt-2"
+                        play.score.streak >= 4 && "badge-error"
                       )
                     },
                     i18n.ngettext(
@@ -70,7 +51,8 @@ export function Score({ all, Play, user }) {
                       play.score.streak
                     )
                   )
-                : undefined
+                : undefined,
+              span({ class: "score-sum" }, play.score.sum || 0)
             )
         )
       );

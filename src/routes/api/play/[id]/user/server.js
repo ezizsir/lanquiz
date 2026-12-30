@@ -1,29 +1,18 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
-import { ok } from "node:assert/strict";
 
-import { db, dbSelect } from "../../../../../lib/db/index.js";
+import { db, selectPlayUser } from "../../../../../lib/db/index.js";
 import { PlayIdUserPost } from "./types.js";
 
 export const PlayIdUserServer = {
   post: endpoint(PlayIdUserPost, async ({ input }) => {
     const { name, nick } = input;
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
-    const quiz = Quiz.find(({ Host }) =>
-      Host.some(({ Play }) => Play.some(({ id }) => id == input.id))
-    );
-    if (!quiz) {
+    const found = selectPlayUser(input.id);
+    if (!found) {
       return text(i18n.gettext("Quiz not found"), 400);
     }
-    const host = quiz.Host.find(({ Play }) =>
-      Play.some(({ id }) => id == input.id)
-    );
-    ok(host);
-    const play = host.Play.find(({ id }) => id == input.id);
-    ok(play);
-    const user = play.user;
-    ok(user);
+    const { play, user } = found;
     if (nick != undefined) {
       db.User.update({ id: user.id, set: { nick } });
     }

@@ -2,11 +2,12 @@ import "urlpattern-polyfill";
 import compression from "compression";
 import { listen, production } from "evikit/server";
 import express from "express";
+import cluster from "node:cluster";
 import { readFile } from "node:fs/promises";
 import swaggerUi from "swagger-ui-express";
 
 import { api } from "./src/api.js";
-import { syncOrigin } from "./src/lib/lan-url.js";
+import { lanOrigin, syncOrigin } from "./src/lib/lan-url.js";
 import { bypassProxyForLan } from "./src/lib/proxy.js";
 import { prerender } from "./src/prerender.js";
 
@@ -26,4 +27,33 @@ app.use(
     prerender
   })
 );
-listen(app);
+await listen(app);
+if (process.env["LANQUIZ_TEACHER_MODE"] && !cluster.isWorker) {
+  printTeacherBanner();
+}
+
+/**
+ * Friendly start screen for the portable teacher package (launcher.mjs sets
+ * LANQUIZ_TEACHER_MODE). Plain `npm start`, dev and tests never see it.
+ */
+function printTeacherBanner() {
+  const port = Number(process.env["PORT"]) || 5173;
+  const firewall =
+    process.platform == "win32"
+      ? "If Windows Firewall asks to allow network access, click Allow."
+      : "If a firewall asks to allow network access, click Allow.";
+  console.log(
+    [
+      "",
+      "------------------------------------------------------------",
+      " Lanquiz is running.",
+      ` On this laptop: http://localhost:${port}`,
+      ` Students join on the same Wi-Fi: ${lanOrigin()}`,
+      "   (the QR code is on the host screen)",
+      " Keep this window open during the lesson. Close it to stop the game.",
+      ` ${firewall}`,
+      "------------------------------------------------------------",
+      ""
+    ].join("\n")
+  );
+}

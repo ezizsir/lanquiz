@@ -14,7 +14,7 @@ import {
   string
 } from "valibot";
 
-import { db, dbSelect } from "../../../lib/db/index.js";
+import { db } from "../../../lib/db/index.js";
 import { downloadImage } from "../../../lib/image.js";
 import { ImportPost } from "./types.js";
 
@@ -72,7 +72,7 @@ export const ImportServer = {
     const kahoot = up(fetch, () => ({ baseUrl: host }));
 
     const i18n = await getI18n(input.lang);
-    const { now, Quiz } = dbSelect();
+    const now = Date.now();
     let quizId = input.quizId.trim().replace(/\?.*/, "").split("/").at(-1);
     if (!quizId) {
       let { creatorUsername, title } = input;
@@ -161,7 +161,9 @@ export const ImportServer = {
     } = restKahootsIdCard;
     const supported = new Set(["content", "multiple_select_quiz", "quiz"]);
     for (const type of new Set(
-      kahootQuestions.map(({ type }) => type).filter(type => !supported.has(type))
+      kahootQuestions
+        .map(({ type }) => type)
+        .filter((type) => !supported.has(type))
     )) {
       console.warn(`Import skipped unsupported question type: ${type}`);
     }
@@ -187,24 +189,18 @@ export const ImportServer = {
       title
     });
 
-    for (const { Host, id, Question } of Quiz.filter(
-      ({ id }) => id == quizId
-    )) {
-      for (const { pin } of Host) {
-        db.Ask.delete({ hostPin: pin });
+    for (const { pin } of db.Host.select({ quizId })) {
+      db.Ask.delete({ hostPin: pin });
+      for (const { id: playId } of db.Play.select({ hostPin: pin })) {
+        db.Pick.delete({ playId });
       }
-      for (const { pin, Play } of Host) {
-        for (const { id: playId } of Play) {
-          db.Pick.delete({ playId });
-        }
-        db.Play.delete({ hostPin: pin });
-      }
-      db.Host.delete({ quizId: [id] });
-      for (const { id: questionId } of Question) {
-        db.Choice.delete({ questionId });
-      }
-      db.Question.delete({ quizId: id });
+      db.Play.delete({ hostPin: pin });
     }
+    db.Host.delete({ quizId });
+    for (const { id: questionId } of db.Question.select({ quizId })) {
+      db.Choice.delete({ questionId });
+    }
+    db.Question.delete({ quizId });
     let questionPriority = 0;
     for (const {
       choices,

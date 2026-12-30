@@ -1,37 +1,42 @@
 import { getI18n } from "evikit";
 import { endpoint, redirect, text } from "evikit/server";
+import { ok } from "node:assert/strict";
 
-import { db, dbSelect } from "../../../../../lib/db/index.js";
+import {
+  db,
+  selectQuestionById,
+  selectQuestionsByQuizId,
+  selectQuizById
+} from "../../../../../lib/db/index.js";
 import { QuestionIdAfterPost } from "./types.js";
 
 export const QuestionIdAfterServer = {
   post: endpoint(QuestionIdAfterPost, async ({ input }) => {
     const i18n = await getI18n(input.lang);
-    const { Quiz } = dbSelect();
 
-    const found = Quiz.flatMap((quiz) =>
-      quiz.Question.flatMap((question) =>
-        question.id == input.id ? { question, quiz } : undefined
-      )
-    )
-      .filter(Boolean)
-      .at(0);
-    if (!found) {
+    const question = selectQuestionById(input.id);
+    const quiz = question ? selectQuizById(question.quizId) : undefined;
+    if (!question || !quiz) {
       return text(i18n.gettext("Question not found"), 404);
     }
 
-    const { question, quiz } = found;
-    const Question = quiz.Question.sort((a, b) => a.priority - b.priority);
-    Question.splice(Question.indexOf(question), 1);
+    const Question = selectQuestionsByQuizId(quiz.id).sort(
+      (a, b) => a.priority - b.priority
+    );
+    const [moved] = Question.splice(
+      Question.findIndex(({ id }) => id == question.id),
+      1
+    );
+    ok(moved);
 
     if (input.after) {
       const after = Question.find((question) => question.id == input.after);
       if (!after) {
         return text(i18n.gettext("Second question not found"), 404);
       }
-      Question.splice(Question.indexOf(after) + 1, 0, question);
+      Question.splice(Question.indexOf(after) + 1, 0, moved);
     } else {
-      Question.unshift(question);
+      Question.unshift(moved);
     }
 
     for (const { id, priority } of Question.map(({ id }, priority) => ({
