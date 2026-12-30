@@ -4,5 +4,12 @@ import { h } from "preact";
 import { Footer } from "./footer.js";
 
 export function Loading() {
-  return div({ class: "p-4" }, h1(null, "..."), h(Footer, null));
+  return div(
+    { class: "shell shell-narrow" },
+    div(
+      { "aria-busy": "true", class: "loading-state" },
+      h1({ class: "loading-dots" }, "...")
+    ),
+    h(Footer, null)
+  );
 }

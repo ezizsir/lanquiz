@@ -18,13 +18,10 @@ import { useEffect, useState } from "preact/hooks";
 
 /** @param {{ thumbnail: boolean | undefined }} props */
 export function questionCardTitle({ thumbnail }) {
-  return classNames(
-    "flex font-semibold items-center justify-center p-4 rounded text-center w-full",
-    thumbnail ? "h-32 md:h-24" : "text-xl lg:text-3xl"
-  );
+  return classNames(thumbnail ? "q-card-title" : "q-title", "w-full");
 }
 
-/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (import("valibot").InferInput<typeof import("./db/schema.js").Image> & { src: string }) | undefined, imageAlt?: string | undefined, imageRemovable?: boolean | undefined, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, time: number, thumbnail?: boolean }} props */
+/** @param {{ askedAt?: number | undefined, edit?: boolean, image: (import("valibot").InferInput<typeof import("./db/schema.js").Image> & { src: string }) | undefined, imageAlt?: string | undefined, imageRemovable?: boolean | undefined, index?: number, onImageClick?: ({ alt, height, src, width }: { alt: string, height: number, src: string, width: number }) => void, pickedAny?: boolean | undefined, question: string, thumbnail?: boolean, time: number }} props */
 export function QuestionHeader({
   askedAt,
   edit,
@@ -45,14 +42,13 @@ export function QuestionHeader({
     return () => clearInterval(interval);
   }, []);
 
-  return h(
-    Fragment,
-    null,
-    image
+  const imageFigure =
+    image && image.id
       ? figure(
-          { class: "flex justify-center mb-4" },
+          { class: "media-frame" },
           a(
             {
+              class: "media-zoom",
               href: image.src,
               /** @param {Event} event */
               onClick: (event) => {
@@ -72,9 +68,10 @@ export function QuestionHeader({
             img({
               alt: image.alt,
               class: classNames(
-                "object-contain",
-                thumbnail ? "h-20 sm:h-40 md:h-32" : "h-32 sm:h-48 md:h-64",
-                thumbnail ? "w-40 sm:w-80 md:w-64" : "w-80 sm:w-120 md:w-160"
+                "media-img",
+                thumbnail
+                  ? "max-h-28 sm:max-h-32"
+                  : "max-h-40 sm:max-h-52 lg:max-h-60"
               ),
               height: image.height,
               src: image.src,
@@ -83,124 +80,133 @@ export function QuestionHeader({
             })
           )
         )
-      : undefined,
+      : undefined;
 
-    edit && index != undefined
-      ? fieldset(
-          { class: "fieldset w-full" },
-          label(
-            { class: "fieldset-legend", for: "question" },
-            i18n.gettext("Question %1", index + 1)
-          ),
-          input({
-            class: "input w-full",
-            defaultValue: question,
-            id: "question",
-            name: "question"
-          })
-        )
-      : (thumbnail ? h2 : h1)(
-          {
-            class: classNames(
-              questionCardTitle({ thumbnail }),
-              "bg-base-100 shadow-sm"
-            )
-          },
-          span({ dangerouslySetInnerHTML: { __html: question } })
-        ),
+  if (edit) {
+    return h(
+      Fragment,
+      null,
+      imageFigure,
 
-    edit
-      ? [
-          fieldset(
-            { class: "fieldset w-full", key: "image" },
+      index != undefined
+        ? fieldset(
+            { class: "fieldset w-full" },
             label(
-              { class: "fieldset-legend", for: "image" },
-              i18n.gettext("Photo")
-            ),
-            input({
-              accept: "image/gif,image/jpeg,image/png,image/webp",
-              class: "file-input w-full",
-              id: "image",
-              name: "image",
-              type: "file"
-            })
-          ),
-          fieldset(
-            { class: "fieldset w-full", key: "imageAlt" },
-            label(
-              { class: "fieldset-legend", for: "imageAlt" },
-              i18n.gettext("Photo description")
+              { class: "fieldset-legend", for: "question" },
+              i18n.gettext("Question %1", index + 1)
             ),
             input({
               class: "input w-full",
-              defaultValue: imageAlt ?? "",
-              id: "imageAlt",
-              name: "imageAlt"
+              defaultValue: question,
+              id: "question",
+              name: "question"
             })
-          ),
-          imageRemovable &&
-            label(
-              { class: "label", for: "removeImage", key: "removeImage" },
-              input({
-                class: "checkbox checkbox-neutral",
-                id: "removeImage",
-                name: "removeImage",
-                type: "checkbox",
-                value: "1"
-              }),
-              i18n.gettext("Remove photo")
-            )
-        ]
-      : undefined,
+          )
+        : undefined,
 
-    edit
-      ? fieldset(
-          { class: "fieldset" },
-          label(
-            { class: "fieldset-legend justify-center -mb-4 w-full" },
-            i18n.gettext("Time")
-          ),
-          div(
-            { class: "flex gap-2" },
-            [
-              { text: i18n.ngettext("%1 s", "%1 s", 10, 10), value: 10e3 },
-              { text: i18n.ngettext("%1 s", "%1 s", 20, 20), value: 20e3 },
-              { text: i18n.ngettext("%1 min", "%1 min", 1, 1), value: 60e3 },
-              { text: i18n.ngettext("%1 min", "%1 min", 2, 2), value: 120e3 }
-            ].map(({ text, value }) =>
-              p(
-                { key: value },
-                label(
-                  { class: "label p-4" },
-                  input({
-                    defaultChecked: value == time,
-                    name: "time",
-                    type: "radio",
-                    value
-                  }),
-                  " ",
-                  text
-                )
-              )
+      fieldset(
+        { class: "fieldset w-full" },
+        label({ class: "fieldset-legend" }, i18n.gettext("Time")),
+        div(
+          { class: "time-options" },
+          [
+            { text: i18n.ngettext("%1 s", "%1 s", 10, 10), value: 10e3 },
+            { text: i18n.ngettext("%1 s", "%1 s", 20, 20), value: 20e3 },
+            { text: i18n.ngettext("%1 min", "%1 min", 1, 1), value: 60e3 },
+            { text: i18n.ngettext("%1 min", "%1 min", 2, 2), value: 120e3 }
+          ].map(({ text, value }) =>
+            label(
+              { class: "time-opt", key: value },
+              input({
+                defaultChecked: value == time,
+                name: "time",
+                type: "radio",
+                value
+              }),
+              text
             )
           )
         )
-      : p(
-          { class: "my-2 dark:text-base-100 text-center" },
-          pickedAny
-            ? i18n.gettext("Waiting for next question...")
-            : askedAt
-              ? askedAt + time <= now
-                ? i18n.gettext("No time left")
-                : (() => {
-                    const value = Math.floor((askedAt + time - now) / 1e3);
-                    return i18n.ngettext("%1 s", "%1 s", value, value);
-                  })()
-              : (() => {
-                  const value = Math.floor(time / 1e3);
-                  return i18n.ngettext("%1 s", "%1 s", value, value);
-                })()
+      ),
+
+      fieldset(
+        { class: "fieldset w-full", key: "image" },
+        label(
+          { class: "fieldset-legend", for: "image" },
+          i18n.gettext("Photo")
+        ),
+        input({
+          accept: "image/gif,image/jpeg,image/png,image/webp",
+          class: "file-input w-full",
+          id: "image",
+          name: "image",
+          type: "file"
+        })
+      ),
+
+      fieldset(
+        { class: "fieldset w-full", key: "imageAlt" },
+        label(
+          { class: "fieldset-legend", for: "imageAlt" },
+          i18n.gettext("Photo description")
+        ),
+        input({
+          class: "input w-full",
+          defaultValue: imageAlt ?? "",
+          id: "imageAlt",
+          name: "imageAlt"
+        })
+      ),
+
+      imageRemovable &&
+        label(
+          { class: "check-row", for: "removeImage", key: "removeImage" },
+          input({
+            class: "checkbox checkbox-neutral",
+            id: "removeImage",
+            name: "removeImage",
+            type: "checkbox",
+            value: "1"
+          }),
+          span(null, i18n.gettext("Remove photo"))
         )
+    );
+  }
+
+  const timeText = pickedAny
+    ? i18n.gettext("Waiting for next question...")
+    : askedAt
+      ? askedAt + time <= now
+        ? i18n.gettext("No time left")
+        : (() => {
+            const value = Math.floor((askedAt + time - now) / 1e3);
+            return i18n.ngettext("%1 s", "%1 s", value, value);
+          })()
+      : (() => {
+          const value = Math.floor(time / 1e3);
+          return i18n.ngettext("%1 s", "%1 s", value, value);
+        })();
+
+  return h(
+    Fragment,
+    null,
+
+    thumbnail
+      ? div(
+          { class: "q-card-top" },
+          index != undefined
+            ? span({ class: "q-index" }, String(index + 1).padStart(2, "0"))
+            : span(null),
+          p({ class: "timer-pill q-timer" }, timeText)
+        )
+      : p({ class: "timer-pill" }, timeText),
+
+    (thumbnail ? h2 : h1)(
+      { class: questionCardTitle({ thumbnail }) },
+      span({ dangerouslySetInnerHTML: { __html: question } })
+    ),
+
+    imageFigure
   );
 }
 
@@ -222,4 +228,4 @@ export function questionImageOrFavicon({ i18n, image }) {
   return { ...image, src };
 }
 
-export const questionChoice = "grid grid-cols-1 md:grid-cols-2 gap-4";
+export const questionChoice = "q-choices";
