@@ -1,4 +1,4 @@
-import { a, div, h1, p, useI18n, useStatus } from "evikit";
+import { a, div, h1, header, main, span, useI18n, useStatus } from "evikit";
 import { useMeta, useTitle } from "hoofd/preact";
 import { h } from "preact";
 
@@ -8,19 +8,28 @@ import { Footer } from "../lib/footer.js";
 export function ErrorPage({ children, error }) {
   const i18n = useI18n();
   const status = useStatus(error);
+  const display = /\b(?:null|undefined)\b/.test(status) ? "404" : status;
   useMeta({ content: "noindex", name: "robots" });
-  useTitle(status);
+  useTitle(display);
 
   return div(
-    { class: "p-4" },
-    p(
-      { class: "mb-4" },
-      a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
+    { class: "shell shell-narrow" },
+    header(
+      { class: "topbar" },
+      a(
+        { class: "brand", href: "/" },
+        span({ "aria-hidden": "true", class: "brand-mark" }),
+        "Lanquiz"
+      ),
+      a({ class: "back-link", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    div(
-      { class: "bg-base-100 p-6 rounded-lg shadow-sm" },
-      h1({ class: "card-title" }, status),
-      children
+    main(
+      { class: "flex-1" },
+      div(
+        { class: "paper error-card" },
+        h1({ class: "page-title" }, display),
+        children
+      )
     ),
     h(Footer, null)
   );

@@ -18,7 +18,7 @@ export function QrCode({ text }) {
     }
   }
   return div(
-    { class: "bg-white inline-block p-2 rounded-lg shadow-sm w-full" },
+    { class: "qr-frame w-full" },
     svg(
       {
         "aria-label": text,
@@ -29,7 +29,7 @@ export function QrCode({ text }) {
         xmlns: "http://www.w3.org/2000/svg"
       },
       title(null, text),
-      path({ d: modules.join(""), fill: "#000" })
+      path({ d: modules.join(""), fill: "#14110d" })
     )
   );
 }

@@ -17,16 +17,13 @@ export function BigImageDialog({ bigImage, setBigImage }) {
   return dialog(
     { class: "modal", id: "big-image", onClose: () => setBigImage(undefined) },
     div(
-      { class: "modal-box" },
+      { class: "modal-box big-image-box" },
       form(
-        { method: "dialog" },
-        button(
-          { class: "absolute bg-base-100 btn btn-ghost right-2 top-2" },
-          i18n.gettext("Close")
-        )
+        { class: "big-image-close", method: "dialog" },
+        button({ class: "btn btn-quiet btn-sm" }, i18n.gettext("Close"))
       ),
       bigImage
-        ? img({ ...bigImage, class: "mx-auto", title: bigImage.alt })
+        ? img({ ...bigImage, class: "big-image-img", title: bigImage.alt })
         : undefined
     ),
     form(

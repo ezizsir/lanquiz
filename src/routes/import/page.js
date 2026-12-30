@@ -6,9 +6,13 @@ import {
   form,
   h1,
   h2,
+  header,
   input,
   label,
+  main,
   p,
+  section,
+  span,
   textarea,
   useI18n
 } from "evikit";
@@ -21,82 +25,124 @@ export function ImportPage() {
   const i18n = useI18n();
   useTitle(i18n.gettext("Import quiz"));
   return div(
-    { class: "p-4" },
-    p(
-      { class: "mb-4" },
-      a({ class: "link link-secondary", href: `/` }, i18n.gettext("Quiz list"))
+    { class: "shell" },
+    header(
+      { class: "topbar" },
+      a(
+        { class: "brand", href: "/" },
+        span({ "aria-hidden": "true", class: "brand-mark" }),
+        "Lanquiz"
+      ),
+      a({ class: "back-link", href: `/` }, i18n.gettext("Quiz list"))
     ),
-    h1({ class: "text-xl lg:text-4xl" }, i18n.gettext("Import")),
-    form(
-      { action: "/api/import", method: "POST" },
-      fieldset(
-        { class: "fieldset" },
-        label({ class: "fieldset-legend", for: "quizId" }, i18n.gettext("URL")),
-        input({ class: "input", id: "quizId", name: "quizId", type: "url" })
+    main(
+      { class: "flex-1" },
+      header(
+        { class: "page-head" },
+        h1({ class: "page-title" }, i18n.gettext("Import"))
       ),
-      p({ class: "pt-2" }, i18n.gettext("or")),
-      fieldset(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "title" },
-          i18n.gettext("Search")
+      div(
+        { class: "import-grid" },
+        form(
+          {
+            action: "/api/import",
+            class: "paper form-stack p-5 sm:p-6",
+            method: "POST"
+          },
+          fieldset(
+            { class: "fieldset" },
+            label(
+              { class: "fieldset-legend", for: "quizId" },
+              i18n.gettext("URL")
+            ),
+            input({
+              class: "input w-full",
+              id: "quizId",
+              name: "quizId",
+              type: "url"
+            })
+          ),
+          p({ class: "or-rule" }, i18n.gettext("or")),
+          fieldset(
+            { class: "fieldset" },
+            label(
+              { class: "fieldset-legend", for: "title" },
+              i18n.gettext("Search")
+            ),
+            input({
+              class: "input w-full",
+              id: "title",
+              name: "title",
+              placeholder: "unitybeginner lesson14"
+            })
+          ),
+          fieldset(
+            { class: "fieldset" },
+            label(
+              { class: "fieldset-legend", for: "creatorUsername" },
+              i18n.gettext("Author")
+            ),
+            input({
+              class: "input w-full",
+              id: "creatorUsername",
+              name: "creatorUsername",
+              placeholder: "nykula"
+            })
+          ),
+          p(
+            { class: "form-actions" },
+            button({ class: "btn btn-primary" }, i18n.gettext("Import quiz"))
+          )
         ),
-        input({
-          class: "input",
-          id: "title",
-          name: "title",
-          placeholder: "unitybeginner lesson14"
-        })
-      ),
-      p(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "creatorUsername" },
-          i18n.gettext("Author")
-        ),
-        input({
-          class: "input",
-          id: "creatorUsername",
-          name: "creatorUsername",
-          placeholder: "nykula"
-        })
-      ),
-      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Import quiz"))
-    ),
-    h2({ class: "mt-8 text-lg" }, i18n.gettext("Import from a quiz file")),
-    form(
-      {
-        action: "/api/import/json",
-        enctype: "multipart/form-data",
-        method: "POST"
-      },
-      fieldset(
-        { class: "fieldset" },
-        label(
-          { class: "fieldset-legend", for: "file" },
-          i18n.gettext("Quiz file")
-        ),
-        input({
-          accept: ".json,application/json",
-          class: "file-input",
-          id: "file",
-          name: "file",
-          type: "file"
-        })
-      ),
-      p({ class: "pt-2" }, i18n.gettext("or paste JSON")),
-      fieldset(
-        { class: "fieldset" },
-        label({ class: "fieldset-legend", for: "json" }, i18n.gettext("JSON")),
-        textarea({
-          class: "textarea w-full",
-          id: "json",
-          name: "json",
-          placeholder: "{ ... }",
-          rows: 6
-        })
-      ),
-      button({ class: "btn btn-primary mt-4" }, i18n.gettext("Import quiz"))
+        section(
+          { class: "paper p-5 sm:p-6" },
+          h2(
+            { class: "section-title" },
+            i18n.gettext("Import from a quiz file")
+          ),
+          form(
+            {
+              action: "/api/import/json",
+              class: "form-stack mt-4",
+              enctype: "multipart/form-data",
+              method: "POST"
+            },
+            fieldset(
+              { class: "fieldset" },
+              label(
+                { class: "fieldset-legend", for: "file" },
+                i18n.gettext("Quiz file")
+              ),
+              input({
+                accept: ".json,application/json",
+                class: "file-input w-full",
+                id: "file",
+                name: "file",
+                type: "file"
+              })
+            ),
+            p({ class: "or-rule" }, i18n.gettext("or paste JSON")),
+            fieldset(
+              { class: "fieldset" },
+              label(
+                { class: "fieldset-legend", for: "json" },
+                i18n.gettext("JSON")
+              ),
+              textarea({
+                class: "textarea font-mono text-sm w-full",
+                id: "json",
+                name: "json",
+                placeholder: "{ ... }",
+                rows: 6
+              })
+            ),
+            p(
+              { class: "form-actions" },
+              button({ class: "btn btn-primary" }, i18n.gettext("Import quiz"))
+            )
+          )
+        )
+      )
     ),
     h(Footer, null)
   );

@@ -13,11 +13,12 @@ import {
 } from "evikit";
 import { Fragment, h } from "preact";
 
-/** @param {{ answer: string, busy?: boolean, correct: number | undefined, disabled?: boolean, edit?: boolean, index: number, onClick?: () => void, picked?: boolean, thumbnail?: boolean }} props */
+/** @param {{ answer: string, busy?: boolean, correct: number | undefined, dimmed?: boolean, disabled?: boolean, edit?: boolean, index: number, onClick?: () => void, picked?: boolean, thumbnail?: boolean }} props */
 export function Pick({
   answer,
   busy,
   correct,
+  dimmed,
   disabled,
   edit,
   index,
@@ -58,7 +59,7 @@ export function Pick({
 
   if (edit) {
     return fieldset(
-      { class: "fieldset" },
+      { class: "fieldset pick-edit" },
       label(
         {
           class: classNames(
@@ -73,7 +74,7 @@ export function Pick({
         shape
       ),
       input({
-        class: "input",
+        class: "input w-full",
         defaultValue: answer,
         id: `answer${index}`,
         name: "answer",
@@ -81,7 +82,7 @@ export function Pick({
       }),
 
       label(
-        { class: "label", for: `correct${index}` },
+        { class: "check-row", for: `correct${index}` },
         input({
           class: "checkbox checkbox-neutral",
           defaultChecked: !!correct,
@@ -90,7 +91,7 @@ export function Pick({
           type: "checkbox",
           value: index.toString()
         }),
-        i18n.gettext("Correct")
+        span(null, i18n.gettext("Correct"))
       )
     );
   }
@@ -98,14 +99,18 @@ export function Pick({
   return button(
     {
       class: classNames(
-        "btn",
-        !index && "btn-error text-white dark:text-error-content",
-        index == 1 && "btn-info text-white dark:text-info-content",
-        index == 2 && "btn-warning text-white dark:text-warning-content",
-        index == 3 && "btn-success text-white dark:text-success-content",
+        "btn pick-tile",
+        !index && "btn-error",
+        index == 1 && "btn-info",
+        index == 2 && "btn-warning",
+        index == 3 && "btn-success",
+        thumbnail && "pick-thumb",
         busy && "btn-disabled",
         disabled && "btn-disabled",
         picked && "ring-4 ring-base-content",
+        correct === 1 && "is-correct",
+        correct === 0 && "is-wrong",
+        dimmed && "is-dim",
         "h-auto",
         "p-4",
         "w-full"
@@ -117,14 +122,14 @@ export function Pick({
     shape,
 
     span({
-      class: classNames(thumbnail ? "text-sm" : "text-lg lg:text-xl", "w-full"),
+      class: "pick-label",
       dangerouslySetInnerHTML: { __html: answer }
     }),
 
     correct === 1 &&
       h(
         Shape,
-        { alt: "tick", thumbnail, viewBox: "0 0 16 16" },
+        { alt: "tick", mark: true, thumbnail, viewBox: "0 0 16 16" },
         path({
           d: "M3,10 L7,14 L13,2",
           fill: "none",
@@ -136,7 +141,7 @@ export function Pick({
     correct === 0 &&
       h(
         Shape,
-        { alt: "cross", thumbnail, viewBox: "0 0 16 16" },
+        { alt: "cross", mark: true, thumbnail, viewBox: "0 0 16 16" },
         ...["M3,3 L13,13", "M13,3 L3,13"].map((d) =>
           path({
             d,
@@ -150,10 +155,16 @@ export function Pick({
   );
 }
 
-/** @param {{ alt: string, children?: import("preact").ComponentChildren, thumbnail: boolean | undefined, viewBox: string }} props */
-function Shape({ alt, children, thumbnail, viewBox }) {
+/** @param {{ alt: string, children?: import("preact").ComponentChildren, mark?: boolean, thumbnail: boolean | undefined, viewBox: string }} props */
+function Shape({ alt, children, mark, thumbnail, viewBox }) {
   return span(
-    { class: thumbnail ? "text-xl" : "lg:text-3xl" },
+    {
+      class: classNames(
+        "pick-shape",
+        mark && "pick-mark",
+        thumbnail && "is-thumb"
+      )
+    },
     svg(
       {
         class: "h-[1em] w-[1em]",
