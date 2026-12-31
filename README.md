@@ -36,7 +36,9 @@ For development with hot reload: `npm run dev -- --open`. Tests: `npm test`. Lin
 
 ## For teachers (no technical setup)
 
-Build a portable package once on a computer with Node.js 22+:
+Download the ready-made Windows package from [Releases](https://github.com/ezizsir/lanquiz/releases): unzip it, open the folder, and double-click `Start Lanquiz.bat`. Node.js is bundled, so nothing else is needed. Full guide: [docs/teacher-guide.md](docs/teacher-guide.md).
+
+To build the portable package yourself on a computer with Node.js 22+:
 
 ```sh
 npm install
