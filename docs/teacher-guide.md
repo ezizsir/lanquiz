@@ -59,3 +59,12 @@ To move to another laptop, copy the whole `lanquiz-teacher` folder (including
 Run `./start-lanquiz.sh` in a terminal inside the folder (first time only:
 `chmod +x node start-lanquiz.sh`). Use the "Students join on the same Wi-Fi"
 address shown in the window.
+
+## About this version
+
+Modified version of Lanquiz (https://codeberg.org/nykula/lanquiz).
+Changes by Eziz, 2026: editorial UI redesign, faster live game API, host
+skip-question, "Name saved" confirmation, question photos, JSON quiz import
+and this portable teacher package.
+
+Source code: https://github.com/ezizsir/lanquiz

@@ -67,3 +67,12 @@ Wi-Fi" address shown in the window.
 
 The app is free software (see COPYING). The bundled Node.js runtime is
 distributed under its own license (see NODE-LICENSE.txt).
+
+ABOUT THIS VERSION
+------------------
+Modified version of Lanquiz (https://codeberg.org/nykula/lanquiz).
+Changes by Eziz, 2026: editorial UI redesign, faster live game API, host
+skip-question, "Name saved" confirmation, question photos, JSON quiz import
+and this portable teacher package.
+
+Source code: https://github.com/ezizsir/lanquiz
