@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 
 import { db } from "./db/index.js";
+import { storageFile } from "./storage.js";
 
 export const maxImageBytes = 5 * 1024 * 1024;
 
@@ -68,7 +69,7 @@ export async function removeImageIfUnused(imageId) {
   db.Image.delete({ id: imageId });
   const shared = db.Image.select({ storageId: image.storageId }).length > 0;
   if (!shared) {
-    await unlink(`storage/${image.storageId}`).catch((error) => {
+    await unlink(storageFile(image.storageId)).catch((error) => {
       const { code } = /** @type {NodeJS.ErrnoException} */ (error);
       if (code != "ENOENT") {
         throw error;
@@ -94,7 +95,7 @@ export async function storeImageBuffer({
   const ext = await allowedImageExtension(buffer);
   ok(ext);
   const storageId = `${createHash("sha256").update(buffer).digest("hex")}.${ext}`;
-  await writeFile(`storage/${storageId}`, buffer);
+  await writeFile(storageFile(storageId), buffer);
   if (!height || !width) {
     ({ height, width } = imageSize(buffer));
   }

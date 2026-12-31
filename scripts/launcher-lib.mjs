@@ -17,6 +17,27 @@ export function dataEnv(platform, dataDir) {
 }
 
 /**
+ * Folders for an installed app: kept in the user profile (outside the
+ * install folder) so quizzes and photos survive updates and uninstalling,
+ * and so the app can write there without administrator rights.
+ *
+ * @param {Record<string, string | undefined>} env
+ * @param {string} [platform]
+ */
+export function installedFolders(env, platform = process.platform) {
+  const base =
+    platform == "win32"
+      ? env["LOCALAPPDATA"] || ""
+      : env["XDG_DATA_HOME"] || join(env["HOME"] || "", ".local", "share");
+  const data = join(
+    base,
+    "lanquiz-nodejs",
+    platform == "win32" ? "Data" : "data"
+  );
+  return { data, storage: join(data, "storage") };
+}
+
+/**
  * Folders kept inside the package so it can live on a USB stick.
  *
  * @param {string} root
@@ -59,17 +80,29 @@ export function preferredPort(env) {
  * @param {{
  *   dataDir: string,
  *   env: Record<string, string | undefined>,
+ *   installed?: boolean,
  *   platform: string,
  *   port: number,
+ *   storageDir?: string,
  * }} props
  */
-export function teacherEnv({ dataDir, env, platform, port }) {
+export function teacherEnv({
+  dataDir,
+  env,
+  installed = false,
+  platform,
+  port,
+  storageDir
+}) {
   /** @type {Record<string, string>} */
   const changes = {
-    ...dataEnv(platform, dataDir),
+    ...(installed ? {} : dataEnv(platform, dataDir)),
     LANQUIZ_TEACHER_MODE: "1",
     PORT: String(port)
   };
+  if (storageDir) {
+    changes["LANQUIZ_STORAGE"] = storageDir;
+  }
   if (env["LANQUIZ_ORIGIN"]) {
     changes["ORIGIN"] = env["LANQUIZ_ORIGIN"];
   }

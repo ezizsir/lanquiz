@@ -12,7 +12,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test",
     "bench": "node --disable-warning=ExperimentalWarning scripts/bench.mjs",
     "extract": "evikit-extract",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "installer": "node scripts/installer.mjs"
   },
   "author": "Denys Nykula <nykula@ukr.net>",
   "contributors": [

@@ -4,10 +4,24 @@ Lanquiz turns a laptop into a classroom quiz game. Students join from their
 phones or tablets over the school Wi-Fi. Nothing to install on the students'
 devices and no account is needed.
 
-This guide is also shipped as `README-teacher.txt` inside the portable
-package.
+This guide is also shipped as `README-teacher.txt` inside the installer and
+the portable package.
 
 ## Before the lesson
+
+If you installed Lanquiz with `LanquizSetup`:
+
+1. **Double-click the Lanquiz icon** on the Desktop (or open it from the
+   Start Menu).
+   - Windows may ask for permission to install or for network access. Click
+     **Yes** / tick **Private networks** and click **Allow access**.
+2. A small **Lanquiz icon appears in the tray** next to the clock and your
+   browser opens the app automatically. Right-click the tray icon to
+   **Open Lanquiz**, **Open quizzes folder** or **Quit Lanquiz**.
+3. **Import a quiz** (a JSON quiz file, or paste JSON) or create a new quiz
+   in the browser. Open the quiz and click **Host quiz**.
+
+If you have the portable zip instead:
 
 1. **Unzip** the whole `lanquiz-teacher` folder anywhere on the laptop (the
    Desktop is fine). Keep all files together in one folder.
@@ -29,36 +43,42 @@ package.
    - Students on the same Wi-Fi scan the QR code with their phone camera, or
      type the address shown on the host screen into their browser and then
      enter the Game PIN.
-6. **Keep the black Lanquiz window open** for the whole lesson. Closing it
-   stops the game for everyone. You can minimise it.
+6. For the portable zip, **keep the black Lanquiz window open** for the whole
+   lesson. Closing it stops the game for everyone. You can minimise it. For
+   the installed app, leave the tray icon running; quit it from the tray menu
+   when the lesson is over.
 
 ## Where your quizzes and photos live
 
-Everything is saved on the laptop, inside the unzipped folder:
+Everything is saved on the laptop, so quizzes stay after you close Lanquiz or
+turn the laptop off.
 
-- `data/` — quizzes and game results (a single SQLite database).
-- `storage/` — question photos and cover images.
+- Installed app: `C:\Users\<you>\AppData\Local\lanquiz-nodejs\Data` — the
+  SQLite database plus a `storage` folder for photos. Right-click the tray
+  icon and choose **Open quizzes folder**.
+- Portable zip: `data/` (quizzes and game results) and `storage/` (question
+  photos and cover images), inside the unzipped folder.
 
-To move to another laptop, copy the whole `lanquiz-teacher` folder (including
-`data/` and `storage/`) to the new computer.
+To move to another laptop, copy that folder. Installing a newer version of
+Lanquiz keeps your quizzes.
 
 ## Troubleshooting
 
 | Problem                             | What to check                                                                                                                                                                                                                                                          |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Students cannot connect             | Same Wi-Fi as the laptop (not mobile data)? Did you click **Allow** when Windows Firewall asked? If not, allow `node.exe` in **Windows Security → Firewall & network protection → Allow an app through firewall** (tick Private), or start Lanquiz again and allow it. |
-| Laptop changed Wi-Fi or restarted   | Close the window, start Lanquiz again, and use the new address on the host screen.                                                                                                                                                                                     |
-| Host screen shows the wrong address | A VPN or tethered phone may be connected. Turn off the VPN, keep only the school Wi-Fi, then restart Lanquiz.                                                                                                                                                          |
-| "Port 8000 is already in use"       | Nothing to do — Lanquiz automatically picks the next free port and opens the right address.                                                                                                                                                                            |
-| Double-click does nothing           | Unzip the whole folder first (do not run from inside the zip); `node.exe` must sit next to `Start Lanquiz`.                                                                                                                                                            |
-| Browser did not open                | Open the browser yourself and go to the address shown after "On this laptop:" in the black window.                                                                                                                                                                     |
-| Start fresh                         | Close Lanquiz, delete the `data` and `storage` folders, start Lanquiz again. A new empty database is created.                                                                                                                                                          |
+| Laptop changed Wi-Fi or restarted   | Open the tray menu and choose **Open Lanquiz** (portable: start Lanquiz again) and use the new address on the host screen.                                                                                                                                             |
+| Host screen shows the wrong address | A VPN or tethered phone may be connected. Turn off the VPN, keep only the school Wi-Fi, then quit and restart Lanquiz.                                                                                                                                                 |
+| "Port 8000 is already in use"       | Nothing to do — Lanquiz automatically picks the next free port.                                                                                                                                                                                                        |
+| Double-click does nothing           | Portable zip only: unzip the whole folder first (do not run from inside the zip); `node.exe` must sit next to `Start Lanquiz`.                                                                                                                                         |
+| Browser did not open                | Installed app: right-click the tray icon → **Open Lanquiz**. Portable: open the browser yourself and go to the address shown after "On this laptop:".                                                                                                                  |
+| Start fresh                         | Quit Lanquiz, delete the quizzes folder shown above (portable: `data` and `storage` folders), start Lanquiz again. A new empty database is created.                                                                                                                    |
 
 ## Linux and macOS
 
-Run `./start-lanquiz.sh` in a terminal inside the folder (first time only:
-`chmod +x node start-lanquiz.sh`). Use the "Students join on the same Wi-Fi"
-address shown in the window.
+The installer is Windows-only. Run `./start-lanquiz.sh` in a terminal inside
+the portable folder (first time only: `chmod +x node start-lanquiz.sh`). Use
+the "Students join on the same Wi-Fi" address shown in the window.
 
 ## About this version
 

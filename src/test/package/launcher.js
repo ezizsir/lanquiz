@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   dataEnv,
+  installedFolders,
   packageFolders,
   portCandidates,
   preferredPort,
@@ -31,6 +32,50 @@ test("data and storage folders live inside the package", () => {
     data: join("/opt/lanquiz", "data"),
     storage: join("/opt/lanquiz", "storage")
   });
+});
+
+test("installed app keeps data and storage in the user profile", () => {
+  deepEqual(
+    installedFolders({ LOCALAPPDATA: "C:\\Users\\t\\AppData\\Local" }, "win32"),
+    {
+      data: join("C:\\Users\\t\\AppData\\Local", "lanquiz-nodejs", "Data"),
+      storage: join(
+        "C:\\Users\\t\\AppData\\Local",
+        "lanquiz-nodejs",
+        "Data",
+        "storage"
+      )
+    }
+  );
+  deepEqual(
+    installedFolders(
+      { HOME: "/home/t", XDG_DATA_HOME: "/home/t/.local/share" },
+      "linux"
+    ),
+    {
+      data: join("/home/t/.local/share", "lanquiz-nodejs", "data"),
+      storage: join("/home/t/.local/share", "lanquiz-nodejs", "data", "storage")
+    }
+  );
+});
+
+test("installed teacher env keeps user data path and sets storage folder", () => {
+  deepEqual(
+    teacherEnv({
+      dataDir: "C:\\Users\\t\\AppData\\Local\\lanquiz-nodejs\\Data",
+      env: {},
+      installed: true,
+      platform: "win32",
+      port: 8000,
+      storageDir: "C:\\Users\\t\\AppData\\Local\\lanquiz-nodejs\\Data\\storage"
+    }),
+    {
+      LANQUIZ_STORAGE:
+        "C:\\Users\\t\\AppData\\Local\\lanquiz-nodejs\\Data\\storage",
+      LANQUIZ_TEACHER_MODE: "1",
+      PORT: "8000"
+    }
+  );
 });
 
 test("data folder uses LOCALAPPDATA on Windows and XDG_DATA_HOME elsewhere", () => {

@@ -9,10 +9,12 @@ import swaggerUi from "swagger-ui-express";
 import { api } from "./src/api.js";
 import { lanOrigin, syncOrigin } from "./src/lib/lan-url.js";
 import { bypassProxyForLan } from "./src/lib/proxy.js";
+import { ensureStorage, storageDir } from "./src/lib/storage.js";
 import { prerender } from "./src/prerender.js";
 
 syncOrigin();
 bypassProxyForLan();
+ensureStorage();
 
 const app = express();
 app.use(compression());
@@ -20,7 +22,7 @@ app.use(api().onRequest);
 app.use("/openapi", swaggerUi.serve, swaggerUi.setup(api().openapi));
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 app.use("/static", express.static("./static"));
-app.use("/storage", express.static("./storage"));
+app.use("/storage", express.static(storageDir));
 app.use(
   production({
     html: await readFile("./dist/index.html", "utf-8"),
@@ -50,7 +52,9 @@ function printTeacherBanner() {
       ` On this laptop: http://localhost:${port}`,
       ` Students join on the same Wi-Fi: ${lanOrigin()}`,
       "   (the QR code is on the host screen)",
-      " Keep this window open during the lesson. Close it to stop the game.",
+      process.env["LANQUIZ_INSTALLED"]
+        ? " Use the Lanquiz tray icon to open or quit."
+        : " Keep this window open during the lesson. Close it to stop the game.",
       ` ${firewall}`,
       "------------------------------------------------------------",
       ""

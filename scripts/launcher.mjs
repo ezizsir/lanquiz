@@ -10,6 +10,7 @@ import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 import {
+  installedFolders,
   packageFolders,
   portCandidates,
   preferredPort,
@@ -23,7 +24,10 @@ process.chdir(root);
 /** @type {string} */
 const entry = "./index.js";
 
-const folders = packageFolders(root);
+const installed = process.env["LANQUIZ_INSTALLED"] == "1";
+const folders = installed
+  ? installedFolders(process.env, process.platform)
+  : packageFolders(root);
 mkdirSync(folders.data, { recursive: true });
 mkdirSync(folders.storage, { recursive: true });
 
@@ -50,8 +54,10 @@ function applyEnv(port) {
   const changes = teacherEnv({
     dataDir: folders.data,
     env: process.env,
+    installed,
     platform: process.platform,
-    port
+    port,
+    storageDir: folders.storage
   });
   for (const [key, value] of Object.entries(changes)) {
     process.env[key] = value;

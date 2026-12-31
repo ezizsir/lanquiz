@@ -36,7 +36,9 @@ For development with hot reload: `npm run dev -- --open`. Tests: `npm test`. Lin
 
 ## For teachers (no technical setup)
 
-Download the ready-made Windows package from [Releases](https://github.com/ezizsir/lanquiz/releases): unzip it, open the folder, and double-click `Start Lanquiz.bat`. Node.js is bundled, so nothing else is needed. Full guide: [docs/teacher-guide.md](docs/teacher-guide.md).
+**Easiest:** download `LanquizSetup.exe` from [Releases](https://github.com/ezizsir/lanquiz/releases) and run it. Lanquiz installs with a Desktop and Start Menu icon, shows a tray icon with Open / Quizzes folder / Quit, and opens in the browser. No Node.js, no folders, no zip. Quizzes and photos are saved in `%LOCALAPPDATA%\lanquiz-nodejs\Data`, so they stay across restarts, updates and uninstalling. Windows only.
+
+**Portable zip** (for Linux/macOS or a USB stick): download the zip from Releases, unzip it, then double-click `Start Lanquiz.bat` (Windows) or run `./start-lanquiz.sh` (Linux/macOS). Full guide: [docs/teacher-guide.md](docs/teacher-guide.md).
 
 To build the portable package yourself on a computer with Node.js 22+:
 
@@ -45,14 +47,20 @@ npm install
 npm run package
 ```
 
-This writes `release/lanquiz-teacher/` and `release/lanquiz-teacher.zip`. Hand the zip to the teacher: unzip, double-click `Start Lanquiz.bat` (Windows) or run `./start-lanquiz.sh` (Linux/macOS), and the browser opens the app. Quizzes and photos stay on that laptop in the package's `data/` and `storage/` folders. Full guide: [docs/teacher-guide.md](docs/teacher-guide.md).
+This writes `release/lanquiz-teacher/` and `release/lanquiz-teacher.zip`. To build the Windows installer instead, install [Inno Setup 6](https://jrsoftware.org/isdl.php) and run:
+
+```sh
+npm run installer
+```
+
+This writes `release/LanquizSetup-<version>.exe`.
 
 ## Docs
 
 - [Teacher guide](docs/teacher-guide.md) — plain-language setup for the classroom
 - [Quiz file format](docs/quiz-format.md) — JSON format and AI prompt for making quizzes
 - [Sample quiz](docs/sample-quiz.json) — ready-to-import example
-- [Translation](#translation): add a language in `po/` and run `npm run extract`
+- Translations: add a language in `po/` and run `npm run extract`
 
 ## Source code and license
 
