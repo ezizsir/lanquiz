@@ -11,6 +11,16 @@ export function Footer() {
         target: "_blank"
       },
       "Lanquiz"
+    ),
+    " · ",
+    a(
+      {
+        class: "footer-link",
+        href: "https://github.com/ezizsir/lanquiz",
+        rel: "noopener noreferrer",
+        target: "_blank"
+      },
+      "Source code"
     )
   );
 }

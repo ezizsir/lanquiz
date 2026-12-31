@@ -15,6 +15,14 @@
     "package": "node scripts/package.mjs"
   },
   "author": "Denys Nykula <nykula@ukr.net>",
+  "contributors": [
+    "Eziz"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ezizsir/lanquiz.git"
+  },
+  "homepage": "https://github.com/ezizsir/lanquiz#readme",
   "license": "AGPL-3.0-or-later",
   "dependencies": {
     "accept-language": "^3.0.20",

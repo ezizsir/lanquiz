@@ -30,6 +30,17 @@ vite.config.ts.timestamp-*
 # Images
 /storage
 
+# Local data (SQLite database from npm start / dev)
+/data
+*.db
+*.sqlite3
+
+# Generated test artifact
+/classes.log
+
+# Agent plans (local notes, not app source)
+/.hermes
+
 # Apparently dependency chains on GNU/Linux and Windows are different.
 package-lock.json
 
