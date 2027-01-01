@@ -9,6 +9,7 @@ import { DetailsSlugIdDeleteServer } from "./routes/api/details/[slug]/[id]/dele
 import { DetailsSlugIdHostServer } from "./routes/api/details/[slug]/[id]/host/server.js";
 import { DetailsSlugIdServer } from "./routes/api/details/[slug]/[id]/server.js";
 import { HostPinAskServer } from "./routes/api/host/[pin]/ask/server.js";
+import { HostPinKickServer } from "./routes/api/host/[pin]/kick/server.js";
 import { HostPinRevealServer } from "./routes/api/host/[pin]/reveal/server.js";
 import { HostPinServer } from "./routes/api/host/[pin]/server.js";
 import { ImportJsonServer } from "./routes/api/import/json/server.js";
@@ -36,6 +37,7 @@ export function api() {
     route("/api/details/:slug/:id/host", DetailsSlugIdHostServer),
     route("/api/host/:pin", HostPinServer),
     route("/api/host/:pin/ask", HostPinAskServer),
+    route("/api/host/:pin/kick", HostPinKickServer),
     route("/api/host/:pin/reveal", HostPinRevealServer),
     route("/api/import", ImportServer),
     route("/api/import/json", ImportJsonServer),

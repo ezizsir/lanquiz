@@ -236,3 +236,51 @@ msgstr ""
 
 msgid "Name saved"
 msgstr ""
+
+msgid "Players"
+msgstr ""
+
+msgid "Kick"
+msgstr ""
+
+msgid "Answer breakdown"
+msgstr ""
+
+msgid "Wrong"
+msgstr ""
+
+msgid "No answer"
+msgstr ""
+
+msgid "Picked"
+msgstr ""
+
+msgid "Answers"
+msgstr ""
+
+msgid "Questions"
+msgstr ""
+
+msgid "Correct answers"
+msgstr ""
+
+msgid "Average accuracy"
+msgstr ""
+
+msgid "Average score"
+msgstr ""
+
+msgid "Player"
+msgstr ""
+
+msgid "Score"
+msgstr ""
+
+msgid "Accuracy"
+msgstr ""
+
+msgid "Join"
+msgstr ""
+
+msgid "This game is no longer available. Ask the host for a new PIN."
+msgstr ""

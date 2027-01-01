@@ -1,8 +1,9 @@
+import classNames from "classnames";
 import { div, path, svg, title } from "evikit";
 import qrcode from "qrcode-generator";
 
-/** @param {{ text: string }} props */
-export function QrCode({ text }) {
+/** @param {{ class?: string | undefined, text: string }} props */
+export function QrCode({ class: className, text }) {
   const qr = qrcode(0, "M");
   qr.addData(text);
   qr.make();
@@ -18,7 +19,7 @@ export function QrCode({ text }) {
     }
   }
   return div(
-    { class: "qr-frame w-full" },
+    { class: classNames("qr-frame w-full", className) },
     svg(
       {
         "aria-label": text,
@@ -29,7 +30,7 @@ export function QrCode({ text }) {
         xmlns: "http://www.w3.org/2000/svg"
       },
       title(null, text),
-      path({ d: modules.join(""), fill: "#14110d" })
+      path({ d: modules.join(""), fill: "#18181b" })
     )
   );
 }

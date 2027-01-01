@@ -19,7 +19,7 @@ import {
   useEnhance,
   useI18n
 } from "evikit";
-import { useTitle } from "hoofd/preact";
+import { useMeta, useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 
 import { Footer } from "../lib/footer.js";
@@ -33,7 +33,19 @@ export function HomePage() {
   const { data } = useApi(HomeGet);
   const playPost = useEnhance(PlayPost);
   const i18n = useI18n();
-  useTitle("Lanquiz");
+  useTitle(
+    "Lanquiz — Free classroom quiz game over local Wi-Fi | Kahoot alternative"
+  );
+  useMeta({
+    content:
+      "Run a classroom quiz game on your laptop over the school Wi-Fi. Free self-hosted Kahoot alternative for teachers: students join by PIN or QR, offline-friendly, no accounts.",
+    name: "description"
+  });
+  useMeta({
+    content:
+      "classroom quiz game, Kahoot alternative, offline quiz game for teachers, quiz over local Wi-Fi, no-internet classroom quiz, LAN quiz, self-hosted quiz",
+    name: "keywords"
+  });
 
   return data
     ? div(

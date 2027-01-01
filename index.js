@@ -22,6 +22,9 @@ app.use(api().onRequest);
 app.use("/openapi", swaggerUi.serve, swaggerUi.setup(api().openapi));
 app.use("/", express.static("./dist", { index: false, redirect: false }));
 app.use("/static", express.static("./static"));
+app.get("/robots.txt", (_req, res) => {
+  res.sendFile("static/robots.txt", { root: process.cwd() });
+});
 app.use("/storage", express.static(storageDir));
 app.use(
   production({

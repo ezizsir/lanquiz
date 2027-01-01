@@ -16,14 +16,24 @@ import {
   textarea,
   useI18n
 } from "evikit";
-import { useTitle } from "hoofd/preact";
+import { useMeta, useTitle } from "hoofd/preact";
 import { h } from "preact";
 
 import { Footer } from "../../lib/footer.js";
 
 export function ImportPage() {
   const i18n = useI18n();
-  useTitle(i18n.gettext("Import quiz"));
+  useTitle(i18n.gettext("Import quiz") + " — Lanquiz");
+  useMeta({
+    content:
+      "Import a classroom quiz into Lanquiz from a JSON file, a pasted JSON quiz definition or a Kahoot link — ready to host over local Wi-Fi with no internet connection.",
+    name: "description"
+  });
+  useMeta({
+    content:
+      "import quiz, JSON quiz file, quiz importer, Kahoot import, classroom quiz, Lanquiz",
+    name: "keywords"
+  });
   return div(
     { class: "shell" },
     header(

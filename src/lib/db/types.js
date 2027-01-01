@@ -1,4 +1,12 @@
-import { array, boolean, number, object, optional, string } from "valibot";
+import {
+  array,
+  boolean,
+  number,
+  object,
+  optional,
+  picklist,
+  string
+} from "valibot";
 
 import * as schema from "./schema.js";
 
@@ -110,6 +118,85 @@ export const dbSelectQuizCard = object({
 export const dbSelectPlayRef = object({
   id: schema.Play.entries.id,
   title: string()
+});
+
+/**
+ * Per-question host review: one row per play and one row per choice of the
+ * active question. Lives at the top level of the host GET payload.
+ */
+export const dbSelectHostReview = object({
+  choices: array(
+    object({
+      choiceId: string(),
+      correct: boolean(),
+      count: number()
+    })
+  ),
+  players: array(
+    object({
+      choiceId: optional(string()),
+      playId: string(),
+      status: picklist(["correct", "wrong", "none"])
+    })
+  ),
+  questionId: string()
+});
+
+/** One player's result for one asked question. */
+export const dbSelectAnswerStatus = object({
+  choiceId: optional(string()),
+  questionId: string(),
+  status: picklist(["correct", "wrong", "none"])
+});
+
+export const dbSelectHostStatsQuestion = object({
+  accuracy: number(),
+  answered: number(),
+  asked: boolean(),
+  choices: array(
+    object({
+      answer: string(),
+      choiceId: string(),
+      correct: boolean(),
+      count: number()
+    })
+  ),
+  correct: number(),
+  index: number(),
+  noAnswer: number(),
+  question: string(),
+  questionId: string(),
+  time: number(),
+  wrong: number()
+});
+
+export const dbSelectHostStatsPlayer = object({
+  accuracy: number(),
+  answered: number(),
+  answers: array(dbSelectAnswerStatus),
+  correct: number(),
+  noAnswer: number(),
+  playId: string(),
+  rank: number(),
+  score: object({ streak: number(), sum: number() }),
+  userId: string(),
+  wrong: number()
+});
+
+/**
+ * End-of-quiz statistics: present at the top level of the host GET payload
+ * only once the quiz is finished.
+ */
+export const dbSelectHostStats = object({
+  askedQuestions: number(),
+  averageAccuracy: number(),
+  averageScore: number(),
+  correctPicks: number(),
+  players: array(dbSelectHostStatsPlayer),
+  questions: array(dbSelectHostStatsQuestion),
+  totalPicks: number(),
+  totalPlayers: number(),
+  totalQuestions: number()
 });
 
 /** Details/editor page: full quiz with questions, choices and images. */

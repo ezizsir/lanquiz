@@ -24,11 +24,20 @@ export const db = sqlite({ pkg, schema });
  *   host: HostRow,
  *   quiz: QuizRow,
  *   questions: QuestionRow[],
+ *   questionViews: QuestionView[],
+ *   choices: ChoiceRow[],
  *   asks: AskRow[],
  *   imageById: Map<string, ImageRow>,
  *   plays: PlayView[],
  *   current: CurrentQuestion | undefined
  * }} HostSnapshot */
+
+/** @typedef {{ choiceId?: string, playId: string, status: "correct" | "wrong" | "none" }} HostReviewPlayer */
+/** @typedef {{ playId: string, userId: string, rank: number, score: Score, answered: number, correct: number, wrong: number, noAnswer: number, accuracy: number, answers: AnswerStatus[] }} HostStatsPlayer */
+/** @typedef {{ choiceId: string, answer: string, correct: boolean, count: number }} HostStatsChoice */
+/** @typedef {{ questionId: string, index: number, question: string, time: number, asked: boolean, answered: number, correct: number, wrong: number, noAnswer: number, accuracy: number, choices: HostStatsChoice[] }} HostStatsQuestion */
+/** @typedef {{ questionId: string, status: "correct" | "wrong" | "none", choiceId?: string }} AnswerStatus */
+/** @typedef {{ totalPlayers: number, totalQuestions: number, askedQuestions: number, totalPicks: number, correctPicks: number, averageScore: number, averageAccuracy: number, players: HostStatsPlayer[], questions: HostStatsQuestion[] }} HostStats */
 
 /**
  * The original whole-database snapshot, kept exported and semantically
@@ -512,6 +521,12 @@ export function hostGameResponse(pin) {
   const snapshot = hostSnapshot(pin);
   if (!snapshot) return undefined;
   const now = Date.now();
+  const question = questionView(snapshot, now);
+  const unasked = unaskedQuestions(snapshot);
+  const review = reviewResponse(snapshot);
+  const stats = finishedQuiz(snapshot, now, unasked.length)
+    ? statsResponse(snapshot)
+    : undefined;
   return {
     host: {
       ...snapshot.host,
@@ -523,10 +538,12 @@ export function hostGameResponse(pin) {
         user: liveUser(play.user),
         userId: play.userId
       })),
-      question: questionView(snapshot, now)
+      question
     },
     quiz: liveQuiz(snapshot),
-    unasked: unaskedQuestions(snapshot)
+    ...(review ? { review } : {}),
+    ...(stats ? { stats } : {}),
+    unasked
   };
 }
 
@@ -574,6 +591,42 @@ export function playGameResponse(playId) {
     unasked: unaskedQuestions(snapshot),
     user: liveUser(own.user)
   };
+}
+
+/**
+ * The same "finished" rule the host page uses: a current question that is
+ * revealed (expired, revealed by the host, or everyone answered) and no
+ * questions left to ask.
+ *
+ * @param {HostSnapshot} snapshot
+ * @param {number} now
+ * @param {number} unaskedCount
+ */
+function finishedQuiz(snapshot, now, unaskedCount) {
+  const { current } = snapshot;
+  if (!current || unaskedCount != 0) return false;
+  const { ask, question } = current;
+  const expired = ask.createdAt + question.time <= now;
+  return !!(expired || ask.revealedAt || !current.unanswered);
+}
+
+/**
+ * First pick per question of a play, keeping only picks whose choice belongs
+ * to one of the quiz questions (same rules as scorePlays).
+ *
+ * @param {{ choiceById: Map<string, ChoiceRow>, picks: PickRow[] }} props
+ * @returns {Map<string, PickRow>}
+ */
+function firstPicksByQuestion({ choiceById, picks }) {
+  /** @type {Map<string, PickRow>} */
+  const map = new Map();
+  for (const pick of picks) {
+    const choice = choiceById.get(String(pick.choiceId));
+    if (!choice) continue;
+    const questionId = String(choice.questionId);
+    if (!map.has(questionId)) map.set(questionId, pick);
+  }
+  return map;
 }
 
 /**
@@ -689,11 +742,13 @@ function loadHostSnapshot(pin) {
   });
   return {
     asks,
+    choices,
     current,
     host,
     imageById,
     plays,
     questions,
+    questionViews,
     quiz
   };
 }
@@ -710,6 +765,189 @@ function questionView(snapshot, now) {
     ...current.question,
     expired: current.ask.createdAt <= now - current.question.time,
     unanswered: current.unanswered
+  };
+}
+
+/**
+ * Review rows for the current question: per-play first pick status and
+ * per-choice counts. Computed from the cached snapshot only.
+ *
+ * @param {HostSnapshot} snapshot
+ * @returns {{ questionId: string, players: HostReviewPlayer[], choices: { choiceId: string, count: number, correct: boolean }[] } | undefined}
+ */
+function reviewResponse(snapshot) {
+  const { current } = snapshot;
+  if (!current) return undefined;
+  const choices = current.question.Choice.slice().sort(
+    (a, b) => a.priority - b.priority
+  );
+  const choiceById = new Map(choices.map(({ id }) => [String(id), true]));
+  /** @type {HostReviewPlayer[]} */
+  const players = [];
+  for (const play of snapshot.plays) {
+    let picked;
+    for (const pick of play.Pick) {
+      if (choiceById.has(String(pick.choiceId))) {
+        picked = pick;
+        break;
+      }
+    }
+    const choice = picked
+      ? current.question.Choice.find(({ id }) => id == picked?.choiceId)
+      : undefined;
+    if (!choice) {
+      players.push({ playId: String(play.id), status: "none" });
+      continue;
+    }
+    players.push({
+      choiceId: String(choice.id),
+      playId: String(play.id),
+      status: choice.correct ? "correct" : "wrong"
+    });
+  }
+  return {
+    choices: choices.map((choice) => ({
+      choiceId: String(choice.id),
+      correct: !!choice.correct,
+      count: players.filter((player) => player.choiceId == String(choice.id))
+        .length
+    })),
+    players,
+    questionId: String(current.question.id)
+  };
+}
+
+/**
+ * End-of-quiz statistics over every question and player. Counts only the
+ * first pick per question per player whose choice belongs to that question,
+ * matching scorePlays.
+ *
+ * @param {HostSnapshot} snapshot
+ * @returns {HostStats}
+ */
+function statsResponse(snapshot) {
+  const { plays } = snapshot;
+  const askedIds = new Set(
+    snapshot.asks.map(({ questionId }) => String(questionId))
+  );
+  const questionViews = snapshot.questionViews
+    .slice()
+    .sort((a, b) => a.priority - b.priority);
+  const choiceById = indexBy(snapshot.choices, ({ id }) => id);
+  const askedViews = questionViews.filter(({ id }) => askedIds.has(String(id)));
+  const askedQuestions = askedViews.length;
+  const totalPlayers = plays.length;
+
+  /** @type {Map<string, { answered: number, correct: number, counts: Map<string, number> }>} */
+  const aggregator = new Map();
+  for (const question of questionViews) {
+    aggregator.set(String(question.id), {
+      answered: 0,
+      correct: 0,
+      counts: new Map(question.Choice.map(({ id }) => [String(id), 0]))
+    });
+  }
+
+  /** @type {HostStatsPlayer[]} */
+  const players = [];
+  let totalPicks = 0;
+  let correctPicks = 0;
+  plays.forEach((play, index) => {
+    const firstPicks = firstPicksByQuestion({
+      choiceById,
+      picks: play.Pick
+    });
+    /** @type {AnswerStatus[]} */
+    const answers = [];
+    let answered = 0;
+    let correct = 0;
+    for (const question of askedViews) {
+      const questionId = String(question.id);
+      const pick = firstPicks.get(questionId);
+      const choice = pick ? choiceById.get(String(pick.choiceId)) : undefined;
+      if (!choice) {
+        answers.push({ questionId, status: "none" });
+        continue;
+      }
+      const isCorrect = !!choice.correct;
+      answered = answered + 1;
+      if (isCorrect) correct = correct + 1;
+      answers.push({
+        choiceId: String(choice.id),
+        questionId,
+        status: isCorrect ? "correct" : "wrong"
+      });
+      const aggregate = aggregator.get(questionId);
+      if (aggregate) {
+        aggregate.answered = aggregate.answered + 1;
+        if (isCorrect) aggregate.correct = aggregate.correct + 1;
+        aggregate.counts.set(
+          String(choice.id),
+          (aggregate.counts.get(String(choice.id)) || 0) + 1
+        );
+      }
+    }
+    totalPicks = totalPicks + answered;
+    correctPicks = correctPicks + correct;
+    players.push({
+      accuracy: askedQuestions ? correct / askedQuestions : 0,
+      answered,
+      answers,
+      correct,
+      noAnswer: askedQuestions - answered,
+      playId: String(play.id),
+      rank: index + 1,
+      score: play.score,
+      userId: String(play.userId),
+      wrong: answered - correct
+    });
+  });
+
+  const questions = questionViews.map((question, index) => {
+    const questionId = String(question.id);
+    const asked = askedIds.has(questionId);
+    const aggregate = aggregator.get(questionId) || {
+      answered: 0,
+      correct: 0,
+      counts: new Map()
+    };
+    return {
+      accuracy: totalPlayers ? aggregate.correct / totalPlayers : 0,
+      answered: aggregate.answered,
+      asked,
+      choices: question.Choice.slice()
+        .sort((a, b) => a.priority - b.priority)
+        .map((choice) => ({
+          answer: choice.answer,
+          choiceId: String(choice.id),
+          correct: !!choice.correct,
+          count: aggregate.counts.get(String(choice.id)) || 0
+        })),
+      correct: aggregate.correct,
+      index,
+      noAnswer: totalPlayers - aggregate.answered,
+      question: question.question,
+      questionId,
+      time: question.time,
+      wrong: aggregate.answered - aggregate.correct
+    };
+  });
+
+  return {
+    askedQuestions,
+    averageAccuracy:
+      totalPlayers && askedQuestions
+        ? correctPicks / (totalPlayers * askedQuestions)
+        : 0,
+    averageScore: totalPlayers
+      ? plays.reduce((sum, play) => sum + play.score.sum, 0) / totalPlayers
+      : 0,
+    correctPicks,
+    players,
+    questions,
+    totalPicks,
+    totalPlayers,
+    totalQuestions: questionViews.length
   };
 }
 

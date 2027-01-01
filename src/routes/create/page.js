@@ -13,14 +13,24 @@ import {
   span,
   useI18n
 } from "evikit";
-import { useTitle } from "hoofd/preact";
+import { useMeta, useTitle } from "hoofd/preact";
 import { h } from "preact";
 
 import { Footer } from "../../lib/footer.js";
 
 export function CreatePage() {
   const i18n = useI18n();
-  useTitle(i18n.gettext("Create quiz"));
+  useTitle(i18n.gettext("Create quiz") + " — Lanquiz");
+  useMeta({
+    content:
+      "Create a multiple-choice or true/false classroom quiz with timed questions, photos and up to four answers, then host it live over the school Wi-Fi with Lanquiz.",
+    name: "description"
+  });
+  useMeta({
+    content:
+      "quiz editor, classroom quiz maker, create quiz, multiple choice quiz, teacher quiz tool, Lanquiz",
+    name: "keywords"
+  });
   return div(
     { class: "shell shell-narrow" },
     header(

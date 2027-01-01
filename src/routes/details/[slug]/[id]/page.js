@@ -23,7 +23,7 @@ import {
   useEnhance,
   useI18n
 } from "evikit";
-import { useTitle } from "hoofd/preact";
+import { useMeta, useTitle } from "hoofd/preact";
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
@@ -146,6 +146,22 @@ export function DetailsSlugIdPage() {
     data?.quiz.Question.sort((a, b) => a.priority - b.priority) || [];
 
   useTitle(data?.quiz.title || "...");
+  useMeta({
+    content: data
+      ? `${
+          data.quiz.description
+            ? `${data.quiz.title} — ${data.quiz.description}`
+            : `Free classroom quiz: ${data.quiz.title}. Host it live over local Wi-Fi with Lanquiz, a self-hosted Kahoot alternative.`
+        }`.slice(0, 160)
+      : "Free classroom quiz hosted live over local Wi-Fi with Lanquiz, a self-hosted Kahoot alternative for teachers.",
+    name: "description"
+  });
+  useMeta({
+    content: data
+      ? `classroom quiz, ${data.quiz.title}, quiz questions, host quiz, Lanquiz`
+      : "classroom quiz, host quiz, Lanquiz",
+    name: "keywords"
+  });
 
   if (!data && error) {
     return h(ErrorPage, { error });

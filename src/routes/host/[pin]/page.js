@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import {
   a,
+  aside,
   b,
   button,
   div,
@@ -23,6 +24,9 @@ import { useEffect, useState } from "preact/hooks";
 
 import { BigImageDialog, useBigImage } from "../../../lib/big-image.js";
 import { Footer } from "../../../lib/footer.js";
+import { HostResults } from "../../../lib/host-results.js";
+import { HostReview } from "../../../lib/host-review.js";
+import { HostRoster } from "../../../lib/host-roster.js";
 import { Loading } from "../../../lib/loading.js";
 import { Pick } from "../../../lib/pick.js";
 import { QrCode } from "../../../lib/qr.js";
@@ -49,10 +53,6 @@ export function HostPinPage() {
     ({ questionId }) => questionId == question?.id
   );
   const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1e3);
-    return () => clearInterval(interval);
-  }, []);
   const expired = !!(
     question &&
     (question.expired || (ask && ask.createdAt + question.time <= now))
@@ -62,12 +62,22 @@ export function HostPinPage() {
     (expired || ask?.revealedAt || !question.unanswered)
   );
   const finished = !!(question && revealed && !data?.unasked.length);
+  const ticking = !!(question && !revealed && !finished);
+  useEffect(() => {
+    if (!ticking) {
+      return;
+    }
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1e3);
+    return () => clearInterval(interval);
+  }, [ticking]);
   const joinUrl = data
     ? `${data.origin}/join/${encodeURIComponent(data.host.pin)}`
     : "";
   const total = data?.quiz.Question.length || 0;
   const askedCount = data ? total - data.unasked.length : 0;
   const isLobby = !!data && data.unasked.length == total;
+  const showMiniQr = !!(data && question && !finished && !isLobby);
 
   useTitle(
     finished ? i18n.gettext("Quiz finished") : data?.quiz.title || "..."
@@ -135,6 +145,17 @@ export function HostPinPage() {
                 )
             ),
 
+            revealed &&
+              !finished &&
+              data.review &&
+              data.review.questionId == question.id
+              ? h(HostReview, {
+                  Play: data.host.Play,
+                  Question: question,
+                  review: data.review
+                })
+              : undefined,
+
             !revealed
               ? form(
                   {
@@ -168,7 +189,12 @@ export function HostPinPage() {
         }),
         div({ "aria-hidden": "true", class: "theme-scrim" }),
         div(
-          { class: "shell shell-stage stage-host relative" },
+          {
+            class: classNames(
+              "shell shell-stage stage-host relative",
+              isLobby && "shell-lobby"
+            )
+          },
           header(
             { class: "topbar" },
             a(
@@ -197,7 +223,12 @@ export function HostPinPage() {
                     { class: "page-title text-center" },
                     i18n.gettext("Quiz finished")
                   ),
-                  h(Score, { all: true, Play: data.host.Play }),
+                  data.stats
+                    ? h(HostResults, {
+                        Play: data.host.Play,
+                        stats: data.stats
+                      })
+                    : h(Score, { all: true, Play: data.host.Play }),
                   p(
                     { class: "stage-actions" },
                     a(
@@ -229,14 +260,20 @@ export function HostPinPage() {
                       ),
                       div(
                         { class: "join-block" },
-                        div({ class: "join-qr" }, h(QrCode, { text: joinUrl })),
                         p(
                           { class: "join-caption" },
                           i18n.gettext("Scan to join")
                         ),
+                        div({ class: "join-qr" }, h(QrCode, { text: joinUrl })),
                         a({ class: "join-url", href: joinUrl }, joinUrl)
                       )
                     ),
+                    data.host.Play.length
+                      ? h(HostRoster, {
+                          pin: data.host.pin,
+                          Play: data.host.Play
+                        })
+                      : undefined,
                     data.host.Play.length
                       ? h(Score, { all: true, Play: data.host.Play })
                       : undefined
@@ -251,12 +288,38 @@ export function HostPinPage() {
                           data.unasked.length
                             ? p({ class: "stage-actions" }, next)
                             : undefined,
+                          h(HostRoster, {
+                            pin: data.host.pin,
+                            Play: data.host.Play
+                          }),
                           h(Score, { all: true, Play: data.host.Play })
                         )
                       )
-                    : askCard
+                    : div(
+                        { class: "host-active" },
+                        askCard,
+                        h(HostRoster, {
+                          pin: data.host.pin,
+                          Play: data.host.Play
+                        })
+                      )
                   : undefined
           ),
+
+          showMiniQr
+            ? aside(
+                {
+                  "aria-label": i18n.gettext("Join"),
+                  class: "join-mini paper"
+                },
+                p({ class: "join-mini-label" }, i18n.gettext("Join")),
+                div(
+                  { class: "join-mini-qr" },
+                  h(QrCode, { class: "qr-mini", text: joinUrl })
+                ),
+                p({ class: "join-mini-pin" }, data.host.pin)
+              )
+            : undefined,
 
           h(BigImageDialog, { bigImage, setBigImage }),
 

@@ -1,7 +1,7 @@
 {
   "name": "lanquiz",
   "description": "Host quizzes in LAN from a laptop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vite dev",

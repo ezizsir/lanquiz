@@ -82,7 +82,16 @@ export function PlayIdPage() {
   );
 
   if (!data && error) {
-    return h(ErrorPage, { error });
+    return h(
+      ErrorPage,
+      { error },
+      p(
+        { class: "page-sub" },
+        i18n.gettext(
+          "This game is no longer available. Ask the host for a new PIN."
+        )
+      )
+    );
   }
 
   return data && play

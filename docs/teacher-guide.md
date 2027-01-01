@@ -39,14 +39,27 @@ If you have the portable zip instead:
 
 ## During the lesson
 
-5. The host screen shows a **Game PIN** and a **QR code**.
+5. The host screen shows a **Game PIN** and a **large QR code** that takes up
+   half the screen.
    - Students on the same Wi-Fi scan the QR code with their phone camera, or
      type the address shown on the host screen into their browser and then
      enter the Game PIN.
-6. For the portable zip, **keep the black Lanquiz window open** for the whole
-   lesson. Closing it stops the game for everyone. You can minimise it. For
-   the installed app, leave the tray icon running; quit it from the tray menu
-   when the lesson is over.
+   - A **small QR code** stays on the host screen while questions are running,
+     so students who arrive late can still join in the middle of the quiz.
+6. Students answer on their own phones. The answers are colour- and
+   shape-coded so everyone can tell them apart easily.
+7. After each question the host screen shows a **review**: who answered
+   correctly, who was wrong, who did not answer, and which wrong answer each
+   student picked. Use it to explain the right answer before moving on.
+8. If a student joins with the wrong name (or a second phone), click **Kick**
+   next to that player to remove them during the quiz.
+9. When the quiz ends, the host screen shows **statistics**: overall results,
+   results for each player and a per-question breakdown. Leave them on screen
+   for the class or copy the final scores.
+10. For the portable zip, **keep the black Lanquiz window open** for the whole
+    lesson. Closing it stops the game for everyone. You can minimise it. For
+    the installed app, leave the tray icon running; quit it from the tray menu
+    when the lesson is over.
 
 ## Where your quizzes and photos live
 
@@ -83,8 +96,9 @@ the "Students join on the same Wi-Fi" address shown in the window.
 ## About this version
 
 Modified version of Lanquiz (https://codeberg.org/nykula/lanquiz).
-Changes by Eziz, 2026: editorial UI redesign, faster live game API, host
-skip-question, "Name saved" confirmation, question photos, JSON quiz import
-and this portable teacher package.
+Changes by Eziz, 2026: kid-friendly achromatic UI redesign, faster live game
+API, host skip-question and per-question review breakdown, kick players during
+the quiz, end-of-quiz statistics, "Name saved" confirmation, question photos,
+JSON quiz import and this portable teacher package.
 
 Source code: https://github.com/ezizsir/lanquiz

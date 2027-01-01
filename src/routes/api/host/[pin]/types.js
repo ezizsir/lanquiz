@@ -1,6 +1,8 @@
-import { array, object, string } from "valibot";
+import { array, object, optional, string } from "valibot";
 
 import {
+  dbSelectHostReview,
+  dbSelectHostStats,
   dbSelectLiveHost,
   dbSelectLiveQuiz,
   dbSelectQuestionStub
@@ -13,6 +15,8 @@ export const HostPinGet = {
       host: dbSelectLiveHost,
       origin: string(),
       quiz: dbSelectLiveQuiz,
+      review: optional(dbSelectHostReview),
+      stats: optional(dbSelectHostStats),
       unasked: array(dbSelectQuestionStub)
     }),
     404: string()

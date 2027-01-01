@@ -239,3 +239,51 @@ msgstr "Пропустити запитання"
 
 msgid "Name saved"
 msgstr "Ім'я збережено"
+
+msgid "Players"
+msgstr "Гравці"
+
+msgid "Kick"
+msgstr "Вигнати"
+
+msgid "Answer breakdown"
+msgstr "Розбір відповідей"
+
+msgid "Wrong"
+msgstr "Неправильно"
+
+msgid "No answer"
+msgstr "Без відповіді"
+
+msgid "Picked"
+msgstr "Обрано"
+
+msgid "Answers"
+msgstr "Відповіді"
+
+msgid "Questions"
+msgstr "Запитання"
+
+msgid "Correct answers"
+msgstr "Правильні відповіді"
+
+msgid "Average accuracy"
+msgstr "Середня точність"
+
+msgid "Average score"
+msgstr "Середній бал"
+
+msgid "Player"
+msgstr "Гравець"
+
+msgid "Score"
+msgstr "Бал"
+
+msgid "Accuracy"
+msgstr "Точність"
+
+msgid "Join"
+msgstr "Приєднатися"
+
+msgid "This game is no longer available. Ask the host for a new PIN."
+msgstr "Ця гра більше недоступна. Попросіть ведучого дати новий PIN."
