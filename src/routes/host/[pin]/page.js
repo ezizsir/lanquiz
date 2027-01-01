@@ -75,7 +75,6 @@ export function HostPinPage() {
     ? `${data.origin}/join/${encodeURIComponent(data.host.pin)}`
     : "";
   const total = data?.quiz.Question.length || 0;
-  const askedCount = data ? total - data.unasked.length : 0;
   const isLobby = !!data && data.unasked.length == total;
   const showMiniQr = !!(data && question && !finished && !isLobby);
 
@@ -104,11 +103,26 @@ export function HostPinPage() {
       )
     : undefined;
 
+  const miniQr = showMiniQr
+    ? aside(
+        {
+          "aria-label": i18n.gettext("Join"),
+          class: "join-mini paper"
+        },
+        p({ class: "join-mini-label" }, i18n.gettext("Join")),
+        div(
+          { class: "join-mini-qr" },
+          h(QrCode, { class: "qr-mini", text: joinUrl })
+        ),
+        p({ class: "join-mini-pin" }, data.host.pin)
+      )
+    : undefined;
+
   const askCard =
     data && question
       ? section(
           {
-            class: classNames("paper", revealed ? "p-5 sm:p-6" : "p-5 sm:p-8")
+            class: classNames("paper", revealed ? "p-4 sm:p-5" : "p-4 sm:p-6")
           },
           div(
             { class: "q-panel" },
@@ -195,26 +209,20 @@ export function HostPinPage() {
               isLobby && "shell-lobby"
             )
           },
-          header(
-            { class: "topbar" },
-            a(
-              { class: "brand", href: "/" },
-              span({ "aria-hidden": "true", class: "brand-mark" }),
-              "Lanquiz"
-            ),
-            !finished
-              ? p({ class: "host-quiz-title" }, data.quiz.title)
-              : undefined,
-            question && !finished
-              ? p(
-                  { class: "stage-progress" },
-                  `${String(askedCount).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
-                )
-              : undefined
-          ),
+          isLobby
+            ? header(
+                { class: "topbar" },
+                a(
+                  { class: "brand", href: "/" },
+                  span({ "aria-hidden": "true", class: "brand-mark" }),
+                  "Lanquiz"
+                ),
+                p({ class: "host-quiz-title" }, data.quiz.title)
+              )
+            : undefined,
 
           main(
-            { class: "flex-1 flex flex-col gap-5 sm:gap-6" },
+            { class: "flex-1 flex flex-col gap-3 sm:gap-4" },
 
             finished && question
               ? div(
@@ -288,12 +296,13 @@ export function HostPinPage() {
                           data.unasked.length
                             ? p({ class: "stage-actions" }, next)
                             : undefined,
+                          h(Score, { all: true, Play: data.host.Play }),
                           h(HostRoster, {
                             pin: data.host.pin,
                             Play: data.host.Play
-                          }),
-                          h(Score, { all: true, Play: data.host.Play })
-                        )
+                          })
+                        ),
+                        miniQr
                       )
                     : div(
                         { class: "host-active" },
@@ -301,25 +310,11 @@ export function HostPinPage() {
                         h(HostRoster, {
                           pin: data.host.pin,
                           Play: data.host.Play
-                        })
+                        }),
+                        miniQr
                       )
                   : undefined
           ),
-
-          showMiniQr
-            ? aside(
-                {
-                  "aria-label": i18n.gettext("Join"),
-                  class: "join-mini paper"
-                },
-                p({ class: "join-mini-label" }, i18n.gettext("Join")),
-                div(
-                  { class: "join-mini-qr" },
-                  h(QrCode, { class: "qr-mini", text: joinUrl })
-                ),
-                p({ class: "join-mini-pin" }, data.host.pin)
-              )
-            : undefined,
 
           h(BigImageDialog, { bigImage, setBigImage }),
 
